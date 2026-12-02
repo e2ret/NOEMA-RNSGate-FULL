@@ -1,3 +1,18 @@
+## 1.1.28
+
+### Added
+- **Phone speaker for chat.** An incoming chat message plays on the phone speaker even when the panel is closed.
+- **System sound choice.** Notification sound and volume live under System (default, double, high, low, bell, off). Test plays the speaker immediately. The old chat-settings control is gone.
+- **Chat RSSI/SNR.** Incoming chat bubbles show LoRa RSSI (dBm), SNR (dB) and hops when the message was heard on an RNode.
+- **Chat reply quote.** Reply on a bubble sends LXMF fields 0x30/0x31 (hash + quoted text). The quote shows above the new text in NOEMA and in clients that read those fields (Sideband).
+- **Rounded chat bubbles.** Incoming and outgoing messages use 18px corners, with the quote in its own rounded strip.
+- **Delete a message.** Tap a bubble, then Delete. The message is removed from this gateway's history only. The other side keeps its copy.
+- **Retry send.** Tap an outgoing bubble that is not delivered, then Retry. The same text, quote and file are sent again. The old bubble is removed.
+
+### Fixed
+- **Missing update button.** The panel only showed “update available” after `git fetch`. The phone has no git, the check returned “up to date”, and the button stayed hidden. It now says git is missing instead of pretending there is nothing to install.
+- **Update after a rewritten main.** The update button used `git pull`, which stops when local history and GitHub have diverged. It now runs `git fetch` and `git reset --hard origin/main`, then restarts services.
+
 ## 1.1.27
 
 ### Fixed
