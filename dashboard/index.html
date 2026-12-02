@@ -455,6 +455,40 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   #chat-compose{ padding:8px 10px; }
   #chat-messages{ padding:10px 12px; }
 }
+.chat-row{display:flex;min-width:0}
+.chat-row.out{justify-content:flex-end}
+.chat-row.in{justify-content:flex-start}
+.chat-bubble{
+  max-width:78%;
+  padding:10px 14px 8px;
+  overflow-wrap:anywhere;
+  border:1px solid var(--bd);
+  background:rgba(56,189,248,.07);
+  border-radius:18px 18px 6px 18px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.chat-bubble.in{
+  background:rgba(56,189,248,.11);
+  border-color:rgba(92,203,250,.55);
+  border-radius:18px 18px 18px 6px;
+}
+.chat-bubble{cursor:pointer}
+.chat-menu{display:none;gap:10px;margin-top:8px;justify-content:flex-end}
+.chat-bubble.in .chat-menu{justify-content:flex-start}
+.chat-bubble.open .chat-menu{display:flex}
+.chat-menu button{background:none;border:none;padding:0;font-size:11px;cursor:pointer;font-family:var(--fn)}
+.chat-menu .reply{color:var(--teal)}
+.chat-menu .del{color:#f0a8a8}
+.chat-quote{
+  border-left:2px solid var(--teal);
+  background:rgba(7,10,19,.35);
+  border-radius:10px;
+  padding:5px 8px;
+  margin-bottom:6px;
+  font-size:11px;
+  color:var(--mu);
+  white-space:pre-wrap;
+}
 </style>
 <script>
 function chatIsMobile(){ return window.innerWidth<=600; }
@@ -1262,6 +1296,13 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           <div id="chat-messages" style="flex:1;min-height:0;min-width:0;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px" ondragover="event.preventDefault();this.style.outline='2px dashed var(--teal)'" ondragleave="this.style.outline=''" ondrop="this.style.outline='';if(event.dataTransfer.files[0]){const fi=document.getElementById('chat-file-input');const dt=new DataTransfer();dt.items.add(event.dataTransfer.files[0]);fi.files=dt.files;uploadChatFile(fi);}">
             <div style="color:var(--mu);font-size:12px;text-align:center;margin-top:40px" data-i18n="txt_select_contact">Select a contact</div>
           </div>
+          <div id="chat-reply-bar" style="display:none;padding:6px 12px;background:var(--s3);border-top:1px solid var(--bd);align-items:center;gap:8px;flex-shrink:0">
+            <div style="border-left:2px solid var(--teal);padding-left:8px;flex:1;min-width:0">
+              <div style="font-size:9px;color:var(--teal)" data-i18n="txt_replying">Replying</div>
+              <div id="chat-reply-text" style="font-size:11px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+            </div>
+            <button onclick="chatClearReply()" style="background:none;border:none;color:var(--rd);cursor:pointer;font-size:14px;padding:0 4px">✕</button>
+          </div>
           <div id="chat-file-preview" style="display:none;padding:6px 12px;background:var(--s3);border-top:1px solid var(--bd);align-items:center;gap:8px;flex-shrink:0">
             <span id="chat-file-preview-name" style="font-size:11px;color:var(--teal);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
             <button onclick="chatCancelFile()" style="background:none;border:none;color:var(--rd);cursor:pointer;font-size:14px;padding:0 4px">✕</button>
@@ -1814,6 +1855,30 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
       <div class="nm-card" id="nm-db" style="margin-bottom:20px"></div>
 
       <div class="section-lbl" data-i18n="sec_system">System</div>
+      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-bottom:12px">
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">
+          <div>
+            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_notif_sound">Notification sound</div>
+            <select id="sys-sound-type" onchange="sysSoundSave(true)" style="width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
+              <option value="default">Default (ping)</option>
+              <option value="double">Double beep</option>
+              <option value="high">High tone</option>
+              <option value="low">Low tone</option>
+              <option value="bell">Bell</option>
+              <option value="off">Off</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_volume">Volume</div>
+            <input id="sys-sound-vol" type="range" min="0" max="1" step="0.05" value="0.45" oninput="sysSoundVolLabel()" onchange="sysSoundSave(false)" style="width:100%;accent-color:var(--teal)">
+            <span id="sys-sound-pct" style="font-size:10px;color:var(--mu)">45%</span>
+          </div>
+          <div>
+            <button class="sys-btn" onclick="sysSoundTest()" style="width:100%">&#9654;&nbsp;<span data-i18n="btn_test">Test</span></button>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--mu);margin-top:6px" data-i18n="txt_sound_phone">Plays from the phone speaker when a chat message arrives.</div>
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
         <button class="sys-btn am" onclick="svcAction('dashboard','restart')" data-i18n="btn_restart_dash">Restart Dashboard</button>
         <button class="sys-btn rd" onclick="showRebootModal()" data-i18n="btn_reboot">Reboot</button>
@@ -1888,27 +1953,6 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
           <button class="sys-btn teal" onclick="saveChatSettings()" data-i18n="btn_save_limits">Save limits</button>
           <button class="sys-btn am" onclick="chatCleanupFiles()" data-i18n="btn_clean_files">Clean files now</button>
           <button class="sys-btn rd" onclick="chatClearAll()" data-i18n="btn_clear_history">Clear all history</button>
-        </div>
-        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end">
-          <div>
-            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_notif_sound">Notification sound</div>
-            <select id="chat-sound-type" onchange="chatPreviewSound();localStorage.setItem('noema_sound_type',this.value)" style="width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
-              <option value="default">Default (ping)</option>
-              <option value="double">Double beep</option>
-              <option value="high">High tone</option>
-              <option value="low">Low tone</option>
-              <option value="bell">Bell</option>
-              <option value="off">Off</option>
-            </select>
-          </div>
-          <div>
-            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_volume">Volume</div>
-            <input id="chat-sound-vol" type="range" min="0" max="1" step="0.05" value="0.35" oninput="document.getElementById('chat-sound-pct').textContent=Math.round(this.value*100)+'%';localStorage.setItem('noema_sound_vol',this.value)" style="width:100%;accent-color:var(--teal)">
-            <span id="chat-sound-pct" style="font-size:10px;color:var(--mu)">35%</span>
-          </div>
-          <div>
-            <button class="sys-btn" onclick="chatPreviewSound()" style="width:100%">&#9654;&nbsp;<span data-i18n="btn_test">Test</span></button>
-          </div>
         </div>
         <div id="chat-settings-status" style="margin-top:8px;font-size:11px;color:var(--teal);display:none"></div>
       </div>
@@ -2173,6 +2217,8 @@ const I18N = {
     sec_quick_commands: "Quick Commands", sec_maintenance: "Maintenance", sec_system: "System",
     sec_backup_restore: "Backup & Restore", sec_versions: "Versions", sec_chat_settings: "Chat Settings",
     btn_update_available: "UPDATE AVAILABLE",
+    txt_git_missing: "Git is not installed on the phone, so the update button stays hidden.",
+    txt_git_failed: "Git could not reach GitHub, so the update button stays hidden.",
     btn_update_noema: "⬆ Update NOEMA",
     txt_noema_update_confirm: "Update NOEMA from GitHub and restart services?",
     txt_noema_update_notes: "What’s in this update?",
@@ -2336,6 +2382,7 @@ const I18N = {
     opt_every_day: "Every day", btn_apply: "APPLY",
     ph_lxmf_address: "LXMF address...", txt_select_contact: "Select a contact",
     btn_remove: "Remove", ph_attach_file: "Attach file", ph_message: "Message...", btn_send: "Send",
+    btn_reply: "Reply", btn_retry: "Retry", btn_delete_msg: "Delete", txt_replying: "Replying",
     btn_log_refresh: "↻ Refresh", txt_auto: "Auto", btn_clear_view: "Clear view",
     txt_download_backup_title: "⬇ Download backup",
     txt_backup_contents: "Will be saved:<br>• configs: reticulum, noema_bridge, nomadnet, i2p tunnels<br>• identity: lxmf, reticulum, i2p keys, rns destinations<br>• pages: all .mu files<br>• scripts: all .py and .sh<br>• data: monitored_nodes, nomadnet hashes",
@@ -2363,7 +2410,7 @@ const I18N = {
     txt_bot_token: "Bot Token", txt_chat_id: "Chat ID",
     txt_tg_bridge_msgs: "LXMF Bridge messages", txt_tg_chat_msgs: "Chat messages",
     btn_test: "Test", txt_enabled: "Enabled",
-    txt_notif_sound: "Notification sound", txt_volume: "Volume", btn_add_lc: "Add",
+    txt_notif_sound: "Notification sound", txt_volume: "Volume", txt_sound_phone: "Plays from the phone speaker when a chat message arrives.", btn_add_lc: "Add",
     txt_hop: "hop", txt_hops: "hops", txt_hops_away: "away",
     txt_attempt_n: "attempt {n}",
   },
@@ -2386,6 +2433,8 @@ const I18N = {
     sec_quick_commands: "Быстрые команды", sec_maintenance: "Обслуживание", sec_system: "Система",
     sec_backup_restore: "Резервная копия", sec_versions: "Версии", sec_chat_settings: "Настройки чата",
     btn_update_available: "ЕСТЬ ОБНОВЛЕНИЕ",
+    txt_git_missing: "На телефоне нет git, поэтому кнопки обновления нет.",
+    txt_git_failed: "Git не достучался до GitHub, поэтому кнопки обновления нет.",
     btn_update_noema: "⬆ Обновить NOEMA",
     txt_noema_update_confirm: "Обновить NOEMA с GitHub и перезапустить сервисы?",
     txt_noema_update_notes: "О чём это обновление?",
@@ -2549,6 +2598,7 @@ const I18N = {
     opt_every_day: "Каждый день", btn_apply: "ПРИМЕНИТЬ",
     ph_lxmf_address: "LXMF адрес...", txt_select_contact: "Выберите контакт",
     btn_remove: "Удалить", ph_attach_file: "Прикрепить файл", ph_message: "Сообщение...", btn_send: "Отправить",
+    btn_reply: "Ответить", btn_retry: "Повторить", btn_delete_msg: "Удалить", txt_replying: "Ответ",
     btn_log_refresh: "↻ Обновить", txt_auto: "Авто", btn_clear_view: "Очистить вид",
     txt_download_backup_title: "⬇ Скачать бэкап",
     txt_backup_contents: "Будет сохранено:<br>• конфиги: reticulum, noema_bridge, nomadnet, i2p туннели<br>• идентификаторы: lxmf, reticulum, i2p ключи, rns адреса<br>• страницы: все .mu файлы<br>• скрипты: все .py и .sh<br>• данные: monitored_nodes, nomadnet hashes",
@@ -2576,7 +2626,7 @@ const I18N = {
     txt_bot_token: "Bot Token", txt_chat_id: "Chat ID",
     txt_tg_bridge_msgs: "Сообщения LXMF Bridge", txt_tg_chat_msgs: "Сообщения чата",
     btn_test: "Тест", txt_enabled: "Включено",
-    txt_notif_sound: "Звук уведомления", txt_volume: "Громкость", btn_add_lc: "Добавить",
+    txt_notif_sound: "Звук уведомления", txt_volume: "Громкость", txt_sound_phone: "Играет из динамика телефона, когда в чат приходит сообщение.", btn_add_lc: "Добавить",
     txt_hop: "хоп", txt_hops: "хопов", txt_hops_away: "отсюда",
     txt_attempt_n: "попытка {n}",
   }
@@ -2873,11 +2923,21 @@ async function checkGitUpdate(){
     if(!wrap || !badge) return;
     if(d.update_available){
       wrap.style.display="flex";
+      badge.style.display="";
       badge.title=d.behind+" commit(s) behind";
       const count = document.getElementById("git-update-count");
       if(count) count.textContent = d.behind;
+      if(notes) notes.textContent = t("txt_noema_update_notes");
     }
-    else { wrap.style.display="none"; }
+    else if(d.error==="git-missing" || d.error==="git-failed"){
+      wrap.style.display="flex";
+      badge.style.display="none";
+      if(notes){
+        notes.removeAttribute("href");
+        notes.textContent = d.error==="git-missing" ? t("txt_git_missing") : t("txt_git_failed");
+      }
+    }
+    else { wrap.style.display="none"; badge.style.display=""; }
   }catch(e){}
 }
 async function checkRnsVersion(){
@@ -3434,6 +3494,7 @@ async function chatSend(){
 
 let chatCurrentAddr = null;
 let chatLastRenderedMsgs = [];
+let chatReply = null;
 let chatContacts = [];
 let chatPollTimer = null;
 let chatLastTs = Math.floor(Date.now()/1000);
@@ -3479,6 +3540,7 @@ async function openChat(addr, name){
   document.getElementById("chat-remove-btn").style.display = "block";
   document.getElementById("chat-rename-btn").style.display = "block";
   renderChatContacts();
+  chatClearReply();
   loadChatHops(addr);
   const r = await fetch(API+"/api/chat/history/"+addr);
   const msgs = await r.json();
@@ -3506,14 +3568,14 @@ function renderChatMsgs(msgs, forceScroll){
   const box = document.getElementById("chat-messages");
   if(!box) return;
   const wasNearBottom = forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
-  box.innerHTML = msgs.filter(m => m.text || m.file_id).map(m => {
+  box.innerHTML = msgs.filter(m => m.text || m.file_id).map((m, i) => {
     const isOut = m.direction==="out";
     const time = new Date(m.ts*1000).toLocaleTimeString(_uiLocale(),{hour:"2-digit",minute:"2-digit",hour12:false});
     let body = "";
     if(m.file_id){
       const isImg = m.file_mime && m.file_mime.startsWith("image/");
       if(isImg){
-        body = `<img src="/api/chat/files/${m.file_id}/preview" style="max-width:220px;max-height:180px;border-radius:12px;display:block;cursor:pointer;margin-bottom:4px" onclick="window.open('/api/chat/files/${m.file_id}/preview')">`;
+        body = `<img src="/api/chat/files/${m.file_id}/preview" style="max-width:220px;max-height:180px;border-radius:14px;display:block;cursor:pointer;margin-bottom:6px" onclick="window.open('/api/chat/files/${m.file_id}/preview')">`;
       } else {
         body = `<a href="/api/chat/files/${m.file_id}" style="color:var(--teal);font-size:12px;text-decoration:none;display:block;margin-bottom:4px">📎 ${esc(m.file_name||'file')} ${m.file_size?'('+Math.round(m.file_size/1024)+' KB)':''}</a>`;
       }
@@ -3521,14 +3583,95 @@ function renderChatMsgs(msgs, forceScroll){
     } else {
       body = `<div style="font-size:12px;color:var(--tx)">${esc(m.text)}</div>`;
     }
-    return `<div style="display:flex;justify-content:${isOut?'flex-end':'flex-start'};min-width:0">
-      <div style="background:${isOut?'var(--s2)':'var(--s1)'};border:1px solid ${isOut?'var(--bd)':'var(--teal)'};border-radius:${isOut?'2px 2px 0 2px':'2px 2px 2px 0'};padding:7px 12px;max-width:75%;overflow-wrap:anywhere">
-        ${body}
+    const quote = (m.reply_quote || "").trim();
+    const quoteHtml = quote ? `<div class="chat-quote">${esc(quote)}</div>` : "";
+    const rfBits = [];
+    if(m.rssi != null && m.rssi !== "") rfBits.push("RSSI "+m.rssi+" dBm");
+    if(m.snr != null && m.snr !== "") rfBits.push("SNR "+m.snr+" dB");
+    if(!isOut && m.hops != null && m.hops !== "") rfBits.push(m.hops+" "+(m.hops===1?t("txt_hop"):t("txt_hops")));
+    const rfLine = rfBits.length ? `<div style="font-size:9px;color:var(--mu);margin-top:2px;opacity:.85;text-align:${isOut?'right':'left'}">${rfBits.join(" · ")}</div>` : "";
+    return `<div class="chat-row ${isOut?'out':'in'}">
+      <div class="chat-bubble${isOut?'':' in'}" onclick="chatBubbleClick(${i}, event)">
+        ${quoteHtml}${body}
         <div style="font-size:10px;color:var(--mu);margin-top:3px;text-align:${isOut?'right':'left'}">${time}<span id="${m.msg_id?'msg-status-'+m.msg_id:''}">${isOut?chatStatusIcon(m.status, m.attempts):''}</span></div>
+        ${rfLine}
+        <div class="chat-menu">
+          <button type="button" class="reply" onclick="event.stopPropagation();chatStartReply(${i})">${t("btn_reply")}</button>
+          ${isOut && m.status!=="delivered" ? `<button type="button" class="reply" onclick="event.stopPropagation();chatRetryMsg(${i})">${t("btn_retry")}</button>` : ""}
+          <button type="button" class="del" onclick="event.stopPropagation();chatDeleteMsg(${i})">${t("btn_delete_msg")}</button>
+        </div>
       </div>
     </div>`;
   }).join("");
   if(wasNearBottom) box.scrollTop = box.scrollHeight;
+}
+
+function chatBubbleClick(i, ev){
+  if(ev.target.closest("a, img, button")) return;
+  const bubble = ev.currentTarget;
+  const open = bubble.classList.contains("open");
+  document.querySelectorAll(".chat-bubble.open").forEach(el => el.classList.remove("open"));
+  if(!open) bubble.classList.add("open");
+}
+
+async function chatRetryMsg(i){
+  const m = (chatLastRenderedMsgs || []).filter(x => x.text || x.file_id)[i];
+  if(!m || !chatCurrentAddr || m.direction!=="out") return;
+  const payload = {to: chatCurrentAddr, text: m.text || ""};
+  if(m.reply_quote) payload.reply_quote = m.reply_quote;
+  if(m.reply_to) payload.reply_to = m.reply_to;
+  if(m.file_id){
+    payload.file_id = m.file_id;
+    payload.file_name = m.file_name;
+    payload.file_size = m.file_size;
+    payload.file_mime = m.file_mime;
+  }
+  const r = await fetch(API+"/api/chat/send", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok || !d.ok){ toast(d.error||"Error", false); return; }
+  await fetch(API+"/api/chat/history/"+encodeURIComponent(chatCurrentAddr)+"/drop", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({msg_id:m.msg_id||"", ts:m.ts, direction:m.direction||"", text:m.text||"", file_id:m.file_id||""})
+  });
+  const hist = await fetch(API+"/api/chat/history/"+chatCurrentAddr);
+  renderChatMsgs(await hist.json(), true);
+}
+
+async function chatDeleteMsg(i){
+  const m = (chatLastRenderedMsgs || []).filter(x => x.text || x.file_id)[i];
+  if(!m || !chatCurrentAddr) return;
+  const r = await fetch(API+"/api/chat/history/"+encodeURIComponent(chatCurrentAddr)+"/drop", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({msg_id:m.msg_id||"", ts:m.ts, direction:m.direction||"", text:m.text||"", file_id:m.file_id||""})
+  });
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok){ toast(d.error||"Error", false); return; }
+  const hist = await fetch(API+"/api/chat/history/"+chatCurrentAddr);
+  renderChatMsgs(await hist.json(), false);
+}
+
+function chatStartReply(i){
+  document.querySelectorAll(".chat-bubble.open").forEach(el => el.classList.remove("open"));
+  const m = (chatLastRenderedMsgs || []).filter(x => x.text || x.file_id)[i];
+  if(!m) return;
+  let quote = (m.text || m.file_name || "").replace(/\s+/g, " ").trim();
+  if(quote.length > 180) quote = quote.slice(0, 177) + "...";
+  if(!quote) return;
+  chatReply = {quote, reply_to: m.lxmf_hash || ""};
+  const bar = document.getElementById("chat-reply-bar");
+  const txt = document.getElementById("chat-reply-text");
+  if(txt) txt.textContent = quote;
+  if(bar) bar.style.display = "flex";
+  const inp = document.getElementById("chat-input");
+  if(inp) inp.focus();
+}
+
+function chatClearReply(){
+  chatReply = null;
+  const bar = document.getElementById("chat-reply-bar");
+  if(bar) bar.style.display = "none";
 }
 
 function chatStatusIcon(status, attempts){
@@ -3728,20 +3871,40 @@ async function testTgNotify(){
   }catch(e){ st.textContent="✕ Error"; st.style.display="inline"; }
 }
 
-function chatSoundRestore(){
-  const type = localStorage.getItem("noema_sound_type");
-  const vol  = localStorage.getItem("noema_sound_vol");
-  const sel  = document.getElementById("chat-sound-type");
-  const rng  = document.getElementById("chat-sound-vol");
-  const pct  = document.getElementById("chat-sound-pct");
-  if(sel && type) sel.value = type;
-  if(rng && vol){ rng.value = vol; if(pct) pct.textContent = Math.round(vol*100)+"%"; }
+function sysSoundVolLabel(){
+  const rng = document.getElementById("sys-sound-vol");
+  const pct = document.getElementById("sys-sound-pct");
+  if(rng && pct) pct.textContent = Math.round(rng.value*100)+"%";
+}
+
+async function sysSoundLoad(){
+  try{
+    const d = await (await fetch(API+"/api/system/sound")).json();
+    const sel = document.getElementById("sys-sound-type");
+    const rng = document.getElementById("sys-sound-vol");
+    if(sel && d.type) sel.value = d.type;
+    if(rng && d.volume != null){ rng.value = d.volume; sysSoundVolLabel(); }
+  }catch(e){}
+}
+
+async function sysSoundSave(play){
+  const type = document.getElementById("sys-sound-type").value;
+  const volume = parseFloat(document.getElementById("sys-sound-vol").value);
+  await fetch(API+"/api/system/sound",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type, volume})});
+  if(play) sysSoundTest();
+}
+
+async function sysSoundTest(){
+  const type = document.getElementById("sys-sound-type").value;
+  const volume = parseFloat(document.getElementById("sys-sound-vol").value);
+  chatPlaySound();
+  await fetch(API+"/api/system/sound/test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type, volume})});
 }
 
 function chatPlaySound(){
-  const type = (document.getElementById("chat-sound-type")||{value:"default"}).value;
+  const type = (document.getElementById("sys-sound-type")||{value:"default"}).value;
   if(type==="off") return;
-  const vol = parseFloat((document.getElementById("chat-sound-vol")||{value:"0.35"}).value)||0.35;
+  const vol = parseFloat((document.getElementById("sys-sound-vol")||{value:"0.45"}).value)||0.45;
   try{
     const ctx = new (window.AudioContext||window.webkitAudioContext)();
     if(ctx.state === "suspended") ctx.resume().catch(()=>{});
@@ -3770,10 +3933,6 @@ function chatPlaySound(){
       o.start(ctx.currentTime); o.stop(ctx.currentTime+0.6);
     }
   }catch(e){}
-}
-
-function chatPreviewSound(){
-  chatPlaySound();
 }
 
 function chatPushNotify(name, text){
@@ -3924,6 +4083,11 @@ async function sendChatMsg(){
   inp.value = "";
   inp.placeholder = "Message...";
   const payload = {to: chatCurrentAddr, text: text || ""};
+  if(chatReply && chatReply.quote){
+    payload.reply_quote = chatReply.quote;
+    if(chatReply.reply_to) payload.reply_to = chatReply.reply_to;
+  }
+  chatClearReply();
   if(chatPendingFile){
     payload.file_id = chatPendingFile.id;
     payload.file_name = chatPendingFile.name;
@@ -6162,7 +6326,7 @@ async function nnAction(action){
 // Init
 applyLang();
 loadSystem();
-chatSoundRestore();
+sysSoundLoad();
 if(document.getElementById("tg-token")) loadTgSettings();
 loadServices();
 checkMqttStatus();

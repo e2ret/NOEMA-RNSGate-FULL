@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.1.27"
+__version__ = "1.1.28"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -61,6 +61,10 @@ _announce_via: dict = {}
 _ANNOUNCE_VIA_MAX = 8000
 # hex_hash -> {"rssi": dBm, "snr": dB, "ts": t}: signal of the last announce heard straight over an RNode
 _announce_sig: dict = {}
+# Latched last-known RSSI/SNR per RNode + most recent RX (must exist before inbound hook runs)
+_rnode_last_rf_stats = {}
+_rnode_rf_stats_lock = threading.Lock()
+_last_rx_rf = {"rssi": None, "snr": None, "ts": 0.0, "iface": ""}
 
 def _iface_kind(interface):
     name = str(getattr(interface, "name", ""))
@@ -90,6 +94,21 @@ def _install_rnode_announce_hook():
             try:
                 raw = args[0] if len(args) > 0 else kwargs.get("raw")
                 interface = args[1] if len(args) > 1 else kwargs.get("interface")
+                # Latch RF while r_stat_* are still set (RNode clears them right after inbound)
+                if interface is not None and _iface_kind(interface) == "rnode":
+                    rssi = getattr(interface, "r_stat_rssi", None)
+                    snr = getattr(interface, "r_stat_snr", None)
+                    if rssi is not None or snr is not None:
+                        name = str(getattr(interface, "name", "?"))
+                        now_t = _hook_time.time()
+                        global _last_rx_rf
+                        _last_rx_rf = {"rssi": rssi, "snr": snr, "ts": now_t, "iface": name}
+                        with _rnode_rf_stats_lock:
+                            entry = _rnode_last_rf_stats.setdefault(name, {"rssi": None, "snr": None})
+                            if rssi is not None:
+                                entry["rssi"] = rssi
+                            if snr is not None:
+                                entry["snr"] = snr
                 # Announce packets only (cheap flag test first; every other packet is untouched)
                 if raw and interface is not None and (raw[0] & 0x03) == 0x01:
                     peek = _RNS_global.Packet(None, raw)
@@ -311,12 +330,6 @@ _interference_events = _dq(maxlen=100)
 _noise_baselines: dict = {}  # iface -> deque of recent noise values
 _INTERFERENCE_THRESHOLD_DB = 3.0   # spike must exceed baseline by this many dB
 _BASELINE_WINDOW = 6               # number of samples (~1 min) for rolling baseline
-
-# Latched last-known RSSI/SNR per RNode interface (see _rnode_rf_watcher
-# further down) — defined here, before collect_metrics starts its thread,
-# since collect_metrics reads from these on every iteration.
-_rnode_last_rf_stats = {}
-_rnode_rf_stats_lock = threading.Lock()
 
 # RF Activity Log — each received packet with RSSI/SNR, newest first
 # Entry: {ts, iface, rssi, snr}
@@ -2934,6 +2947,46 @@ def _chat_init():
     _chat_dest = dest
     open(f"{CHAT_STORAGE}/address", "w").write(RNS.hexrep(dest.hash, delimit=False))
 
+def _chat_attach_rf(msg, source_hash):
+    """Stamp RSSI/SNR/hops onto an inbound chat message when heard over LoRa."""
+    import RNS, time as _t
+    try:
+        hops = RNS.Transport.hops_to(source_hash)
+        # PATHFINDER_M means “unknown / no path” in RNS — skip that sentinel
+        unknown = getattr(RNS.Transport, "PATHFINDER_M", 128)
+        if hops is not None and hops < unknown:
+            msg["hops"] = int(hops)
+    except Exception:
+        pass
+    rssi = snr = None
+    try:
+        rf = _last_rx_rf
+        if rf and (_t.time() - float(rf.get("ts") or 0)) < 3.0:
+            rssi, snr = rf.get("rssi"), rf.get("snr")
+    except Exception:
+        pass
+    if rssi is None and snr is None:
+        try:
+            with _rnode_rf_stats_lock:
+                for vals in _rnode_last_rf_stats.values():
+                    if vals.get("rssi") is not None or vals.get("snr") is not None:
+                        rssi = vals.get("rssi") if rssi is None else rssi
+                        snr = vals.get("snr") if snr is None else snr
+                        break
+        except Exception:
+            pass
+    if rssi is not None:
+        try:
+            msg["rssi"] = int(rssi)
+        except Exception:
+            msg["rssi"] = rssi
+    if snr is not None:
+        try:
+            msg["snr"] = round(float(snr), 1)
+        except Exception:
+            msg["snr"] = snr
+
+
 def _chat_on_receive(message):
     import RNS, time as _t, uuid as _uid, mimetypes as _mt
     try:
@@ -2947,10 +3000,28 @@ def _chat_on_receive(message):
         text = message.content.decode("utf-8") if isinstance(message.content, bytes) else str(message.content)
         ts = int(_t.time())
         msg = {"ts": ts, "from": src, "to": "me", "text": text, "direction": "in"}
+        try:
+            hx = getattr(message, "hash", None)
+            if isinstance(hx, (bytes, bytearray)) and hx:
+                msg["lxmf_hash"] = bytes(hx).hex()
+        except Exception:
+            pass
+        try:
+            _chat_attach_rf(msg, message.source_hash)
+        except Exception:
+            pass
 
-        # Extract file attachment from LXMF fields
+        # Extract file attachment and reply quote from LXMF fields
         try:
             fields = message.fields or {}
+            quote = fields.get(0x31)  # FIELD_REPLY_QUOTE
+            if isinstance(quote, (bytes, bytearray)):
+                msg["reply_quote"] = quote.decode("utf-8", "replace")[:400]
+            elif isinstance(quote, str) and quote.strip():
+                msg["reply_quote"] = quote.strip()[:400]
+            replied = fields.get(0x30)  # FIELD_REPLY_TO
+            if isinstance(replied, (bytes, bytearray)) and replied:
+                msg["reply_to"] = bytes(replied).hex()
             fname = None
             fdata = None
 
@@ -2996,6 +3067,7 @@ def _chat_on_receive(message):
         _chat_seq += 1
         msg["seq"] = _chat_seq
         _chat_incoming.append(msg)
+        _phone_beep()
         # Telegram notification for chat messages
         try:
             import html as _html
@@ -3230,6 +3302,54 @@ def chat_history_delete(addr):
         except Exception as e:
             return jsonify({"error": str(e)}), 500
 
+@app.route("/api/chat/history/<addr>/drop", methods=["POST"])
+def chat_message_drop(addr):
+    """Remove one message from this gateway's chat history. The other side keeps its copy."""
+    body = request.get_json(silent=True) or {}
+    msg_id = str(body.get("msg_id") or "")
+    direction = str(body.get("direction") or "")
+    text = body.get("text")
+    text = "" if text is None else str(text)
+    file_id = str(body.get("file_id") or "")
+    try:
+        ts = int(body.get("ts"))
+    except (TypeError, ValueError):
+        ts = None
+    with _chat_lock:
+        try:
+            try:
+                data = _chat_json.load(open(CHAT_FILE, encoding="utf-8"))
+            except Exception:
+                data = {}
+            msgs = data.get(addr, [])
+            found = None
+            for i, m in enumerate(msgs):
+                if msg_id and m.get("msg_id") == msg_id:
+                    found = i
+                    break
+                if not msg_id and ts is not None and m.get("ts") == ts and m.get("direction") == direction and (m.get("text") or "") == text and (m.get("file_id") or "") == file_id:
+                    found = i
+                    break
+            if found is None:
+                return jsonify({"error": "not found"}), 404
+            removed = msgs.pop(found)
+            data[addr] = msgs
+            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+    fid = removed.get("file_id")
+    if fid and not any(m.get("file_id") == fid for bucket in data.values() for m in bucket):
+        try:
+            os.remove(os.path.join(CHAT_FILES_DIR, fid))
+        except OSError:
+            pass
+        try:
+            meta = [m for m in _files_get_meta() if m.get("id") != fid]
+            _files_save_meta(meta)
+        except Exception:
+            pass
+    return jsonify({"ok": True})
+
 @app.route("/api/chat/history/<addr>")
 def chat_history(addr):
     return jsonify(_load_chat_history(addr))
@@ -3271,6 +3391,13 @@ def chat_send():
             return jsonify({"error": "destination unknown, requesting path..."}), 404
         dest = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
         msg = LXMF.LXMessage(dest, _chat_dest, text, desired_method=LXMF.LXMessage.DIRECT)
+        fields = {}
+        quote = str(data.get("reply_quote") or "").replace("\x00", "").strip()[:240]
+        reply_to_hex = str(data.get("reply_to") or "").strip().lower()
+        if quote:
+            fields[0x31] = quote.encode("utf-8")  # FIELD_REPLY_QUOTE
+        if reply_to_hex and len(reply_to_hex) in (32, 64) and all(c in "0123456789abcdef" for c in reply_to_hex):
+            fields[0x30] = bytes.fromhex(reply_to_hex)  # FIELD_REPLY_TO
         # Attach file if provided
         if file_id:
             fpath = os.path.join(CHAT_FILES_DIR, file_id)
@@ -3278,7 +3405,9 @@ def chat_send():
                 fdata = open(fpath, "rb").read()
                 fname = file_name or "file"
                 # Always use FILE_ATTACHMENTS field (0x05) - MeshChat format
-                msg.fields = {0x05: [[fname, fdata]]}
+                fields[0x05] = [[fname, fdata]]
+        if fields:
+            msg.fields = fields
 
         msg_id = _uuid.uuid4().hex
 
@@ -3301,6 +3430,16 @@ def chat_send():
 
         ts = int(_t.time())
         record = {"ts": ts, "from": "me", "to": dest_addr, "text": text, "direction": "out", "msg_id": msg_id, "status": "sent", "attempts": 0}
+        if quote:
+            record["reply_quote"] = quote
+        if reply_to_hex and 0x30 in fields:
+            record["reply_to"] = reply_to_hex
+        try:
+            hx = getattr(msg, "hash", None)
+            if isinstance(hx, (bytes, bytearray)) and hx:
+                record["lxmf_hash"] = bytes(hx).hex()
+        except Exception:
+            pass
         if file_id:
             record.update({"file_id": file_id, "file_name": file_name, "file_size": file_size, "file_mime": file_mime})
         _save_chat_msg(dest_addr, record)
@@ -3444,6 +3583,124 @@ def chat_files_settings():
         CHAT_FILES_MAX_MB = int(data["max_mb"])
     return jsonify({"ok": True, "max_mb": CHAT_FILES_MAX_MB})
 
+
+_SOUND_FILE = "/home/phablet/.config/noema/sound.json"
+_SOUND_TYPES = ("default", "double", "high", "low", "bell", "off")
+
+
+def _sound_get():
+    cfg = {"type": "default", "volume": 0.45}
+    try:
+        import json
+        with open(_SOUND_FILE) as f:
+            data = json.load(f)
+        kind = str(data.get("type") or "default")
+        if kind not in _SOUND_TYPES:
+            kind = "default"
+        vol = max(0.0, min(1.0, float(data.get("volume", 0.45))))
+        cfg = {"type": kind, "volume": vol}
+    except Exception:
+        pass
+    return cfg
+
+
+def _sound_set(kind, volume):
+    import json
+    if kind not in _SOUND_TYPES:
+        kind = "default"
+    volume = max(0.0, min(1.0, float(volume)))
+    os.makedirs(os.path.dirname(_SOUND_FILE), exist_ok=True)
+    with open(_SOUND_FILE, "w") as f:
+        json.dump({"type": kind, "volume": volume}, f)
+    cache = "/home/phablet/.cache/noema"
+    if os.path.isdir(cache):
+        for name in os.listdir(cache):
+            if name.startswith("chat-beep"):
+                try:
+                    os.remove(os.path.join(cache, name))
+                except OSError:
+                    pass
+    return {"type": kind, "volume": volume}
+
+
+def _beep_sample(kind, t, volume):
+    """Один отсчёт выбранного сигнала. t в секундах от начала."""
+    import math
+    if kind == "double":
+        if t < 0.10:
+            freq, env, local = 880, min(1.0, t / 0.01, (0.10 - t) / 0.02), t
+        elif 0.15 <= t < 0.25:
+            freq, env, local = 880, min(1.0, (t - 0.15) / 0.01, (0.25 - t) / 0.02), t - 0.15
+        else:
+            return 0
+    elif kind == "high":
+        if t >= 0.18:
+            return 0
+        freq, env, local = 1400 + (1200 - 1400) * (t / 0.18), min(1.0, t / 0.01, (0.18 - t) / 0.04), t
+    elif kind == "low":
+        if t >= 0.25:
+            return 0
+        freq, env, local = 440 + (220 - 440) * (t / 0.25), min(1.0, t / 0.01, (0.25 - t) / 0.05), t
+    elif kind == "bell":
+        freq, env, local = 1046, math.exp(-t / 0.18) * min(1.0, t / 0.005), t
+    else:
+        freq = 880 if t < 0.12 else 440
+        env, local = min(1.0, t / 0.01, (0.22 - t) / 0.04), t
+    return volume * env * math.sin(2 * math.pi * freq * local)
+
+
+def _phone_beep():
+    """Короткий сигнал динамиком телефона. Панель может быть закрыта."""
+    try:
+        import os, shutil, struct, subprocess, wave
+        cfg = _sound_get()
+        if cfg["type"] == "off" or cfg["volume"] <= 0:
+            return
+        kind, volume = cfg["type"], cfg["volume"]
+        length = {"double": 0.28, "high": 0.20, "low": 0.28, "bell": 0.60}.get(kind, 0.22)
+        path = "/home/phablet/.cache/noema/chat-beep-{}-{:.2f}.wav".format(kind, volume)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        if not os.path.exists(path):
+            rate = 22050
+            n = int(rate * length)
+            with wave.open(path, "w") as out:
+                out.setnchannels(1)
+                out.setsampwidth(2)
+                out.setframerate(rate)
+                frames = bytearray()
+                for i in range(n):
+                    sample = int(_beep_sample(kind, i / rate, volume) * 32767)
+                    frames += struct.pack("<h", max(-32767, min(32767, sample)))
+                out.writeframes(frames)
+        player = ["paplay", path] if shutil.which("paplay") else ["aplay", "-q", path] if shutil.which("aplay") else None
+        if not player:
+            return
+        subprocess.Popen(
+            ["runuser", "-u", "phablet", "--", "env",
+             "XDG_RUNTIME_DIR=/run/user/32011",
+             "PULSE_SERVER=unix:/run/user/32011/pulse/native",
+             *player],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except Exception as e:
+        print(f"[beep] {e}")
+
+
+@app.route("/api/system/sound", methods=["GET", "POST"])
+def system_sound():
+    if request.method == "GET":
+        return jsonify(_sound_get())
+    data = request.get_json(silent=True) or {}
+    cur = _sound_get()
+    return jsonify(_sound_set(data.get("type", cur["type"]), data.get("volume", cur["volume"])))
+
+
+@app.route("/api/system/sound/test", methods=["POST"])
+def system_sound_test():
+    data = request.get_json(silent=True) or {}
+    cur = _sound_get()
+    saved = _sound_set(data.get("type", cur["type"]), data.get("volume", cur["volume"]))
+    _phone_beep()
+    return jsonify({"ok": True, **saved})
 
 def _tg_send(text):
     """Send Telegram notification using settings from bridge.cfg"""
@@ -3671,13 +3928,18 @@ def telegram_settings():
 @app.route("/api/git_status")
 def git_status():
     try:
+        import shutil
+        if not shutil.which("git"):
+            return jsonify({"behind": 0, "commit": "", "update_available": False, "error": "git-missing"})
         install_dir = os.path.join(_HOME, "NOEMA-RNSGate-FULL")
-        subprocess.run("git fetch origin", shell=True, cwd=install_dir, capture_output=True, timeout=10)
+        fetched = subprocess.run("git fetch origin", shell=True, cwd=install_dir, capture_output=True, text=True, timeout=10)
         r = subprocess.run("git rev-list HEAD..origin/main --count", shell=True, cwd=install_dir, capture_output=True, text=True, timeout=5)
-        behind = int(r.stdout.strip() or 0)
         h = subprocess.run("git rev-parse --short HEAD", shell=True, cwd=install_dir, capture_output=True, text=True, timeout=5)
-        commit = h.stdout.strip()
-        return jsonify({"behind": behind, "commit": commit, "update_available": behind > 0})
+        if fetched.returncode != 0 or r.returncode != 0 or h.returncode != 0 or not h.stdout.strip():
+            detail = (fetched.stderr or r.stderr or h.stderr or "").strip()
+            return jsonify({"behind": 0, "commit": "", "update_available": False, "error": "git-failed", "detail": detail[:300]})
+        behind = int(r.stdout.strip() or 0)
+        return jsonify({"behind": behind, "commit": h.stdout.strip(), "update_available": behind > 0})
     except Exception as e:
         return jsonify({"behind": 0, "commit": "unknown", "update_available": False, "error": str(e)})
 
