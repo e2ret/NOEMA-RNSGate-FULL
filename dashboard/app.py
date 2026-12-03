@@ -3060,6 +3060,54 @@ def _room_field_str(fields, key):
         return val
     return ""
 
+def _chat_pull_lxmf_attachment(fields, ts):
+    """Save first LXMF file/image attachment into chat_files. Returns meta dict or None."""
+    import uuid as _uid, mimetypes as _mt
+    try:
+        fname = None
+        fdata = None
+        att_data = (fields or {}).get(0x05)
+        if att_data and isinstance(att_data, list) and len(att_data) > 0:
+            att = att_data[0]
+            if isinstance(att, list) and len(att) >= 2:
+                fname = str(att[0]) if att[0] else "file"
+                fdata = att[1] if isinstance(att[1], (bytes, bytearray)) else None
+        if fdata is None:
+            img_data = (fields or {}).get(0x06)
+            if img_data and isinstance(img_data, list) and len(img_data) >= 2:
+                img_fmt = str(img_data[0]) if img_data[0] else "webp"
+                img_bytes = img_data[1] if isinstance(img_data[1], (bytes, bytearray)) else None
+                if img_bytes:
+                    fname = f"image.{img_fmt}"
+                    fdata = img_bytes
+        if not fdata:
+            return None
+        fdata = bytes(fdata)
+        fid = str(_uid.uuid4())
+        os.makedirs(CHAT_FILES_DIR, exist_ok=True)
+        open(os.path.join(CHAT_FILES_DIR, fid), "wb").write(fdata)
+        mime = _mt.guess_type(fname or "file")[0] or "application/octet-stream"
+        if fdata[:8] == b"\x89PNG\r\n\x1a\n": mime = "image/png"
+        elif fdata[:3] == b"\xff\xd8\xff": mime = "image/jpeg"
+        elif fdata[:6] in (b"GIF87a", b"GIF89a"): mime = "image/gif"
+        elif len(fdata) >= 12 and fdata[:4] == b"RIFF" and fdata[8:12] == b"WEBP": mime = "image/webp"
+        meta = {"id": fid, "name": fname or "file", "size": len(fdata), "mime": mime, "ts": ts}
+        try:
+            all_meta = _files_get_meta()
+            all_meta.append(meta)
+            _files_save_meta(all_meta)
+        except Exception:
+            pass
+        return {
+            "file_id": fid,
+            "file_name": meta["name"],
+            "file_size": meta["size"],
+            "file_mime": mime,
+        }
+    except Exception as e:
+        print(f"[CHAT] attachment save failed: {e}")
+        return None
+
 def _room_handle_inbound(src, text, fields, ts):
     """Store an inbound room message. Returns the saved record, or None if duplicate/ignored."""
     global _room_seq
@@ -3083,6 +3131,11 @@ def _room_handle_inbound(src, text, fields, ts):
     quote = _room_field_str(fields, 0x31).strip()[:240]
     if quote:
         record["reply_quote"] = quote
+    file_meta = _chat_pull_lxmf_attachment(fields, ts)
+    if file_meta:
+        record.update(file_meta)
+    if not (record.get("text") or record.get("file_id")):
+        return None
     if not _room_save_msg(record):
         print(f"[ROOM DEDUP] Dropped {msg_id} from {src}")
         return None
@@ -3298,7 +3351,7 @@ def _chat_on_receive(message):
                 _phone_beep()
                 try:
                     import html as _html
-                    body = _html.escape((room_msg.get("text") or "")[:200])
+                    body = _html.escape((room_msg.get("text") or room_msg.get("file_name") or "")[:200])
                     _tg_send(f"💬 <b>NOEMA Room</b>\nОт: <code>{src}</code>\n{body}")
                 except Exception:
                     pass
@@ -3325,44 +3378,9 @@ def _chat_on_receive(message):
             replied = fields.get(0x30)  # FIELD_REPLY_TO
             if isinstance(replied, (bytes, bytearray)) and replied:
                 msg["reply_to"] = bytes(replied).hex()
-            fname = None
-            fdata = None
-
-            # LXMF field 0x05 = file attachments [[name, data], ...]
-            att_data = fields.get(0x05)
-            if att_data and isinstance(att_data, list) and len(att_data) > 0:
-                att = att_data[0]
-                if isinstance(att, list) and len(att) >= 2:
-                    fname = str(att[0]) if att[0] else "file"
-                    fdata = att[1] if isinstance(att[1], bytes) else None
-
-            # LXMF field 0x06 = image container [format, data] — used by some clients (e.g. Columba)
-            if fdata is None:
-                img_data = fields.get(0x06)
-                if img_data and isinstance(img_data, list) and len(img_data) >= 2:
-                    img_fmt = str(img_data[0]) if img_data[0] else "webp"
-                    img_bytes = img_data[1] if isinstance(img_data[1], bytes) else None
-                    if img_bytes:
-                        fname = f"image.{img_fmt}"
-                        fdata = img_bytes
-
-            if fdata:
-                fid = str(_uid.uuid4())
-                fpath = os.path.join(CHAT_FILES_DIR, fid)
-                open(fpath, "wb").write(fdata)
-                # Detect mime from data signature
-                mime = _mt.guess_type(fname)[0] or "application/octet-stream"
-                if fdata[:8] == b"\x89PNG\r\n\x1a\n": mime = "image/png"
-                elif fdata[:3] == b"\xff\xd8\xff": mime = "image/jpeg"
-                elif fdata[:6] in (b"GIF87a", b"GIF89a"): mime = "image/gif"
-                elif fdata[:4] == b"RIFF" and fdata[8:12] == b"WEBP": mime = "image/webp"
-                meta = _files_get_meta()
-                meta.append({"id": fid, "name": fname, "size": len(fdata), "mime": mime, "ts": ts})
-                _files_save_meta(meta)
-                msg["file_id"] = fid
-                msg["file_name"] = fname
-                msg["file_size"] = len(fdata)
-                msg["file_mime"] = mime
+            file_meta = _chat_pull_lxmf_attachment(fields, ts)
+            if file_meta:
+                msg.update(file_meta)
         except: pass
 
         _save_chat_msg(src, msg)
@@ -3881,7 +3899,7 @@ def _watch_room_lxm_state(msg, peer_addr, msg_id):
             return
         _wt.sleep(1)
 
-def _room_send_one(dest_addr, text, msg_id, reply_quote=""):
+def _room_send_one(dest_addr, text, msg_id, reply_quote="", file_id=None, file_name=None):
     """Send one room LXMF to a peer gateway. Returns None on success, else error string."""
     import RNS, LXMF, threading as _th
     if not _chat_router or not _chat_dest:
@@ -3894,7 +3912,8 @@ def _room_send_one(dest_addr, text, msg_id, reply_quote=""):
             print(f"[ROOM] destination unknown for {dest_addr}")
             return "destination unknown / no path"
         dest = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
-        msg = LXMF.LXMessage(dest, _chat_dest, text, desired_method=LXMF.LXMessage.DIRECT)
+        send_text = text or (file_name if file_id else "") or "📎 файл"
+        msg = LXMF.LXMessage(dest, _chat_dest, send_text, desired_method=LXMF.LXMessage.DIRECT)
         fields = {
             CHAT_ROOM_FIELD_MARK: CHAT_ROOM_MARK.encode("utf-8"),
             CHAT_ROOM_FIELD_ID: CHAT_ROOM_ID.encode("utf-8"),
@@ -3903,6 +3922,11 @@ def _room_send_one(dest_addr, text, msg_id, reply_quote=""):
         quote = str(reply_quote or "").replace("\x00", "").strip()[:240]
         if quote:
             fields[0x31] = quote.encode("utf-8")
+        if file_id:
+            fpath = os.path.join(CHAT_FILES_DIR, file_id)
+            if os.path.exists(fpath):
+                fdata = open(fpath, "rb").read()
+                fields[0x05] = [[file_name or "file", fdata]]
         msg.fields = fields
 
         def _on_delivered(m):
@@ -3975,10 +3999,18 @@ def chat_room_send():
     import time as _t, uuid as _uuid
     data = request.get_json(silent=True) or {}
     text = str(data.get("text") or "").strip()
-    if not text:
+    file_id = data.get("file_id")
+    file_name = data.get("file_name")
+    file_size = data.get("file_size")
+    file_mime = data.get("file_mime")
+    if file_id and not text:
+        text = file_name or "📎 файл"
+    if not text and not file_id:
         return jsonify({"error": "no text"}), 400
     if not _chat_router or not _chat_dest:
         return jsonify({"error": "LXMF not ready"}), 503
+    if file_id and not os.path.exists(os.path.join(CHAT_FILES_DIR, str(file_id))):
+        return jsonify({"error": "file missing"}), 404
     cfg = _room_load_cfg()
     my = _room_my_addr()
     msg_id = _uuid.uuid4().hex
@@ -3998,6 +4030,13 @@ def chat_room_send():
     }
     if quote:
         record["reply_quote"] = quote
+    if file_id:
+        record.update({
+            "file_id": file_id,
+            "file_name": file_name,
+            "file_size": file_size,
+            "file_mime": file_mime,
+        })
     if not _room_save_msg(record):
         return jsonify({"error": "duplicate"}), 409
     global _room_seq
@@ -4006,7 +4045,10 @@ def chat_room_send():
     _room_incoming.append(record)
     errors = []
     for addr in members:
-        err = _room_send_one(addr, text, msg_id, reply_quote=quote)
+        err = _room_send_one(
+            addr, text, msg_id, reply_quote=quote,
+            file_id=file_id, file_name=file_name,
+        )
         if err:
             errors.append({"addr": addr, "error": err})
     if not members:

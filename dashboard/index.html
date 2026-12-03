@@ -3666,8 +3666,9 @@ async function openRoom(){
   document.getElementById("chat-remove-btn").style.display = "none";
   document.getElementById("chat-rename-btn").style.display = "none";
   const fileBtn = document.getElementById("chat-file-btn");
-  if(fileBtn) fileBtn.style.display = "none";
+  if(fileBtn) fileBtn.style.display = "";
   chatHideEmoji();
+  chatCancelFile();
   renderChatContacts();
   const r = await fetch(API+"/api/chat/room/history");
   renderChatMsgs(await r.json(), true);
@@ -3681,6 +3682,7 @@ async function openChat(addr, name){
   const fileBtn = document.getElementById("chat-file-btn");
   if(fileBtn) fileBtn.style.display = "";
   chatHideEmoji();
+  chatCancelFile();
   document.getElementById("chat-peer-name").textContent = name || addr.slice(0,16)+"…";
   document.getElementById("chat-peer-addr").textContent = addr;
   document.getElementById("chat-remove-btn").style.display = "block";
@@ -3780,6 +3782,12 @@ async function chatRetryMsg(i){
   if(chatMode === "room"){
     const payload = {text: m.text || ""};
     if(m.reply_quote) payload.reply_quote = m.reply_quote;
+    if(m.file_id){
+      payload.file_id = m.file_id;
+      payload.file_name = m.file_name;
+      payload.file_size = m.file_size;
+      payload.file_mime = m.file_mime;
+    }
     const r = await fetch(API+"/api/chat/room/send", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
     const d = await r.json().catch(()=>({}));
     if(!r.ok || !d.ok){ toast(d.error||"Error", false); return; }
@@ -4418,7 +4426,7 @@ async function saveRoomSettings(){
 }
 
 async function uploadChatFile(input){
-  if(chatMode==="room" || !chatCurrentAddr || !input.files[0]) return;
+  if((chatMode!=="room" && !chatCurrentAddr) || !input.files[0]) return;
   const file = input.files[0];
   input.value = "";
   const fd = new FormData();
@@ -4468,13 +4476,22 @@ async function sendChatMsg(){
   const text = inp.value.trim();
   chatHideEmoji();
   if(chatMode === "room"){
-    if(!text) return;
+    if(!text && !chatPendingFile) return;
     inp.value = "";
-    const payload = {text};
+    const payload = {text: text || ""};
     if(chatReply && chatReply.quote){
       payload.reply_quote = chatReply.quote;
     }
     chatClearReply();
+    if(chatPendingFile){
+      payload.file_id = chatPendingFile.id;
+      payload.file_name = chatPendingFile.name;
+      payload.file_size = chatPendingFile.size;
+      payload.file_mime = chatPendingFile.mime;
+      chatPendingFile = null;
+      const prev = document.getElementById("chat-file-preview");
+      if(prev) prev.style.display="none";
+    }
     const r = await fetch(API+"/api/chat/room/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     const d = await r.json().catch(()=>({}));
     if(d.ok){
