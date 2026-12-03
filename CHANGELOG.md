@@ -8,6 +8,7 @@
 - **Common room message controls.** Outgoing room messages show delivery status. Tap a bubble for reply / retry / delete (and block on incoming), same as private chat.
 - **Private chat path wait.** Outgoing DMs no longer die after a short path lookup. The bubble appears as sending while Reticulum searches for a route (up to ~45s); hops line shows “Looking for path…”.
 - **Send when identity is known.** Do not require `has_path` before LXMF outbound — if the peer identity is already recalled, send and let Reticulum resolve the route during delivery.
+- **Orphaned sending after restart.** Outbound bubbles left as `sending` when the dashboard restarts are marked failed so Retry works.
 
 
 ## 1.1.28

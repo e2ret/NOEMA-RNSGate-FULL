@@ -3190,6 +3190,48 @@ def _chat_init():
     _chat_identity = identity
     _chat_dest = dest
     open(f"{CHAT_STORAGE}/address", "w").write(RNS.hexrep(dest.hash, delimit=False))
+    try:
+        n = _chat_fail_stale_sending()
+        if n:
+            print(f"[CHAT] Marked {n} orphaned sending message(s) as failed after restart")
+    except Exception as _stale_e:
+        print(f"[CHAT] Stale sending cleanup failed: {_stale_e}")
+
+def _chat_fail_stale_sending():
+    """Background sends die with the process; orphaned 'sending' rows need a Retry button."""
+    n = 0
+    with _chat_lock:
+        try:
+            data = _chat_json.load(open(CHAT_FILE, encoding="utf-8"))
+        except Exception:
+            data = {}
+        changed = False
+        for addr, msgs in (data or {}).items():
+            if not isinstance(msgs, list):
+                continue
+            for m in msgs:
+                if m.get("direction") == "out" and m.get("status") in ("sending", "sent"):
+                    # Only the ones that never got a final callback — keep delivered.
+                    if m.get("status") == "sending":
+                        m["status"] = "failed"
+                        n += 1
+                        changed = True
+        if changed:
+            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+    try:
+        hist = _room_load_history()
+        rchanged = False
+        for m in hist:
+            if m.get("direction") == "out" and m.get("status") == "sending":
+                m["status"] = "failed"
+                n += 1
+                rchanged = True
+        if rchanged:
+            os.makedirs(os.path.dirname(CHAT_ROOM_HISTORY), exist_ok=True)
+            _chat_json.dump(hist, open(CHAT_ROOM_HISTORY, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception:
+        pass
+    return n
 
 def _chat_attach_rf(msg, source_hash):
     """Stamp RSSI/SNR/hops onto an inbound chat message when heard over LoRa."""
