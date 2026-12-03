@@ -1260,7 +1260,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
         async function clearWardriveDb(){
           var msg = (typeof t==="function" ? t("wardrive_db_clear_confirm") : "") ||
             "Delete all coverage points from the wardrive database on this gateway?";
-          if(!confirm(msg)) return;
+          if(!(await uiConfirm({title: (typeof t==="function"?t("txt_confirm_title"):"Confirm"), body: msg, danger: true, okLabel: (typeof t==="function"?t("wardrive_db_clear"):"Clear DB")}))) return;
           try{
             var r = await fetch((typeof API!=="undefined"?API:"")+"/api/wardrive/clear", {method:"POST"});
             var d = await r.json();
@@ -1748,7 +1748,7 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span id="nodes-count" style="font-size:12px;color:var(--mu)"></span>
           <button class="sys-btn teal" onclick="loadNodesPanel()" data-i18n="btn_refresh">REFRESH</button>
-          <button class="sys-btn rd" onclick="if(confirm('Clear node tracker? All seen nodes will be erased.')) clearNodes()">🗑 Clear</button>
+          <button class="sys-btn rd" onclick="uiConfirm({title:t('txt_confirm_title'),body:t('txt_clear_nodes_confirm'),danger:true}).then(ok=>{if(ok)clearNodes()})">🗑 Clear</button>
         </div>
       </div>
 
@@ -2208,6 +2208,18 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
     </div>
   </div>
 </div>
+
+<!-- Generic confirm (replaces browser confirm()) -->
+<div id="ui-confirm-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1100;align-items:center;justify-content:center" onclick="if(event.target===this)uiConfirmFinish(false)">
+  <div style="background:var(--s3);border:1px solid var(--bd);border-radius:3px;padding:28px 32px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)" onclick="event.stopPropagation()">
+    <div id="ui-confirm-title" style="font-size:15px;font-weight:700;color:var(--tx);margin-bottom:8px"></div>
+    <div id="ui-confirm-body" style="font-size:12px;color:var(--mu);margin-bottom:20px;line-height:1.7;white-space:pre-wrap"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button type="button" class="sys-btn" id="ui-confirm-cancel" onclick="uiConfirmFinish(false)" data-i18n="btn_cancel_lc">Cancel</button>
+      <button type="button" class="sys-btn teal" id="ui-confirm-ok" onclick="uiConfirmFinish(true)">OK</button>
+    </div>
+  </div>
+</div>
 <!-- QR Modal -->
 <div id="qr-modal" onclick="this.style.display='none'">
   <div id="qr-box" style="background:#ffffff;padding:20px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)"></div>
@@ -2494,6 +2506,12 @@ const I18N = {
     txt_download_backup_title: "⬇ Download backup",
     txt_backup_contents: "Will be saved:<br>• configs: reticulum, noema_bridge, nomadnet, i2p tunnels<br>• identity: lxmf, reticulum, i2p keys, rns destinations<br>• pages: all .mu files<br>• scripts: all .py and .sh<br>• data: monitored_nodes, nomadnet hashes",
     btn_cancel_lc: "Cancel", btn_download: "⬇ Download",
+    txt_confirm_title: "Confirm", btn_confirm_ok: "OK",
+    txt_clear_nodes_confirm: "Clear node tracker? All seen nodes will be erased.",
+    txt_clear_chat_all_confirm: "Clear ALL chat history and files?",
+    txt_nn_delete_confirm: "Delete {name}?",
+    txt_rns_restart_confirm: "Restart the dashboard to apply Reticulum config changes?\n\nThe page will reload automatically.",
+    txt_iface_delete_confirm: "Delete “{name}”?",
     txt_restore_title: "↑ Restore from backup", txt_select_zip: "Select ZIP-file backup:",
     btn_restore_arrow: "↑ Restore",
     txt_reset_identity_title: "⚠︎ Reset Identity",
@@ -2732,6 +2750,12 @@ const I18N = {
     txt_download_backup_title: "⬇ Скачать бэкап",
     txt_backup_contents: "Будет сохранено:<br>• конфиги: reticulum, noema_bridge, nomadnet, i2p туннели<br>• идентификаторы: lxmf, reticulum, i2p ключи, rns адреса<br>• страницы: все .mu файлы<br>• скрипты: все .py и .sh<br>• данные: monitored_nodes, nomadnet hashes",
     btn_cancel_lc: "Отмена", btn_download: "⬇ Скачать",
+    txt_confirm_title: "Подтверждение", btn_confirm_ok: "OK",
+    txt_clear_nodes_confirm: "Очистить трекер узлов? Все найденные узлы будут удалены.",
+    txt_clear_chat_all_confirm: "Очистить ВСЮ историю чата и файлы?",
+    txt_nn_delete_confirm: "Удалить {name}?",
+    txt_rns_restart_confirm: "Перезапустить дашборд, чтобы применить изменения конфига Reticulum?\n\nСтраница перезагрузится сама.",
+    txt_iface_delete_confirm: "Удалить «{name}»?",
     txt_restore_title: "↑ Восстановить из бэкапа", txt_select_zip: "Выберите ZIP-файл бэкапа:",
     btn_restore_arrow: "↑ Восстановить",
     txt_reset_identity_title: "⚠︎ Сброс идентификаторов",
@@ -3007,7 +3031,7 @@ async function chatCleanupFiles(){
 }
 
 async function chatClearAll(){
-  if(!confirm("Clear ALL chat history and files?")) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("txt_clear_chat_all_confirm"), danger:true}))) return;
   const st = document.getElementById("chat-settings-status");
   try{
     await fetch(API+"/api/chat/history/clear", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({days:0})});
@@ -3139,7 +3163,40 @@ async function rnsUpdate(){
   }catch(e){ st.textContent = "Error: "+_errMsg(e); }
 }
 function showRebootModal(){const m=document.getElementById("reboot-modal");m.style.display="flex";}
-function closeModal(id){document.getElementById(id).style.display="none";}
+function closeModal(id){const el=document.getElementById(id); if(el) el.style.display="none";}
+
+let _uiConfirmResolve = null;
+function uiConfirm(opts){
+  opts = opts || {};
+  return new Promise(resolve => {
+    if(_uiConfirmResolve){ try{ _uiConfirmResolve(false); }catch(e){} }
+    _uiConfirmResolve = resolve;
+    const m = document.getElementById("ui-confirm-modal");
+    const title = document.getElementById("ui-confirm-title");
+    const body = document.getElementById("ui-confirm-body");
+    const okBtn = document.getElementById("ui-confirm-ok");
+    const cancelBtn = document.getElementById("ui-confirm-cancel");
+    if(title) title.textContent = opts.title || t("txt_confirm_title");
+    if(body) body.textContent = opts.body || "";
+    if(cancelBtn) cancelBtn.textContent = t("btn_cancel_lc");
+    if(okBtn){
+      okBtn.textContent = opts.okLabel || t("btn_confirm_ok");
+      okBtn.className = "sys-btn " + (opts.danger ? "rd" : "teal");
+    }
+    if(m) m.style.display = "flex";
+  });
+}
+function uiConfirmFinish(ok){
+  closeModal("ui-confirm-modal");
+  const r = _uiConfirmResolve;
+  _uiConfirmResolve = null;
+  if(r) r(!!ok);
+}
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  const m = document.getElementById("ui-confirm-modal");
+  if(m && m.style.display === "flex") uiConfirmFinish(false);
+});
 
 async function doBackupDownload(){
   closeModal("backup-modal");
@@ -3859,7 +3916,7 @@ async function chatBlockSender(i){
     addr = m && m.from ? m.from : "";
   }
   if(!addr) return;
-  if(!confirm(t("txt_block_confirm"))) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("txt_block_confirm"), danger:true, okLabel:t("btn_block")}))) return;
   const r = await fetch(API+"/api/chat_access/block", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({addr})});
   const d = await r.json().catch(()=>({}));
   if(!r.ok || !d.ok){ toast(d.error||"Error", false); return; }
@@ -5131,7 +5188,7 @@ async function sdrDeletePreset(){
   const v = document.getElementById("sdr-preset")?.value || "";
   if(!v.startsWith("saved:")) return;
   const name = v.slice(6);
-  if(!confirm(t("txt_sdr_confirm_delete_preset").replace("{name}", name))) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("txt_sdr_confirm_delete_preset").replace("{name}", name), danger:true}))) return;
   try{ await fetch(API+"/api/sdr/presets/"+encodeURIComponent(name), {method:"DELETE"}); }catch(e){}
   await sdrLoadPresets();
   const sel = document.getElementById("sdr-preset");
@@ -6738,7 +6795,7 @@ async function nnSaveNodeName(){
 
 async function nnDelete(){
   if(!nnCurrentFile || nnCurrentFile==='index.mu') return;
-  if(!confirm("Delete "+nnCurrentFile+"?")) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("txt_nn_delete_confirm").replace("{name}", nnCurrentFile), danger:true}))) return;
   const url = nnCurrentTab==='pages' ? API+"/api/nomadnet/pages/"+nnCurrentFile : API+"/api/scripts/"+nnCurrentFile;
   await fetch(url,{method:"DELETE"});
   nnCurrentFile = null;
@@ -7655,7 +7712,7 @@ async function _rnsRestartDaemon() {
   const st = document.getElementById("rns-toggle-status");
   const say = (msg, col) => { if(st){ st.style.display=""; st.style.color=col||"var(--am)"; st.textContent=msg; } };
 
-  if(!confirm("Restart the dashboard to apply Reticulum config changes?\n\nThe page will reload automatically.")) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("txt_rns_restart_confirm"), okLabel:t("btn_restart_caps")}))) return;
 
   say("Restarting dashboard…");
   try {
@@ -7761,7 +7818,8 @@ async function _rnsIfaceSave(idx){
 async function _rnsIfaceDelete(idx){
   if(!_rnsCfgCache) return;
   const iface=_rnsCfgCache.interfaces[idx];
-  if(!iface||!confirm(`Delete "${iface.name}"?`)) return;
+  if(!iface) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("txt_iface_delete_confirm").replace("{name}", iface.name||""), danger:true}))) return;
   _rnsCfgCache.interfaces.splice(idx,1);
   if(_rnsExpandedIdx===idx) _rnsExpandedIdx=null;
   await _rnsSaveToggle();
@@ -8345,14 +8403,14 @@ async function profRender(){
 }
 function profSelect(n){ _profSel = _profSel === n ? null : n; _profEdit = null; _profNotice = ""; profRender(); }
 async function profApply(){
-  if(!confirm(t("prof_confirm"))) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("prof_confirm"), okLabel:t("prof_apply")}))) return;
   const d = await _profPost("/apply", {name: _profSel, confirm: true}), m = document.getElementById("prof-msg");
   if(!d.ok){ m.innerHTML = '<div class="dg-a">' + esc(t("prof_err").replace("{e}", d.error || "")) + '</div>'; return; }
   _profNotice = '<div class="dg-a" style="margin-top:6px">' + esc(t("prof_done").replace("{file}", d.backup ? d.backup.split("/").pop() : "—")) + '</div><button class="sys-btn teal" style="margin-top:6px" onclick="svcAction(\'dashboard\',\'restart\')">' + esc(t("prof_restart")) + '</button>';
   profLoad();
 }
 async function profDelete(){
-  if(!confirm(t("prof_del_confirm").replace("{name}", _profSel))) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("prof_del_confirm").replace("{name}", _profSel), danger:true, okLabel:t("prof_delete")}))) return;
   await _profPost("/delete", {name: _profSel}); _profSel = null; profLoad();
 }
 function profEditOpen(name){ _profEdit = {name: name, isNew: name === null}; _profSel = name; profRender(); }
@@ -8488,14 +8546,14 @@ function discList(){
   }).join("");
 }
 async function discEnable(){
-  if(!confirm(t("prof_confirm"))) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("prof_confirm")}))) return;
   const d = await _discPost("/enable", {confirm: true});
   _discNotice = d.ok ? '<div class="dg-a" style="margin-top:6px">' + esc(t("disc_enabled_done").replace("{file}", d.backup ? d.backup.split("/").pop() : "—")) + '</div><button class="sys-btn teal" style="margin-top:6px" onclick="svcAction(\'dashboard\',\'restart\')">' + esc(t("prof_restart")) + '</button>' : '<div class="dg-a">' + esc(t("prof_err").replace("{e}", d.error || "")) + '</div>';
   discLoad();
 }
 async function discAdd(id){
   const it = (_disc.items || []).find(x => x.id === id); if(!it) return;
-  if(!confirm(t("disc_confirm").replace("{name}", it.name))) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("disc_confirm").replace("{name}", it.name), okLabel:t("disc_add")}))) return;
   const d = await _discPost("/add", {id: id, confirm: true});
   _discNotice = d.ok ? '<div class="dg-a" style="margin-top:6px">' + esc(t("disc_done").replace("{name}", d.name).replace("{file}", d.backup.split("/").pop())) + '</div><button class="sys-btn teal" style="margin-top:6px" onclick="svcAction(\'dashboard\',\'restart\')">' + esc(t("prof_restart")) + '</button>' : '<div class="dg-a">' + esc(t("prof_err").replace("{e}", d.error || "")) + '</div>';
   discLoad();
