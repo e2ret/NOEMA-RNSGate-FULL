@@ -425,6 +425,26 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   #panel-nomadnet.active > div{flex:1;min-height:0}
   #nn-editor{flex:1 1 auto!important;min-height:220px!important}
 }
+.chat-set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;align-items:start}
+.chat-set-card{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px}
+.chat-set-sub{font-size:12px;font-weight:700;color:var(--tx);margin:0 0 12px;letter-spacing:.02em}
+.chat-set-block{margin-bottom:14px}
+.chat-set-block:last-child{margin-bottom:0}
+.chat-set-lbl{font-size:11px;color:var(--mu);margin-bottom:4px}
+.chat-set-hint{font-size:10px;color:var(--mu);margin-top:4px;line-height:1.4}
+.chat-set-row{display:flex;gap:8px;align-items:center}
+.chat-set-row input,.chat-set-card > .chat-set-block > input,.chat-set-limits input{
+  flex:1;min-width:0;width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px
+}
+.chat-set-limits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.chat-set-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chat-set-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.chat-set-status{font-size:11px;color:var(--teal)}
+@media(max-width:900px){
+  #system-cols{grid-template-columns:1fr !important}
+  .chat-set-grid{grid-template-columns:1fr}
+  .chat-set-limits{grid-template-columns:1fr}
+}
 </style>
 
 <style>
@@ -1922,39 +1942,66 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
       <div id="system-col-right">
 
       <div class="section-lbl" data-i18n="sec_chat_settings">Chat Settings</div>
-      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-bottom:20px">
-        <div style="margin-bottom:12px">
-          <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_chat_display_name">Chat display name</div>
-          <div style="display:flex;gap:8px">
-            <input id="chat-display-name" type="text" placeholder="NOEMA Chat" maxlength="64" style="flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
-            <button class="sys-btn teal" onclick="saveChatDisplayName()" data-i18n="btn_save">Save</button>
+      <div class="chat-set-grid">
+        <div class="chat-set-card">
+          <div class="chat-set-sub" data-i18n="sec_chat_private">Private chat</div>
+          <div class="chat-set-block">
+            <div class="chat-set-lbl" data-i18n="txt_chat_display_name">Chat display name</div>
+            <div class="chat-set-row">
+              <input id="chat-display-name" type="text" placeholder="NOEMA Chat" maxlength="64">
+              <button class="sys-btn teal" onclick="saveChatDisplayName()" data-i18n="btn_save">Save</button>
+            </div>
+            <div class="chat-set-hint" data-i18n="txt_chat_display_name_hint">Visible to other LXMF clients as your gateway name</div>
           </div>
-          <div style="font-size:10px;color:var(--mu);margin-top:4px" data-i18n="txt_chat_display_name_hint">Visible to other LXMF clients as your gateway name</div>
-        </div>
-        <div style="margin-bottom:12px">
-          <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_propagation_node">LXMF Propagation Node</div>
-          <div style="display:flex;gap:8px">
-            <input id="chat-propagation-node" type="text" placeholder="hex destination hash" maxlength="32" style="flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
-            <button class="sys-btn teal" onclick="saveChatPropagationNode()" data-i18n="btn_save">Save</button>
+          <div class="chat-set-block">
+            <div class="chat-set-lbl" data-i18n="txt_propagation_node">LXMF Propagation Node</div>
+            <div class="chat-set-row">
+              <input id="chat-propagation-node" type="text" placeholder="hex destination hash" data-i18n-placeholder="ph_hex_lxmf" maxlength="32">
+              <button class="sys-btn teal" onclick="saveChatPropagationNode()" data-i18n="btn_save">Save</button>
+            </div>
+            <div class="chat-set-hint" data-i18n="txt_propagation_node_hint">Where offline messages are picked up from. Pick any node from the PropNode tab in Nodes — takes effect immediately, no restart needed.</div>
           </div>
-          <div style="font-size:10px;color:var(--mu);margin-top:4px" data-i18n="txt_propagation_node_hint">Where offline messages are picked up from. Pick any node from the PropNode tab in Nodes — takes effect immediately, no restart needed.</div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-          <div>
-            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_max_msgs">Max messages per contact</div>
-            <input id="chat-limit-msgs" type="number" value="200" min="10" max="2000" style="width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
+          <div class="chat-set-block">
+            <div class="chat-set-lbl" data-i18n="txt_chat_storage">History and files</div>
+            <div class="chat-set-limits">
+              <div>
+                <div class="chat-set-lbl" data-i18n="txt_max_msgs">Max messages per contact</div>
+                <input id="chat-limit-msgs" type="number" value="200" min="10" max="2000">
+              </div>
+              <div>
+                <div class="chat-set-lbl" data-i18n="txt_max_files_mb">Max files folder size (MB)</div>
+                <input id="chat-limit-files" type="number" value="50" min="10" max="500">
+              </div>
+            </div>
+            <div class="chat-set-actions">
+              <button class="sys-btn teal" onclick="saveChatSettings()" data-i18n="btn_save_limits">Save limits</button>
+              <button class="sys-btn am" onclick="chatCleanupFiles()" data-i18n="btn_clean_files">Clean files now</button>
+              <button class="sys-btn rd" onclick="chatClearAll()" data-i18n="btn_clear_history">Clear all history</button>
+            </div>
+            <div id="chat-settings-status" class="chat-set-status" style="display:none"></div>
           </div>
-          <div>
-            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_max_files_mb">Max files folder size (MB)</div>
-            <input id="chat-limit-files" type="number" value="50" min="10" max="500" style="width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
+        </div>
+        <div class="chat-set-card">
+          <div class="chat-set-sub" data-i18n="sec_chat_room">Common room</div>
+          <div class="chat-set-block">
+            <div class="chat-set-lbl" data-i18n="txt_room_name">Room name</div>
+            <input id="room-name-input" type="text" placeholder="Common" data-i18n-placeholder="txt_room_default" maxlength="64">
+            <div class="chat-set-hint" data-i18n="txt_room_name_hint">Title of the shared room in the chat list on this gateway.</div>
+          </div>
+          <div class="chat-set-block">
+            <div class="chat-set-lbl" data-i18n="txt_room_members">Peer gateways</div>
+            <div class="chat-set-hint" style="margin:0 0 8px" data-i18n="txt_room_members_hint">LXMF addresses of other gateways. A post in the room is sent to each of them.</div>
+            <div id="room-members-list" class="chat-set-list"></div>
+            <div class="chat-set-row">
+              <input id="room-member-new" type="text" placeholder="hex LXMF address" data-i18n-placeholder="ph_hex_lxmf">
+              <button class="sys-btn" onclick="roomMemberAdd()" data-i18n="btn_add_lc">Add</button>
+            </div>
+            <div class="chat-set-actions" style="margin-top:10px">
+              <button class="sys-btn teal" onclick="saveRoomSettings()" data-i18n="btn_save">Save</button>
+              <span id="room-settings-status" class="chat-set-status" style="display:none"></span>
+            </div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="sys-btn teal" onclick="saveChatSettings()" data-i18n="btn_save_limits">Save limits</button>
-          <button class="sys-btn am" onclick="chatCleanupFiles()" data-i18n="btn_clean_files">Clean files now</button>
-          <button class="sys-btn rd" onclick="chatClearAll()" data-i18n="btn_clear_history">Clear all history</button>
-        </div>
-        <div id="chat-settings-status" style="margin-top:8px;font-size:11px;color:var(--teal);display:none"></div>
       </div>
 
       <div class="section-lbl" data-i18n="sec_bridge_access">Bridge Access Control</div>
@@ -1973,11 +2020,11 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
           <div>
-            <div style="font-size:11px;color:var(--mu);margin-bottom:4px">Rate limit (msgs/min)</div>
+            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_rate_limit">Rate limit (msgs/min)</div>
             <input id="access-rate-limit" type="number" value="5" min="1" max="100" style="width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
           </div>
           <div>
-            <div style="font-size:11px;color:var(--mu);margin-bottom:4px">Cooldown (sec)</div>
+            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_cooldown">Cooldown (sec)</div>
             <input id="access-cooldown" type="number" value="60" min="10" max="3600" style="width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
           </div>
         </div>
@@ -2074,10 +2121,6 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
       </div>
       </div>
     </div>
-
-    <style>
-      @media(max-width:900px){ #system-cols{grid-template-columns:1fr !important} }
-    </style>
 
   </div>
   </div>
@@ -2193,7 +2236,7 @@ function nav(id,el){
   if(id==="home"){ netmapOpen("home"); loadAddressesPanel(); } else netmapClose();
   if(id==="system") nmSettingsOpen();
   if(id==="i2p") loadI2pStatus();
-  if(id==="system"){ loadSystem(); loadSystemFiles(); loadTgSettings(); loadCronRnsd(); loadCronWatchdog(); loadAccessSettings(); loadChatAccessSettings(); _loadChatDisplayName(); _loadChatPropagationNode(); _initSysPanel(); const pm=document.getElementById("polling-mode"); if(pm) pm.value = localStorage.getItem("noema_polling_mode") || "fast"; }
+  if(id==="system"){ loadSystem(); loadSystemFiles(); loadTgSettings(); loadCronRnsd(); loadCronWatchdog(); loadAccessSettings(); loadChatAccessSettings(); loadRoomSettings(); _loadChatDisplayName(); _loadChatPropagationNode(); _initSysPanel(); const pm=document.getElementById("polling-mode"); if(pm) pm.value = localStorage.getItem("noema_polling_mode") || "fast"; }
 }
 
 function toast(msg,ok=true){
@@ -2229,6 +2272,7 @@ const I18N = {
     nav_group_apps: "Apps", nav_group_settings: "Settings",
     sec_quick_commands: "Quick Commands", sec_maintenance: "Maintenance", sec_system: "System",
     sec_backup_restore: "Backup & Restore", sec_versions: "Versions", sec_chat_settings: "Chat Settings",
+    sec_chat_private: "Private chat", sec_chat_room: "Common room",
     btn_update_available: "UPDATE AVAILABLE",
     txt_git_missing: "Git is not installed on the phone, so the update button stays hidden.",
     txt_git_failed: "Git could not reach GitHub, so the update button stays hidden.",
@@ -2237,6 +2281,17 @@ const I18N = {
     txt_noema_update_notes: "What’s in this update?",
     txt_chat_display_name: "Chat display name", txt_chat_display_name_hint: "Visible to other LXMF clients as your gateway name",
     txt_propagation_node: "LXMF Propagation Node", txt_propagation_node_hint: "Where offline messages are picked up from. Pick any node from the PropNode tab in Nodes — takes effect immediately, no restart needed.",
+    txt_room_name: "Room name",
+    txt_room_name_hint: "Title of the shared room in the chat list on this gateway.",
+    txt_room_members: "Peer gateways",
+    txt_room_members_hint: "LXMF addresses of other gateways. A post in the room is sent to each of them.",
+    txt_room_empty_members: "No other gateways yet.",
+    txt_room_default: "Common",
+    txt_room_peers: "{n} peers",
+    txt_room_badge: "Room",
+    txt_chat_storage: "History and files",
+    txt_rate_limit: "Rate limit (msgs/min)",
+    txt_cooldown: "Cooldown (sec)",
     sec_bridge_access: "Bridge Access Control", sec_chat_access: "Chat Access Control",
     sys_tab_ops: "Operations", sys_tab_access: "Chat & Access", sys_tab_globe: "Globe", sec_svc_addr: "Services & addresses",
     sec_telegram: "Telegram Notifications",
@@ -2451,6 +2506,7 @@ const I18N = {
     wardrive_db_clear: "Очистить БД", wardrive_db_clear_confirm: "Удалить все точки покрытия из базы wardrive на этом шлюзе?", wardrive_db_clear_done: "Удалено точек: {n}",
     sec_quick_commands: "Быстрые команды", sec_maintenance: "Обслуживание", sec_system: "Система",
     sec_backup_restore: "Резервная копия", sec_versions: "Версии", sec_chat_settings: "Настройки чата",
+    sec_chat_private: "Личный чат", sec_chat_room: "Общая комната",
     btn_update_available: "ЕСТЬ ОБНОВЛЕНИЕ",
     txt_git_missing: "На телефоне нет git, поэтому кнопки обновления нет.",
     txt_git_failed: "Git не достучался до GitHub, поэтому кнопки обновления нет.",
@@ -2459,6 +2515,17 @@ const I18N = {
     txt_noema_update_notes: "О чём это обновление?",
     txt_chat_display_name: "Имя чата", txt_chat_display_name_hint: "Отображается в LXMF-клиентах как имя вашего шлюза",
     txt_propagation_node: "LXMF Propagation Node", txt_propagation_node_hint: "Откуда забираются сообщения, пришедшие пока вы были офлайн. Скопируйте любой адрес из вкладки PropNode в Nodes — применяется сразу, без перезапуска.",
+    txt_room_name: "Имя комнаты",
+    txt_room_name_hint: "Заголовок общей комнаты в списке чата на этом шлюзе.",
+    txt_room_members: "Шлюзы-участники",
+    txt_room_members_hint: "LXMF-адреса других шлюзов. Сообщение из комнаты уходит на каждый из них.",
+    txt_room_empty_members: "Пока нет других шлюзов.",
+    txt_room_default: "Общая",
+    txt_room_peers: "{n} шлюзов",
+    txt_room_badge: "Комната",
+    txt_chat_storage: "История и файлы",
+    txt_rate_limit: "Лимит (сообщ./мин)",
+    txt_cooldown: "Пауза (сек)",
     sec_bridge_access: "Доступ к мосту", sec_chat_access: "Доступ к чату",
     sys_tab_ops: "Операции", sys_tab_access: "Чат и Доступ", sys_tab_globe: "Глобус", sec_svc_addr: "Сервисы и адреса",
     sec_telegram: "Уведомления Telegram",
@@ -3481,6 +3548,7 @@ async function loadChatPanel(){
     if(el) el.textContent = "My address: " + (d.address||"—");
   }catch(e){}
   _loadChatDisplayName();
+  await loadRoomSettings();
   await loadChatContacts();
 }
 
@@ -3518,12 +3586,17 @@ async function chatSend(){
 }
 
 let chatCurrentAddr = null;
+let chatMode = "dm"; // "dm" | "room"
 let chatLastRenderedMsgs = [];
 let chatReply = null;
 let chatContacts = [];
 let chatPollTimer = null;
 let chatLastTs = Math.floor(Date.now()/1000);
 let chatLastSeq = null;
+let roomLastSeq = null;
+let roomCfg = {id:"common", name:"Common", members:[], my_addr:""};
+let _roomMembersEdit = [];
+let _roomUnread = 0;
 
 async function loadChat(){
   const r = await fetch(API+"/api/chat/address");
@@ -3539,27 +3612,61 @@ let _contactUnread = {};
 function renderChatContacts(){
   const el = document.getElementById("chat-contacts-list");
   if(!el) return;
+  const roomName = roomCfg.name || t("txt_room_default");
+  const roomBadge = _roomUnread > 0 ? `<span style="background:#eaf9ff;color:#060a1a;border-radius:12px;padding:1px 5px;font-size:9px;margin-left:4px">${_roomUnread}</span>` : '';
+  const roomActive = chatMode === "room";
+  let html = `<div onclick="openRoom()" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${roomActive?'var(--teal)':'transparent'};background:${roomActive?'var(--s3)':'transparent'}">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:12px;font-weight:700;color:var(--tx)">${esc(roomName)}</div>
+        ${roomBadge}
+      </div>
+      <div style="font-size:9px;color:var(--mu);margin-top:2px">${t("txt_room_badge")} · ${t("txt_room_peers").replace("{n}", (roomCfg.members||[]).length)}</div>
+    </div>`;
   if(!chatContacts.length){
-    el.innerHTML = '<div style="padding:12px;font-size:11px;color:var(--mu);text-align:center">no contacts</div>';
+    html += '<div style="padding:12px;font-size:11px;color:var(--mu);text-align:center">no contacts</div>';
+    el.innerHTML = html;
     return;
   }
-  el.innerHTML = chatContacts.map((c,i) => {
+  html += chatContacts.map((c,i) => {
     const unread = _contactUnread[c.addr] || 0;
     const badge = unread > 0 ? `<span style="background:#eaf9ff;color:#060a1a;border-radius:12px;padding:1px 5px;font-size:9px;margin-left:4px">${unread}</span>` : '';
-    return `<div onclick="openChat('${c.addr}','${esc(c.name||'')}')" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${chatCurrentAddr===c.addr?'var(--teal)':'transparent'};background:${chatCurrentAddr===c.addr?'var(--s3)':'transparent'}">
+    const active = chatMode === "dm" && chatCurrentAddr===c.addr;
+    return `<div onclick="openChat('${c.addr}','${esc(c.name||'')}')" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${active?'var(--teal)':'transparent'};background:${active?'var(--s3)':'transparent'}">
       <div style="display:flex;align-items:center;justify-content:space-between">
-        <div style="font-size:12px;font-weight:700;color:${unread>0?'var(--tx)':'var(--tx)'}">${esc(c.name||c.addr.slice(0,8))}</div>
+        <div style="font-size:12px;font-weight:700;color:var(--tx)">${esc(c.name||c.addr.slice(0,8))}</div>
         ${badge}
       </div>
       <div style="font-size:9px;color:var(--mu);margin-top:2px">${c.addr.slice(0,16)}…</div>
     </div>`;
   }).join("");
+  el.innerHTML = html;
+}
+
+async function openRoom(){
+  chatMode = "room";
+  chatCurrentAddr = null;
+  _roomUnread = 0;
+  chatClearReply();
+  chatShowMessages();
+  document.getElementById("chat-peer-name").textContent = roomCfg.name || t("txt_room_default");
+  document.getElementById("chat-peer-addr").textContent = t("txt_room_peers").replace("{n}", (roomCfg.members||[]).length);
+  document.getElementById("chat-peer-hops").style.display = "none";
+  document.getElementById("chat-remove-btn").style.display = "none";
+  document.getElementById("chat-rename-btn").style.display = "none";
+  const fileBtn = document.querySelector("#chat-compose .sys-btn");
+  if(fileBtn) fileBtn.style.display = "none";
+  renderChatContacts();
+  const r = await fetch(API+"/api/chat/room/history");
+  renderChatMsgs(await r.json(), true);
 }
 
 async function openChat(addr, name){
+  chatMode = "dm";
   chatCurrentAddr = addr;
   clearUnread(addr);
   chatShowMessages();
+  const fileBtn = document.querySelector("#chat-compose .sys-btn");
+  if(fileBtn) fileBtn.style.display = "";
   document.getElementById("chat-peer-name").textContent = name || addr.slice(0,16)+"…";
   document.getElementById("chat-peer-addr").textContent = addr;
   document.getElementById("chat-remove-btn").style.display = "block";
@@ -3593,6 +3700,7 @@ function renderChatMsgs(msgs, forceScroll){
   const box = document.getElementById("chat-messages");
   if(!box) return;
   const wasNearBottom = forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+  const inRoom = chatMode === "room";
   box.innerHTML = msgs.filter(m => m.text || m.file_id).map((m, i) => {
     const isOut = m.direction==="out";
     const time = new Date(m.ts*1000).toLocaleTimeString(_uiLocale(),{hour:"2-digit",minute:"2-digit",hour12:false});
@@ -3610,22 +3718,24 @@ function renderChatMsgs(msgs, forceScroll){
     }
     const quote = (m.reply_quote || "").trim();
     const quoteHtml = quote ? `<div class="chat-quote">${esc(quote)}</div>` : "";
+    const fromLabel = (!isOut && inRoom && m.from) ? `<div style="font-size:9px;color:var(--teal);margin-bottom:2px">${esc((chatContacts.find(c=>c.addr===m.from)||{}).name || String(m.from).slice(0,8))}</div>` : "";
     const rfBits = [];
     if(m.rssi != null && m.rssi !== "") rfBits.push("RSSI "+m.rssi+" dBm");
     if(m.snr != null && m.snr !== "") rfBits.push("SNR "+m.snr+" dB");
     if(!isOut && m.hops != null && m.hops !== "") rfBits.push(m.hops+" "+(m.hops===1?t("txt_hop"):t("txt_hops")));
     const rfLine = rfBits.length ? `<div style="font-size:9px;color:var(--mu);margin-top:2px;opacity:.85;text-align:${isOut?'right':'left'}">${rfBits.join(" · ")}</div>` : "";
-    return `<div class="chat-row ${isOut?'out':'in'}">
-      <div class="chat-bubble${isOut?'':' in'}" onclick="chatBubbleClick(${i}, event)">
-        ${quoteHtml}${body}
-        <div style="font-size:10px;color:var(--mu);margin-top:3px;text-align:${isOut?'right':'left'}">${time}<span id="${m.msg_id?'msg-status-'+m.msg_id:''}">${isOut?chatStatusIcon(m.status, m.attempts):''}</span></div>
-        ${rfLine}
-        <div class="chat-menu">
+    const menu = inRoom ? "" : `<div class="chat-menu">
           <button type="button" class="reply" onclick="event.stopPropagation();chatStartReply(${i})">${t("btn_reply")}</button>
           ${isOut && m.status!=="delivered" ? `<button type="button" class="reply" onclick="event.stopPropagation();chatRetryMsg(${i})">${t("btn_retry")}</button>` : ""}
           ${isOut ? "" : `<button type="button" class="del" onclick="event.stopPropagation();chatBlockSender()">${t("btn_block")}</button>`}
           <button type="button" class="del" onclick="event.stopPropagation();chatDeleteMsg(${i})">${t("btn_delete_msg")}</button>
-        </div>
+        </div>`;
+    return `<div class="chat-row ${isOut?'out':'in'}">
+      <div class="chat-bubble${isOut?'':' in'}" onclick="chatBubbleClick(${i}, event)">
+        ${fromLabel}${quoteHtml}${body}
+        <div style="font-size:10px;color:var(--mu);margin-top:3px;text-align:${isOut?'right':'left'}">${time}<span id="${m.msg_id?'msg-status-'+m.msg_id:''}">${isOut&&!inRoom?chatStatusIcon(m.status, m.attempts):''}</span></div>
+        ${rfLine}
+        ${menu}
       </div>
     </div>`;
   }).join("");
@@ -4063,8 +4173,34 @@ function patchChatStatuses(all){
   if(anyChanged) chatLastRenderedMsgs = all;
 }
 
+async function pollRoomIncoming(){
+  try{
+    const r = await fetch(API+"/api/chat/room/incoming?after="+(roomLastSeq===null ? "now" : roomLastSeq));
+    const d = await r.json();
+    if(roomLastSeq === null){ roomLastSeq = d.seq; return; }
+    if(d.seq < roomLastSeq){ roomLastSeq = 0; return; }
+    roomLastSeq = d.seq;
+    const msgs = (d.msgs || []).filter(m => m.direction === "in");
+    if(!msgs.length) return;
+    const last = msgs[msgs.length-1];
+    const name = (chatContacts.find(c=>c.addr===last.from)||{}).name || String(last.from||"").slice(0,8);
+    chatPlaySound();
+    chatPushNotify(roomCfg.name || t("txt_room_default"), last.text||"");
+    const viewing = chatMode==="room" && document.getElementById("panel-chat").classList.contains("active");
+    if(viewing){
+      const r2 = await fetch(API+"/api/chat/room/history");
+      renderChatMsgs(await r2.json());
+    } else {
+      _roomUnread += msgs.length;
+      renderChatContacts();
+    }
+    toast("💬 "+(roomCfg.name||t("txt_room_default"))+": "+(last.text||"").slice(0,30));
+  }catch(e){}
+}
+
 async function pollChatIncoming(){
   try{
+    await pollRoomIncoming();
     // Load contacts if not yet loaded
     if(chatContacts.length===0){
       const cr = await fetch(API+"/api/chat/contacts");
@@ -4091,7 +4227,7 @@ async function pollChatIncoming(){
       const text = msgs.find(m=>m.from===addr)?.text||"";
       chatPlaySound();
       chatPushNotify(name, text);
-      const viewing = addr===chatCurrentAddr && document.getElementById("panel-chat").classList.contains("active");
+      const viewing = chatMode==="dm" && addr===chatCurrentAddr && document.getElementById("panel-chat").classList.contains("active");
       if(viewing){      // the open conversation shows the new messages at once
         const r2 = await fetch(API+"/api/chat/history/"+addr);
         const all = await r2.json();
@@ -4105,8 +4241,74 @@ async function pollChatIncoming(){
 
 let chatPendingFile = null;
 
+function renderRoomMembersEdit(){
+  const box = document.getElementById("room-members-list");
+  if(!box) return;
+  if(!_roomMembersEdit.length){
+    box.innerHTML = '<div style="font-size:11px;color:var(--mu)">'+esc(t("txt_room_empty_members"))+'</div>';
+    return;
+  }
+  box.innerHTML = _roomMembersEdit.map((addr,i) =>
+    `<div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:5px 8px">
+      <span style="font-family:var(--fn);font-size:11px;color:var(--tx);flex:1;word-break:break-all">${esc(addr)}</span>
+      <button class="sys-btn rd" style="padding:2px 8px;font-size:10px" onclick="roomMemberRemove(${i})">✕</button>
+    </div>`
+  ).join("");
+}
+
+function roomMemberAdd(){
+  const inp = document.getElementById("room-member-new");
+  const val = _normLxmfAddr(inp && inp.value);
+  if(val.length !== 32){ toast(t("txt_blacklist_bad"), false); return; }
+  if(!_roomMembersEdit.includes(val)) _roomMembersEdit.push(val);
+  if(inp) inp.value = "";
+  renderRoomMembersEdit();
+}
+
+function roomMemberRemove(i){
+  _roomMembersEdit.splice(i,1);
+  renderRoomMembersEdit();
+}
+
+async function loadRoomSettings(){
+  try{
+    const d = await fetch(API+"/api/chat/room").then(r=>r.json());
+    roomCfg = d || roomCfg;
+    _roomMembersEdit = (d.members || []).slice();
+    const nameEl = document.getElementById("room-name-input");
+    if(nameEl) nameEl.value = d.name || "Common";
+    renderRoomMembersEdit();
+    renderChatContacts();
+  }catch(e){}
+}
+
+async function saveRoomSettings(){
+  const st = document.getElementById("room-settings-status");
+  try{
+    const name = (document.getElementById("room-name-input")||{}).value || "Common";
+    const r = await fetch(API+"/api/chat/room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name, members:_roomMembersEdit})});
+    const d = await r.json();
+    if(d.ok){
+      roomCfg = d;
+      _roomMembersEdit = (d.members || []).slice();
+      renderRoomMembersEdit();
+      renderChatContacts();
+      if(chatMode==="room"){
+        document.getElementById("chat-peer-name").textContent = roomCfg.name || t("txt_room_default");
+        document.getElementById("chat-peer-addr").textContent = t("txt_room_peers").replace("{n}", (roomCfg.members||[]).length);
+      }
+    }
+    if(st){
+      st.textContent = d.ok ? "✓ Saved" : "✕ Error";
+      st.style.color = d.ok ? "var(--teal)" : "var(--rd)";
+      st.style.display = "inline";
+      setTimeout(()=>st.style.display="none", 4000);
+    }
+  }catch(e){ if(st){ st.textContent="✕ Error"; st.style.display="inline"; } }
+}
+
 async function uploadChatFile(input){
-  if(!chatCurrentAddr || !input.files[0]) return;
+  if(chatMode==="room" || !chatCurrentAddr || !input.files[0]) return;
   const file = input.files[0];
   input.value = "";
   const fd = new FormData();
@@ -4154,6 +4356,19 @@ async function renameChatContact(){
 async function sendChatMsg(){
   const inp = document.getElementById("chat-input");
   const text = inp.value.trim();
+  if(chatMode === "room"){
+    if(!text) return;
+    inp.value = "";
+    const r = await fetch(API+"/api/chat/room/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+    const d = await r.json().catch(()=>({}));
+    if(d.ok){
+      const r2 = await fetch(API+"/api/chat/room/history");
+      renderChatMsgs(await r2.json(), true);
+    } else {
+      toast("Error: "+(d.error||"unknown"),false);
+    }
+    return;
+  }
   if(!chatCurrentAddr) return;
   if(!text && !chatPendingFile) return;
   inp.value = "";

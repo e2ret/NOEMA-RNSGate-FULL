@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.1.29"
+__version__ = "1.1.30"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -2924,8 +2924,108 @@ _chat_identity = None
 _chat_dest = None
 _chat_incoming = deque(maxlen=500)
 _chat_seq = 0      # running number of incoming messages: the page asks for 'newer than N', no clocks involved
+_room_incoming = deque(maxlen=500)
+_room_seq = 0
 
 CHAT_STORAGE = f"{_HOME}/dashboard/chat_lxmf"
+
+# Shared room across peer gateways. Fan-out over LXMF; receivers store and do not rebroadcast.
+CHAT_ROOM_CFG = f"{_HOME}/dashboard/chat_room.json"
+CHAT_ROOM_HISTORY = f"{_HOME}/dashboard/chat_room_history.json"
+CHAT_ROOM_ID = "common"
+CHAT_ROOM_FIELD_MARK = 0x70
+CHAT_ROOM_FIELD_ID = 0x71
+CHAT_ROOM_FIELD_MSG = 0x72
+CHAT_ROOM_MARK = "noema.room"
+_ROOM_HISTORY_MAX = 500
+
+def _room_default_cfg():
+    return {"id": CHAT_ROOM_ID, "name": "Common", "members": []}
+
+def _room_load_cfg():
+    try:
+        data = _chat_json.load(open(CHAT_ROOM_CFG, encoding="utf-8"))
+        if not isinstance(data, dict):
+            return _room_default_cfg()
+        members = []
+        for x in data.get("members") or []:
+            n = _chat_norm_addr(x)
+            if len(n) == 32 and n not in members:
+                members.append(n)
+        name = str(data.get("name") or "Common").strip()[:64] or "Common"
+        return {"id": CHAT_ROOM_ID, "name": name, "members": members}
+    except Exception:
+        return _room_default_cfg()
+
+def _room_save_cfg(cfg):
+    os.makedirs(os.path.dirname(CHAT_ROOM_CFG), exist_ok=True)
+    out = {
+        "id": CHAT_ROOM_ID,
+        "name": str(cfg.get("name") or "Common").strip()[:64] or "Common",
+        "members": [],
+    }
+    for x in cfg.get("members") or []:
+        n = _chat_norm_addr(x)
+        if len(n) == 32 and n not in out["members"]:
+            out["members"].append(n)
+    _chat_json.dump(out, open(CHAT_ROOM_CFG, "w", encoding="utf-8"), ensure_ascii=False)
+    return out
+
+def _room_load_history():
+    try:
+        data = _chat_json.load(open(CHAT_ROOM_HISTORY, encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+def _room_save_msg(msg):
+    """Append one room message. Returns False if msg_id already present."""
+    mid = str(msg.get("msg_id") or "")
+    with _chat_lock:
+        hist = _room_load_history()
+        if mid and any(m.get("msg_id") == mid for m in hist):
+            return False
+        hist.append(msg)
+        hist = hist[-_ROOM_HISTORY_MAX:]
+        os.makedirs(os.path.dirname(CHAT_ROOM_HISTORY), exist_ok=True)
+        _chat_json.dump(hist, open(CHAT_ROOM_HISTORY, "w", encoding="utf-8"), ensure_ascii=False)
+        return True
+
+def _room_field_str(fields, key):
+    val = (fields or {}).get(key)
+    if isinstance(val, (bytes, bytearray)):
+        return val.decode("utf-8", "replace")
+    if isinstance(val, str):
+        return val
+    return ""
+
+def _room_handle_inbound(src, text, fields, ts):
+    """Store an inbound room message. Returns the saved record, or None if duplicate/ignored."""
+    global _room_seq
+    mark = _room_field_str(fields, CHAT_ROOM_FIELD_MARK)
+    if mark != CHAT_ROOM_MARK:
+        return None
+    room_id = _room_field_str(fields, CHAT_ROOM_FIELD_ID) or CHAT_ROOM_ID
+    if room_id != CHAT_ROOM_ID:
+        return None
+    msg_id = _room_field_str(fields, CHAT_ROOM_FIELD_MSG)
+    if not msg_id:
+        msg_id = f"{src}-{ts}"
+    record = {
+        "ts": ts,
+        "from": src,
+        "text": text,
+        "direction": "in",
+        "msg_id": msg_id,
+        "room_id": CHAT_ROOM_ID,
+    }
+    if not _room_save_msg(record):
+        print(f"[ROOM DEDUP] Dropped {msg_id} from {src}")
+        return None
+    _room_seq += 1
+    record["seq"] = _room_seq
+    _room_incoming.append(record)
+    return record
 
 def _chat_init():
     global _chat_router, _chat_identity, _chat_dest
@@ -3068,6 +3168,18 @@ def _chat_on_receive(message):
             print(f"[CHAT SPAM] Dropped mms_adapter message from {src}")
             return
         ts = int(_t.time())
+        fields = message.fields or {}
+        if _room_field_str(fields, CHAT_ROOM_FIELD_MARK) == CHAT_ROOM_MARK:
+            room_msg = _room_handle_inbound(src, text, fields, ts)
+            if room_msg:
+                _phone_beep()
+                try:
+                    import html as _html
+                    body = _html.escape((room_msg.get("text") or "")[:200])
+                    _tg_send(f"💬 <b>NOEMA Room</b>\nОт: <code>{src}</code>\n{body}")
+                except Exception:
+                    pass
+            return
         msg = {"ts": ts, "from": src, "to": "me", "text": text, "direction": "in"}
         try:
             hx = getattr(message, "hash", None)
@@ -3082,7 +3194,6 @@ def _chat_on_receive(message):
 
         # Extract file attachment and reply quote from LXMF fields
         try:
-            fields = message.fields or {}
             quote = fields.get(0x31)  # FIELD_REPLY_QUOTE
             if isinstance(quote, (bytes, bytearray)):
                 msg["reply_quote"] = quote.decode("utf-8", "replace")[:400]
@@ -3531,6 +3642,111 @@ def chat_incoming():
     msgs = [m for m in _chat_incoming if m["ts"] > since]
     return jsonify(msgs)
 
+def _room_my_addr():
+    import RNS
+    if not _chat_dest:
+        return ""
+    try:
+        return RNS.hexrep(_chat_dest.hash, delimit=False)
+    except Exception:
+        return ""
+
+def _room_send_one(dest_addr, text, msg_id):
+    """Send one room LXMF to a peer gateway. Returns None on success, else error string."""
+    import RNS, LXMF, time as _t
+    if not _chat_router or not _chat_dest:
+        return "LXMF not ready"
+    try:
+        dest_hash = bytes.fromhex(dest_addr)
+        identity = RNS.Identity.recall(dest_hash)
+        if not identity:
+            RNS.Transport.request_path(dest_hash)
+            for _ in range(6):
+                _t.sleep(0.5)
+                identity = RNS.Identity.recall(dest_hash)
+                if identity:
+                    break
+        if not identity:
+            return "destination unknown"
+        dest = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
+        msg = LXMF.LXMessage(dest, _chat_dest, text, desired_method=LXMF.LXMessage.DIRECT)
+        msg.fields = {
+            CHAT_ROOM_FIELD_MARK: CHAT_ROOM_MARK.encode("utf-8"),
+            CHAT_ROOM_FIELD_ID: CHAT_ROOM_ID.encode("utf-8"),
+            CHAT_ROOM_FIELD_MSG: str(msg_id).encode("utf-8"),
+        }
+        _chat_router.handle_outbound(msg)
+        return None
+    except Exception as e:
+        return str(e)
+
+@app.route("/api/chat/room", methods=["GET", "POST"])
+def chat_room_settings():
+    if request.method == "GET":
+        cfg = _room_load_cfg()
+        cfg["my_addr"] = _room_my_addr()
+        return jsonify(cfg)
+    data = request.get_json(silent=True) or {}
+    cfg = _room_load_cfg()
+    if "name" in data:
+        cfg["name"] = str(data.get("name") or "Common").strip()[:64] or "Common"
+    if "members" in data:
+        cfg["members"] = data.get("members") or []
+    cfg = _room_save_cfg(cfg)
+    cfg["my_addr"] = _room_my_addr()
+    return jsonify({"ok": True, **cfg})
+
+@app.route("/api/chat/room/history")
+def chat_room_history():
+    return jsonify(_room_load_history())
+
+@app.route("/api/chat/room/incoming")
+def chat_room_incoming():
+    after = request.args.get("after", "now")
+    if after == "now":
+        return jsonify({"seq": _room_seq, "msgs": []})
+    try:
+        after = int(after)
+    except ValueError:
+        after = 0
+    return jsonify({"seq": _room_seq, "msgs": [m for m in _room_incoming if m.get("seq", 0) > after]})
+
+@app.route("/api/chat/room/send", methods=["POST"])
+def chat_room_send():
+    import time as _t, uuid as _uuid
+    data = request.get_json(silent=True) or {}
+    text = str(data.get("text") or "").strip()
+    if not text:
+        return jsonify({"error": "no text"}), 400
+    if not _chat_router or not _chat_dest:
+        return jsonify({"error": "LXMF not ready"}), 503
+    cfg = _room_load_cfg()
+    my = _room_my_addr()
+    msg_id = _uuid.uuid4().hex
+    ts = int(_t.time())
+    record = {
+        "ts": ts,
+        "from": my or "me",
+        "text": text,
+        "direction": "out",
+        "msg_id": msg_id,
+        "room_id": CHAT_ROOM_ID,
+        "status": "sent",
+    }
+    if not _room_save_msg(record):
+        return jsonify({"error": "duplicate"}), 409
+    global _room_seq
+    _room_seq += 1
+    record["seq"] = _room_seq
+    _room_incoming.append(record)
+    errors = []
+    for addr in cfg.get("members") or []:
+        if my and addr == my:
+            continue
+        err = _room_send_one(addr, text, msg_id)
+        if err:
+            errors.append({"addr": addr, "error": err})
+    return jsonify({"ok": True, "ts": ts, "msg_id": msg_id, "errors": errors})
 
 
 # ============================================================
