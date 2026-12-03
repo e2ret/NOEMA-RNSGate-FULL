@@ -425,8 +425,8 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   #panel-nomadnet.active > div{flex:1;min-height:0}
   #nn-editor{flex:1 1 auto!important;min-height:220px!important}
 }
-.chat-set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;align-items:start}
-.chat-set-card{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px}
+.chat-set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;align-items:stretch}
+.chat-set-card{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px;display:flex;flex-direction:column;height:100%;min-height:100%;box-sizing:border-box}
 .chat-set-sub{font-size:12px;font-weight:700;color:var(--tx);margin:0 0 12px;letter-spacing:.02em}
 .chat-set-block{margin-bottom:14px}
 .chat-set-block:last-child{margin-bottom:0}
@@ -438,6 +438,7 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
 }
 .chat-set-limits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .chat-set-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chat-set-foot{margin-top:auto;padding-top:12px}
 .chat-set-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .chat-set-status{font-size:11px;color:var(--teal)}
 @media(max-width:900px){
@@ -2014,70 +2015,76 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
         </div>
       </div>
 
-      <div class="section-lbl" data-i18n="sec_bridge_access">Bridge Access Control</div>
-      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-bottom:20px">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--tx);margin-bottom:12px">
-          <input type="checkbox" id="access-enabled-toggle" style="width:16px;height:16px;cursor:pointer">
-          <span data-i18n="txt_bridge_whitelist_only">Only allow messages from whitelisted addresses</span>
-        </label>
+      <div class="chat-set-grid">
+        <div class="chat-set-card">
+          <div class="chat-set-sub" data-i18n="sec_bridge_access">Bridge Access Control</div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--tx);margin-bottom:12px">
+            <input type="checkbox" id="access-enabled-toggle" style="width:16px;height:16px;cursor:pointer">
+            <span data-i18n="txt_bridge_whitelist_only">Only allow messages from whitelisted addresses</span>
+          </label>
 
-        <div style="font-size:11px;color:var(--mu);margin-bottom:6px" data-i18n="txt_allowed_lxmf">Allowed LXMF addresses</div>
-        <div id="access-whitelist" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
-        <div style="display:flex;gap:8px;margin-bottom:16px">
-          <input id="access-new-addr" type="text" placeholder="hex LXMF address" data-i18n-placeholder="ph_hex_lxmf" style="flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px;box-sizing:border-box">
-          <button class="sys-btn" onclick="accessAddAddr()" data-i18n="btn_add_lc">Add</button>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-          <div>
-            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_rate_limit">Rate limit (msgs/min)</div>
-            <input id="access-rate-limit" type="number" value="5" min="1" max="100" style="width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
+          <div class="chat-set-lbl" data-i18n="txt_allowed_lxmf">Allowed LXMF addresses</div>
+          <div id="access-whitelist" class="chat-set-list"></div>
+          <div class="chat-set-row" style="margin-bottom:14px">
+            <input id="access-new-addr" type="text" placeholder="hex LXMF address" data-i18n-placeholder="ph_hex_lxmf">
+            <button class="sys-btn" onclick="accessAddAddr()" data-i18n="btn_add_lc">Add</button>
           </div>
-          <div>
-            <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_cooldown">Cooldown (sec)</div>
-            <input id="access-cooldown" type="number" value="60" min="10" max="3600" style="width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px">
+
+          <div class="chat-set-limits">
+            <div>
+              <div class="chat-set-lbl" data-i18n="txt_rate_limit">Rate limit (msgs/min)</div>
+              <input id="access-rate-limit" type="number" value="5" min="1" max="100">
+            </div>
+            <div>
+              <div class="chat-set-lbl" data-i18n="txt_cooldown">Cooldown (sec)</div>
+              <input id="access-cooldown" type="number" value="60" min="10" max="3600">
+            </div>
+          </div>
+
+          <div class="chat-set-foot">
+            <div class="chat-set-actions">
+              <button class="sys-btn teal" onclick="saveAccessSettings()" data-i18n="btn_save">Save</button>
+              <span id="access-status" class="chat-set-status" style="display:none"></span>
+            </div>
+            <div class="chat-set-hint" data-i18n="txt_bridge_restart_note">Changes automatically restart the LXMF Bridge.</div>
           </div>
         </div>
 
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="sys-btn teal" onclick="saveAccessSettings()" data-i18n="btn_save">Save</button>
-          <span id="access-status" style="font-size:11px;color:var(--teal);display:none"></span>
+        <div class="chat-set-card">
+          <div class="chat-set-sub" data-i18n="sec_chat_access">Chat Access Control</div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--tx);margin-bottom:12px">
+            <input type="checkbox" id="chat-access-enabled-toggle" style="width:16px;height:16px;cursor:pointer">
+            <span data-i18n="txt_chat_whitelist_only">Only allow chat messages from whitelisted addresses</span>
+          </label>
+
+          <div class="chat-set-lbl" data-i18n="txt_allowed_lxmf">Allowed LXMF addresses</div>
+          <div id="chat-access-whitelist" class="chat-set-list"></div>
+          <div class="chat-set-row" style="margin-bottom:14px">
+            <input id="chat-access-new-addr" type="text" placeholder="hex LXMF address" data-i18n-placeholder="ph_hex_lxmf">
+            <button class="sys-btn" onclick="chatAccessAddAddr()" data-i18n="btn_add_lc">Add</button>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--tx);margin-bottom:4px">
+            <input type="checkbox" id="chat-spam-filter-toggle" checked style="width:16px;height:16px;cursor:pointer">
+            <span data-i18n="txt_chat_spam_filter">Drop Monero MMS spam</span>
+          </label>
+          <div class="chat-set-hint" style="margin-bottom:12px" data-i18n="txt_chat_spam_filter_hint">An inbound message whose text is an mms_adapter bootstrap envelope is not saved.</div>
+
+          <div class="chat-set-lbl" data-i18n="txt_blocked_lxmf">Blocked LXMF addresses</div>
+          <div id="chat-access-blacklist" class="chat-set-list"></div>
+          <div class="chat-set-row" style="margin-bottom:14px">
+            <input id="chat-blacklist-new-addr" type="text" placeholder="hex LXMF address" data-i18n-placeholder="ph_hex_lxmf">
+            <button class="sys-btn" onclick="chatBlacklistAddAddr()" data-i18n="btn_add_lc">Add</button>
+          </div>
+
+          <div class="chat-set-foot">
+            <div class="chat-set-actions">
+              <button class="sys-btn teal" onclick="saveChatAccessSettings()" data-i18n="btn_save">Save</button>
+              <span id="chat-access-status" class="chat-set-status" style="display:none"></span>
+            </div>
+            <div class="chat-set-hint" data-i18n="txt_chat_applies_note">Applies immediately, no restart needed.</div>
+          </div>
         </div>
-        <div style="font-size:10px;color:var(--mu);margin-top:8px" data-i18n="txt_bridge_restart_note">Changes automatically restart the LXMF Bridge.</div>
-      </div>
-
-      <div class="section-lbl" data-i18n="sec_chat_access">Chat Access Control</div>
-      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-bottom:20px">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--tx);margin-bottom:12px">
-          <input type="checkbox" id="chat-access-enabled-toggle" style="width:16px;height:16px;cursor:pointer">
-          <span data-i18n="txt_chat_whitelist_only">Only allow chat messages from whitelisted addresses</span>
-        </label>
-
-        <div style="font-size:11px;color:var(--mu);margin-bottom:6px" data-i18n="txt_allowed_lxmf">Allowed LXMF addresses</div>
-        <div id="chat-access-whitelist" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
-        <div style="display:flex;gap:8px;margin-bottom:16px">
-          <input id="chat-access-new-addr" type="text" placeholder="hex LXMF address" data-i18n-placeholder="ph_hex_lxmf" style="flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px;box-sizing:border-box">
-          <button class="sys-btn" onclick="chatAccessAddAddr()" data-i18n="btn_add_lc">Add</button>
-        </div>
-
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--tx);margin-bottom:4px">
-          <input type="checkbox" id="chat-spam-filter-toggle" checked style="width:16px;height:16px;cursor:pointer">
-          <span data-i18n="txt_chat_spam_filter">Drop Monero MMS spam</span>
-        </label>
-        <div style="font-size:10px;color:var(--mu);margin-bottom:12px" data-i18n="txt_chat_spam_filter_hint">An inbound message whose text is an mms_adapter bootstrap envelope is not saved.</div>
-
-        <div style="font-size:11px;color:var(--mu);margin-bottom:6px" data-i18n="txt_blocked_lxmf">Blocked LXMF addresses</div>
-        <div id="chat-access-blacklist" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
-        <div style="display:flex;gap:8px;margin-bottom:16px">
-          <input id="chat-blacklist-new-addr" type="text" placeholder="hex LXMF address" data-i18n-placeholder="ph_hex_lxmf" style="flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px;box-sizing:border-box">
-          <button class="sys-btn" onclick="chatBlacklistAddAddr()" data-i18n="btn_add_lc">Add</button>
-        </div>
-
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="sys-btn teal" onclick="saveChatAccessSettings()" data-i18n="btn_save">Save</button>
-          <span id="chat-access-status" style="font-size:11px;color:var(--teal);display:none"></span>
-        </div>
-        <div style="font-size:10px;color:var(--mu);margin-top:8px" data-i18n="txt_chat_applies_note">Applies immediately, no restart needed.</div>
       </div>
 
       <div class="section-lbl" data-i18n="sec_support">Support / error report</div>
@@ -7788,7 +7795,7 @@ const _SYS_SEC_MAP = {ops:'sec_system',versions:'sec_versions',access:'sec_chat_
 // Merged sections mapping
 const _SYS_MERGE = {
   ops: ['sec_quick_commands','sec_maintenance','sec_system','sec_backup_restore'],
-  access: ['sec_chat_settings','sec_bridge_access','sec_chat_access'],
+  access: ['sec_chat_settings'],
 };
 
 function _initSysPanel() {

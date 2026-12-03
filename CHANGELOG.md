@@ -13,6 +13,7 @@
 - **Chat emoji picker.** A compact emoji button next to the compose field inserts smileys into private and room messages.
 - **Common room files.** Attach and receive files/images in the common room the same way as in private chat (LXMF attachment field, local preview).
 - **Update confirm modal.** “Update NOEMA” uses the same styled dialog as Download backup instead of the browser confirm().
+- **Access controls layout.** Bridge Access and Chat Access sit in two equal-height columns on desktop (stacked on phone), matching Chat Settings.
 
 
 ## 1.1.28
