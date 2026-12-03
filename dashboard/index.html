@@ -446,6 +446,26 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   .chat-set-grid{grid-template-columns:1fr}
   .chat-set-limits{grid-template-columns:1fr}
 }
+/* Shared modal look (same as path / metric popups) */
+.ui-modal{
+  display:none;position:fixed;inset:0;background:#000d;z-index:1000;
+  align-items:center;justify-content:center;padding:16px;box-sizing:border-box
+}
+.ui-modal-card{
+  background:linear-gradient(var(--s2),var(--s2)),var(--bg);
+  border:1px solid var(--bd);border-radius:16px;padding:24px;
+  max-width:420px;width:100%;position:relative;box-shadow:0 8px 32px #000a;box-sizing:border-box
+}
+.ui-modal-card.wide{max-width:640px}
+.ui-modal-card.danger{border-color:var(--rd)}
+.ui-modal-title{font-size:15px;font-weight:700;color:var(--tx);margin:0 0 8px}
+.ui-modal-title.danger{color:var(--rd)}
+.ui-modal-body{font-size:12px;color:var(--mu);margin:0 0 20px;line-height:1.7;white-space:pre-wrap}
+.ui-modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.ui-modal-x{
+  position:absolute;top:12px;right:14px;background:none;border:none;color:var(--mu);
+  font-size:18px;cursor:pointer;line-height:1;padding:0
+}
 </style>
 
 <style>
@@ -1609,11 +1629,11 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
       </div><!-- /rnode-main-cols -->
 
       <!-- Metric info popup -->
-      <div id="metric-popup" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:#000d;z-index:9999;align-items:center;justify-content:center">
-        <div style="background:var(--s2);border:1px solid var(--bd);border-radius:16px;padding:24px;max-width:340px;width:90%;position:relative;box-shadow:0 8px 32px #000a">
-          <button onclick="document.getElementById('metric-popup').style.display='none'" style="position:absolute;top:12px;right:14px;background:none;border:none;color:var(--mu);font-size:18px;cursor:pointer;line-height:1">✕</button>
-          <div id="metric-popup-title" style="font-size:13px;font-weight:700;color:var(--teal);margin-bottom:10px;font-family:var(--mono);letter-spacing:.05em"></div>
-          <div id="metric-popup-body" style="font-size:13px;color:var(--tx);line-height:1.6"></div>
+      <div id="metric-popup" class="ui-modal" onclick="if(event.target===this)this.style.display='none'" style="z-index:9999">
+        <div class="ui-modal-card" style="max-width:340px">
+          <button class="ui-modal-x" onclick="document.getElementById('metric-popup').style.display='none'" aria-label="Close">✕</button>
+          <div id="metric-popup-title" class="ui-modal-title" style="color:var(--teal);font-family:var(--mono);letter-spacing:.05em;font-size:13px;padding-right:24px"></div>
+          <div id="metric-popup-body" class="ui-modal-body" style="color:var(--tx);font-size:13px;margin:0;white-space:normal"></div>
         </div>
       </div>
 
@@ -2150,11 +2170,11 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
 
 
 <!-- Backup Modal -->
-<div id="backup-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center">
-  <div style="background:var(--s3);border:1px solid var(--bd);border-radius:3px;padding:28px 32px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-    <div style="font-size:15px;font-weight:700;color:var(--tx);margin-bottom:8px" data-i18n="txt_download_backup_title">⬇ Download backup</div>
-    <div style="font-size:12px;color:var(--mu);margin-bottom:20px;line-height:1.8" data-i18n-html="txt_backup_contents"></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end">
+<div id="backup-modal" class="ui-modal">
+  <div class="ui-modal-card">
+    <div class="ui-modal-title" data-i18n="txt_download_backup_title">⬇ Download backup</div>
+    <div class="ui-modal-body" data-i18n-html="txt_backup_contents"></div>
+    <div class="ui-modal-actions">
       <button class="sys-btn" onclick="closeModal('backup-modal')" data-i18n="btn_cancel_lc">Cancel</button>
       <button class="sys-btn teal" onclick="doBackupDownload()" data-i18n="btn_download">⬇ Download</button>
     </div>
@@ -2162,11 +2182,11 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
 </div>
 
 <!-- NOEMA Update Modal -->
-<div id="noema-update-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center">
-  <div style="background:var(--s3);border:1px solid var(--bd);border-radius:3px;padding:28px 32px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-    <div style="font-size:15px;font-weight:700;color:var(--tx);margin-bottom:8px" data-i18n="txt_noema_update_title">⬆ Update NOEMA</div>
-    <div style="font-size:12px;color:var(--mu);margin-bottom:20px;line-height:1.8" data-i18n-html="txt_noema_update_body"></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end">
+<div id="noema-update-modal" class="ui-modal">
+  <div class="ui-modal-card">
+    <div class="ui-modal-title" data-i18n="txt_noema_update_title">⬆ Update NOEMA</div>
+    <div class="ui-modal-body" data-i18n-html="txt_noema_update_body"></div>
+    <div class="ui-modal-actions">
       <button class="sys-btn" onclick="closeModal('noema-update-modal')" data-i18n="btn_cancel_lc">Cancel</button>
       <button class="sys-btn teal" onclick="confirmNoemaUpdate()" data-i18n="btn_noema_update_go">⬆ Update</button>
     </div>
@@ -2174,35 +2194,37 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
 </div>
 
 <!-- Restore Modal -->
-<div id="restore-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center">
-  <div style="background:var(--s3);border:1px solid var(--bd);border-radius:3px;padding:28px 32px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-    <div style="font-size:15px;font-weight:700;color:var(--tx);margin-bottom:8px" data-i18n="txt_restore_title">↑ Restore from backup</div>
-    <div style="font-size:12px;color:var(--mu);margin-bottom:16px;line-height:1.8" data-i18n="txt_select_zip">Select ZIP-file backup:</div>
+<div id="restore-modal" class="ui-modal">
+  <div class="ui-modal-card">
+    <div class="ui-modal-title" data-i18n="txt_restore_title">↑ Restore from backup</div>
+    <div class="ui-modal-body" style="margin-bottom:16px" data-i18n="txt_select_zip">Select ZIP-file backup:</div>
     <input type="file" id="restore-file" accept=".zip" style="font-size:12px;color:var(--tx);margin-bottom:16px;width:100%">
-    <div style="display:flex;gap:10px;justify-content:flex-end">
+    <div class="ui-modal-actions">
       <button class="sys-btn" onclick="closeModal('restore-modal')" data-i18n="btn_cancel_lc">Cancel</button>
       <button class="sys-btn teal" onclick="doRestore()" data-i18n="btn_restore_arrow">↑ Restore</button>
     </div>
   </div>
 </div>
 
-<!-- Reboot Modal -->
-<div id="reset-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);z-index:1000;align-items:center;justify-content:center">
-  <div style="background:var(--s3);border:1px solid var(--rd);border-radius:12px;padding:24px;max-width:420px;text-align:center">
-    <div style="font-size:16px;font-weight:700;color:var(--rd);margin-bottom:12px" data-i18n="txt_reset_identity_title">⚠︎ Reset Identity</div>
-    <div style="font-size:13px;color:var(--mu);margin-bottom:20px" data-i18n="txt_reset_identity_desc">Reset: LXMF address, I2P tunnel, Reticulum identity, chat history.</div>
-    <div style="display:flex;gap:8px;justify-content:center">
+<!-- Reset Identity Modal -->
+<div id="reset-modal" class="ui-modal">
+  <div class="ui-modal-card danger">
+    <div class="ui-modal-title danger" data-i18n="txt_reset_identity_title">⚠︎ Reset Identity</div>
+    <div class="ui-modal-body" data-i18n="txt_reset_identity_desc">Reset: LXMF address, I2P tunnel, Reticulum identity, chat history.</div>
+    <div class="ui-modal-actions">
       <button class="sys-btn" onclick="closeModal('reset-modal')" data-i18n="btn_cancel_lc">Cancel</button>
       <button class="sys-btn rd" onclick="doResetIdentity()" data-i18n="btn_reset">Reset</button>
     </div>
     <div id="reset-status" style="margin-top:12px;font-size:12px;color:var(--mu)"></div>
   </div>
 </div>
-<div id="reboot-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center">
-  <div style="background:var(--s3);border:1px solid var(--bd);border-radius:3px;padding:28px 32px;max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-    <div style="font-size:15px;font-weight:700;color:var(--rd);margin-bottom:8px" data-i18n="txt_rebooting_title">⏻ Rebooting</div>
-    <div style="font-size:12px;color:var(--mu);margin-bottom:20px" data-i18n="txt_reboot_desc">Server will reboot. All services will temporarily stop.</div>
-    <div style="display:flex;gap:10px;justify-content:flex-end">
+
+<!-- Reboot Modal -->
+<div id="reboot-modal" class="ui-modal">
+  <div class="ui-modal-card danger">
+    <div class="ui-modal-title danger" data-i18n="txt_rebooting_title">⏻ Rebooting</div>
+    <div class="ui-modal-body" data-i18n="txt_reboot_desc">Server will reboot. All services will temporarily stop.</div>
+    <div class="ui-modal-actions">
       <button class="sys-btn" onclick="closeModal('reboot-modal')" data-i18n="btn_cancel_lc">Cancel</button>
       <button class="sys-btn rd" onclick="doReboot()" data-i18n="btn_reboot_icon">⏻ Reboot</button>
     </div>
@@ -2210,11 +2232,11 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
 </div>
 
 <!-- Generic confirm (replaces browser confirm()) -->
-<div id="ui-confirm-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1100;align-items:center;justify-content:center" onclick="if(event.target===this)uiConfirmFinish(false)">
-  <div style="background:var(--s3);border:1px solid var(--bd);border-radius:3px;padding:28px 32px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)" onclick="event.stopPropagation()">
-    <div id="ui-confirm-title" style="font-size:15px;font-weight:700;color:var(--tx);margin-bottom:8px"></div>
-    <div id="ui-confirm-body" style="font-size:12px;color:var(--mu);margin-bottom:20px;line-height:1.7;white-space:pre-wrap"></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end">
+<div id="ui-confirm-modal" class="ui-modal" style="z-index:1100" onclick="if(event.target===this)uiConfirmFinish(false)">
+  <div class="ui-modal-card" id="ui-confirm-card" onclick="event.stopPropagation()">
+    <div class="ui-modal-title" id="ui-confirm-title"></div>
+    <div class="ui-modal-body" id="ui-confirm-body"></div>
+    <div class="ui-modal-actions">
       <button type="button" class="sys-btn" id="ui-confirm-cancel" onclick="uiConfirmFinish(false)" data-i18n="btn_cancel_lc">Cancel</button>
       <button type="button" class="sys-btn teal" id="ui-confirm-ok" onclick="uiConfirmFinish(true)">OK</button>
     </div>
@@ -3183,6 +3205,10 @@ function uiConfirm(opts){
       okBtn.textContent = opts.okLabel || t("btn_confirm_ok");
       okBtn.className = "sys-btn " + (opts.danger ? "rd" : "teal");
     }
+    const card = document.getElementById("ui-confirm-card");
+    const titleEl = document.getElementById("ui-confirm-title");
+    if(card) card.classList.toggle("danger", !!opts.danger);
+    if(titleEl) titleEl.classList.toggle("danger", !!opts.danger);
     if(m) m.style.display = "flex";
   });
 }
@@ -7924,12 +7950,12 @@ function sysTab(id) {
   });
 }
 </script>
-<div id="rnpath-popup" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;background:#000d;z-index:99999;align-items:center;justify-content:center">
-  <div style="background:linear-gradient(var(--s2),var(--s2)),var(--bg);border:1px solid var(--bd);border-radius:16px;padding:24px;max-width:640px;width:92%;position:relative;box-shadow:0 8px 32px #000a">
-    <button onclick="document.getElementById('rnpath-popup').style.display='none'" style="position:absolute;top:12px;right:14px;background:none;border:none;color:var(--mu);font-size:18px;cursor:pointer;line-height:1">✕</button>
+<div id="rnpath-popup" class="ui-modal" onclick="if(event.target===this)this.style.display='none'" style="z-index:99999">
+  <div class="ui-modal-card wide">
+    <button class="ui-modal-x" onclick="document.getElementById('rnpath-popup').style.display='none'" aria-label="Close">✕</button>
     <div id="rnpath-hash" style="font-size:11px;font-family:var(--mono);color:var(--mu);margin-bottom:12px;word-break:break-all;line-height:1.6;padding-right:24px"></div>
     <div id="rnpath-body" style="font-size:12px;color:var(--tx);line-height:1.8;font-family:var(--mono);white-space:pre-wrap">Loading…</div>
-    <div style="margin-top:12px;display:flex;gap:8px">
+    <div class="ui-modal-actions" style="justify-content:flex-start;margin-top:12px">
       <button class="sys-btn" onclick="_copyToClipboard(document.getElementById('rnpath-hash').textContent)" data-i18n="reach_copy">Copy address</button>
       <button class="sys-btn teal" id="reach-path-btn" onclick="reachPath()" data-i18n="reach_path">Request path</button>
       <button class="sys-btn" id="reach-probe-btn" onclick="reachProbe()" data-i18n="reach_probe">Probe</button>

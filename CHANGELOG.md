@@ -15,6 +15,7 @@
 - **Update confirm modal.** “Update NOEMA” uses the same styled dialog as Download backup instead of the browser confirm().
 - **Access controls layout.** Bridge Access and Chat Access sit in two equal-height columns on desktop (stacked on phone), matching Chat Settings.
 - **Styled confirms everywhere.** Destructive and apply actions use the dashboard confirm dialog instead of the browser `confirm()` (chat, nodes, SDR, Nomadnet, RNS interfaces, profiles, discovery, wardrive).
+- **Unified modal style.** Backup, update, restore, reset, reboot, confirms, path and metric popups share the same rounded 16px card look.
 
 
 ## 1.1.28
