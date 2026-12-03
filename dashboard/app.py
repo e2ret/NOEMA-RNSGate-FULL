@@ -3752,12 +3752,30 @@ def chat_send():
         _save_chat_msg(dest_addr, record)
 
         def _bg_send():
+            done = _th.Event()
+            def _watchdog():
+                if done.wait(75):
+                    return
+                # Still blocked in path/stamp/outbound — free the UI for Retry.
+                print(f"[CHAT] send watchdog timeout for {dest_addr} msg={msg_id}")
+                _update_chat_msg_status(dest_addr, msg_id, "failed")
+            _th.Thread(target=_watchdog, daemon=True).start()
             try:
+                print(f"[CHAT] resolve start {dest_addr}")
                 identity = _chat_resolve_peer(dest_hash, timeout=45)
                 if not identity:
                     print(f"[CHAT] path/identity not found for {dest_addr}")
                     _update_chat_msg_status(dest_addr, msg_id, "failed")
                     return
+                try:
+                    has_path = RNS.Transport.has_path(dest_hash)
+                except Exception:
+                    has_path = None
+                try:
+                    stamp_cost = _chat_router.get_outbound_stamp_cost(dest_hash)
+                except Exception:
+                    stamp_cost = None
+                print(f"[CHAT] resolve ok {dest_addr} has_path={has_path} stamp_cost={stamp_cost}")
                 dest = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
                 msg = LXMF.LXMessage(dest, _chat_dest, text, desired_method=LXMF.LXMessage.DIRECT)
                 fields = {}
@@ -3786,7 +3804,9 @@ def chat_send():
                 except Exception:
                     pass
 
+                print(f"[CHAT] handle_outbound begin {dest_addr}")
                 _chat_router.handle_outbound(msg)
+                print(f"[CHAT] handle_outbound done {dest_addr}")
                 try:
                     hx = getattr(msg, "hash", None)
                     if isinstance(hx, (bytes, bytearray)) and hx:
@@ -3799,6 +3819,8 @@ def chat_send():
             except Exception as e:
                 print(f"[CHAT] background send failed: {e}")
                 _update_chat_msg_status(dest_addr, msg_id, "failed")
+            finally:
+                done.set()
 
         _th.Thread(target=_bg_send, daemon=True).start()
         return jsonify({"ok": True, "ts": ts, "msg_id": msg_id, "status": "sending"})

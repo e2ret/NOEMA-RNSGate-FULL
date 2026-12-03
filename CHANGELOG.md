@@ -9,6 +9,7 @@
 - **Private chat path wait.** Outgoing DMs no longer die after a short path lookup. The bubble appears as sending while Reticulum searches for a route (up to ~45s); hops line shows “Looking for path…”.
 - **Send when identity is known.** Do not require `has_path` before LXMF outbound — if the peer identity is already recalled, send and let Reticulum resolve the route during delivery.
 - **Orphaned sending after restart.** Outbound bubbles left as `sending` when the dashboard restarts are marked failed so Retry works.
+- **Send watchdog.** If path/stamp/outbound stalls longer than ~75s, the bubble becomes failed instead of spinning forever; stages are logged as `[CHAT]`.
 
 
 ## 1.1.28
