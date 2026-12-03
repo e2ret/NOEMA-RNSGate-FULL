@@ -1,3 +1,13 @@
+## 1.1.30
+
+### Added
+- **Common room.** A shared room on the gateway for several peer gateways. Post once; the gateway fans the text out over LXMF to every member address. Peers store it in the same room and do not rebroadcast. Sideband and Crosstalk are not in this room.
+
+### Changed
+- **Chat & Access layout.** Chat Settings are two columns on desktop (Private chat | Common room), one column on phone. EN/RU labels for both sides.
+- **Common room message controls.** Outgoing room messages show delivery status. Tap a bubble for reply / retry / delete (and block on incoming), same as private chat.
+- **Private chat path wait.** Outgoing DMs no longer die after a short path lookup. The bubble appears as sending while Reticulum searches for a route (up to ~45s); hops line shows “Looking for path…”.
+
 ## 1.1.28
 
 ### Added

@@ -2991,6 +2991,67 @@ def _room_save_msg(msg):
         _chat_json.dump(hist, open(CHAT_ROOM_HISTORY, "w", encoding="utf-8"), ensure_ascii=False)
         return True
 
+def _room_set_peer_status(msg_id, peer_addr, status, attempts=None):
+    """Update one peer's delivery state and recompute overall room message status."""
+    mid = str(msg_id or "")
+    if not mid:
+        return
+    with _chat_lock:
+        try:
+            hist = _room_load_history()
+            changed = False
+            for m in hist:
+                if m.get("msg_id") != mid:
+                    continue
+                ps = m.setdefault("peer_status", {})
+                if peer_addr:
+                    ps[peer_addr] = status
+                if attempts is not None:
+                    try:
+                        m["attempts"] = max(int(m.get("attempts") or 0), int(attempts))
+                    except Exception:
+                        m["attempts"] = attempts
+                vals = list(ps.values()) if ps else [status]
+                if vals and all(v == "delivered" for v in vals):
+                    m["status"] = "delivered"
+                elif any(v == "sending" for v in vals):
+                    m["status"] = "sending"
+                elif any(v == "failed" for v in vals) and not any(v in ("sending", "sent") for v in vals):
+                    m["status"] = "failed" if not any(v == "delivered" for v in vals) else "delivered"
+                elif any(v == "sent" for v in vals):
+                    m["status"] = "sent"
+                else:
+                    m["status"] = status
+                changed = True
+                break
+            if changed:
+                os.makedirs(os.path.dirname(CHAT_ROOM_HISTORY), exist_ok=True)
+                _chat_json.dump(hist, open(CHAT_ROOM_HISTORY, "w", encoding="utf-8"), ensure_ascii=False)
+        except Exception:
+            pass
+
+def _room_drop_msg(msg_id="", ts=None, direction="", text=""):
+    """Remove one message from local room history. Returns removed dict or None."""
+    mid = str(msg_id or "")
+    text = "" if text is None else str(text)
+    direction = str(direction or "")
+    with _chat_lock:
+        hist = _room_load_history()
+        found = None
+        for i, m in enumerate(hist):
+            if mid and m.get("msg_id") == mid:
+                found = i
+                break
+            if not mid and ts is not None and m.get("ts") == ts and m.get("direction") == direction and (m.get("text") or "") == text:
+                found = i
+                break
+        if found is None:
+            return None
+        removed = hist.pop(found)
+        os.makedirs(os.path.dirname(CHAT_ROOM_HISTORY), exist_ok=True)
+        _chat_json.dump(hist, open(CHAT_ROOM_HISTORY, "w", encoding="utf-8"), ensure_ascii=False)
+        return removed
+
 def _room_field_str(fields, key):
     val = (fields or {}).get(key)
     if isinstance(val, (bytes, bytearray)):
@@ -3019,9 +3080,23 @@ def _room_handle_inbound(src, text, fields, ts):
         "msg_id": msg_id,
         "room_id": CHAT_ROOM_ID,
     }
+    quote = _room_field_str(fields, 0x31).strip()[:240]
+    if quote:
+        record["reply_quote"] = quote
     if not _room_save_msg(record):
         print(f"[ROOM DEDUP] Dropped {msg_id} from {src}")
         return None
+    # So replies work without manually mirroring the roster both ways.
+    try:
+        n = _chat_norm_addr(src)
+        if len(n) == 32:
+            cfg = _room_load_cfg()
+            if n not in (cfg.get("members") or []):
+                cfg.setdefault("members", []).append(n)
+                _room_save_cfg(cfg)
+                print(f"[ROOM] Auto-added member {n}")
+    except Exception as _me:
+        print(f"[ROOM] Auto-add member failed: {_me}")
     _room_seq += 1
     record["seq"] = _room_seq
     _room_incoming.append(record)
@@ -3085,12 +3160,18 @@ def _chat_init():
     def _announce_loop():
         import time as _t
         _t.sleep(5)
-        # Request paths to all known contacts
+        # Request paths to all known contacts and room peers
         try:
             contacts = _load_contacts()
             for c in contacts:
                 try:
                     dest_hash = bytes.fromhex(c["addr"])
+                    if not RNS.Identity.recall(dest_hash):
+                        RNS.Transport.request_path(dest_hash)
+                except: pass
+            for addr in (_room_load_cfg().get("members") or []):
+                try:
+                    dest_hash = bytes.fromhex(addr)
                     if not RNS.Identity.recall(dest_hash):
                         RNS.Transport.request_path(dest_hash)
                 except: pass
@@ -3534,22 +3615,61 @@ def chat_message_drop(addr):
 def chat_history(addr):
     return jsonify(_load_chat_history(addr))
 
+def _chat_resolve_peer(dest_hash, timeout=45):
+    """
+    Find a route + identity for an LXMF peer. Returns identity or None.
+    Uses RNS.Transport.await_path (default path request is only ~15s; LoRa often needs more).
+    """
+    import RNS, time as _t
+    try:
+        if _chat_router and _chat_dest:
+            _chat_router.announce(destination_hash=_chat_dest.hash)
+    except Exception:
+        pass
+    try:
+        RNS.Transport.request_path(dest_hash)
+    except Exception:
+        pass
+    deadline = _t.time() + max(5, int(timeout))
+    # Keep re-asking while we wait — single request is easy to miss on LoRa.
+    while _t.time() < deadline:
+        try:
+            if hasattr(RNS.Transport, "await_path"):
+                left = max(0.5, deadline - _t.time())
+                RNS.Transport.await_path(dest_hash, timeout=min(8.0, left))
+            elif not RNS.Transport.has_path(dest_hash):
+                RNS.Transport.request_path(dest_hash)
+                _t.sleep(1)
+        except Exception:
+            _t.sleep(0.5)
+        identity = RNS.Identity.recall(dest_hash)
+        if identity and RNS.Transport.has_path(dest_hash):
+            return identity
+        if identity and not RNS.Transport.has_path(dest_hash):
+            # Identity known from an old announce, but no live route yet.
+            try:
+                RNS.Transport.request_path(dest_hash)
+            except Exception:
+                pass
+        _t.sleep(0.4)
+    return RNS.Identity.recall(dest_hash) if RNS.Transport.has_path(dest_hash) else None
+
 @app.route("/api/chat/send", methods=["POST"])
 def chat_send():
-    import sys as _sys, glob as _glob
+    import sys as _sys, glob as _glob, threading as _th
     # Find site-packages in venv
     _sp_paths = _glob.glob(f"{_HOME}/rns-env/lib/python*/site-packages") +                 _glob.glob(f"{_HOME}/MeshGate/.venv/lib/python*/site-packages") + \
                 _glob.glob(f"{_HOME}/NOEMA-RNSGate-FULL/.venv/lib/python*/site-packages")
     if _sp_paths: _sys.path.insert(0, _sp_paths[0])
     import RNS, LXMF, time as _t, uuid as _uuid
     data = request.get_json(silent=True) or {}
-    dest_addr = data.get("to", "").strip().replace("<","").replace(">","")
+    dest_addr = _chat_norm_addr(data.get("to", ""))
     text = data.get("text", "").strip()
     file_id = data.get("file_id")
     file_name = data.get("file_name")
     file_size = data.get("file_size")
     file_mime = data.get("file_mime")
-    if not dest_addr or (not text and not file_id):
+    if not dest_addr or len(dest_addr) != 32 or (not text and not file_id):
         return jsonify({"error": "no dest or text"}), 400
     # MeshChat requires non-empty text with attachments
     if file_id and not text:
@@ -3558,72 +3678,74 @@ def chat_send():
         return jsonify({"error": "LXMF not ready"}), 503
     try:
         dest_hash = bytes.fromhex(dest_addr)
-        identity = RNS.Identity.recall(dest_hash)
-        if not identity:
-            RNS.Transport.request_path(dest_hash)
-            import time
-            for _ in range(8):
-                time.sleep(1)
-                identity = RNS.Identity.recall(dest_hash)
-                if identity:
-                    break
-        if not identity:
-            return jsonify({"error": "destination unknown, requesting path..."}), 404
-        dest = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
-        msg = LXMF.LXMessage(dest, _chat_dest, text, desired_method=LXMF.LXMessage.DIRECT)
-        fields = {}
         quote = str(data.get("reply_quote") or "").replace("\x00", "").strip()[:240]
         reply_to_hex = str(data.get("reply_to") or "").strip().lower()
-        if quote:
-            fields[0x31] = quote.encode("utf-8")  # FIELD_REPLY_QUOTE
-        if reply_to_hex and len(reply_to_hex) in (32, 64) and all(c in "0123456789abcdef" for c in reply_to_hex):
-            fields[0x30] = bytes.fromhex(reply_to_hex)  # FIELD_REPLY_TO
-        # Attach file if provided
-        if file_id:
-            fpath = os.path.join(CHAT_FILES_DIR, file_id)
-            if os.path.exists(fpath):
-                fdata = open(fpath, "rb").read()
-                fname = file_name or "file"
-                # Always use FILE_ATTACHMENTS field (0x05) - MeshChat format
-                fields[0x05] = [[fname, fdata]]
-        if fields:
-            msg.fields = fields
-
         msg_id = _uuid.uuid4().hex
-
-        def _on_delivered(m):
-            _update_chat_msg_status(dest_addr, msg_id, "delivered")
-        def _on_failed(m):
-            _update_chat_msg_status(dest_addr, msg_id, "failed")
-        try:
-            msg.register_delivery_callback(_on_delivered)
-            msg.register_failed_callback(_on_failed)
-        except Exception:
-            pass  # older LXMF versions may not support one of these
-
-        _chat_router.handle_outbound(msg)
-
-        # Watch delivery_attempts/state in the background so the UI can show
-        # retry progress, not just a flat "sent" until the final callback.
-        import threading as _watch_th
-        _watch_th.Thread(target=_watch_lxm_state, args=(msg, dest_addr, msg_id), daemon=True).start()
-
         ts = int(_t.time())
-        record = {"ts": ts, "from": "me", "to": dest_addr, "text": text, "direction": "out", "msg_id": msg_id, "status": "sent", "attempts": 0}
+        # Show the bubble immediately; path lookup continues in the background.
+        record = {
+            "ts": ts, "from": "me", "to": dest_addr, "text": text,
+            "direction": "out", "msg_id": msg_id, "status": "sending", "attempts": 0,
+        }
         if quote:
             record["reply_quote"] = quote
-        if reply_to_hex and 0x30 in fields:
+        if reply_to_hex and len(reply_to_hex) in (32, 64) and all(c in "0123456789abcdef" for c in reply_to_hex):
             record["reply_to"] = reply_to_hex
-        try:
-            hx = getattr(msg, "hash", None)
-            if isinstance(hx, (bytes, bytearray)) and hx:
-                record["lxmf_hash"] = bytes(hx).hex()
-        except Exception:
-            pass
         if file_id:
             record.update({"file_id": file_id, "file_name": file_name, "file_size": file_size, "file_mime": file_mime})
         _save_chat_msg(dest_addr, record)
-        return jsonify({"ok": True, "ts": ts})
+
+        def _bg_send():
+            try:
+                identity = _chat_resolve_peer(dest_hash, timeout=45)
+                if not identity:
+                    print(f"[CHAT] path/identity not found for {dest_addr}")
+                    _update_chat_msg_status(dest_addr, msg_id, "failed")
+                    return
+                dest = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
+                msg = LXMF.LXMessage(dest, _chat_dest, text, desired_method=LXMF.LXMessage.DIRECT)
+                fields = {}
+                if quote:
+                    fields[0x31] = quote.encode("utf-8")
+                if record.get("reply_to"):
+                    try:
+                        fields[0x30] = bytes.fromhex(record["reply_to"])
+                    except Exception:
+                        pass
+                if file_id:
+                    fpath = os.path.join(CHAT_FILES_DIR, file_id)
+                    if os.path.exists(fpath):
+                        fdata = open(fpath, "rb").read()
+                        fields[0x05] = [[file_name or "file", fdata]]
+                if fields:
+                    msg.fields = fields
+
+                def _on_delivered(m):
+                    _update_chat_msg_status(dest_addr, msg_id, "delivered")
+                def _on_failed(m):
+                    _update_chat_msg_status(dest_addr, msg_id, "failed")
+                try:
+                    msg.register_delivery_callback(_on_delivered)
+                    msg.register_failed_callback(_on_failed)
+                except Exception:
+                    pass
+
+                _chat_router.handle_outbound(msg)
+                try:
+                    hx = getattr(msg, "hash", None)
+                    if isinstance(hx, (bytes, bytearray)) and hx:
+                        _update_chat_msg_fields(dest_addr, msg_id, lxmf_hash=bytes(hx).hex(), status="sent")
+                    else:
+                        _update_chat_msg_status(dest_addr, msg_id, "sent")
+                except Exception:
+                    _update_chat_msg_status(dest_addr, msg_id, "sent")
+                _th.Thread(target=_watch_lxm_state, args=(msg, dest_addr, msg_id), daemon=True).start()
+            except Exception as e:
+                print(f"[CHAT] background send failed: {e}")
+                _update_chat_msg_status(dest_addr, msg_id, "failed")
+
+        _th.Thread(target=_bg_send, daemon=True).start()
+        return jsonify({"ok": True, "ts": ts, "msg_id": msg_id, "status": "sending"})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -3651,33 +3773,76 @@ def _room_my_addr():
     except Exception:
         return ""
 
-def _room_send_one(dest_addr, text, msg_id):
+def _watch_room_lxm_state(msg, peer_addr, msg_id):
+    """Same idea as _watch_lxm_state, but writes into room history."""
+    import LXMF, time as _wt
+    terminal = (LXMF.LXMessage.DELIVERED, LXMF.LXMessage.FAILED, LXMF.LXMessage.CANCELLED, LXMF.LXMessage.REJECTED)
+    state_map = {
+        LXMF.LXMessage.GENERATING: "sending",
+        LXMF.LXMessage.OUTBOUND:   "sending",
+        LXMF.LXMessage.SENDING:    "sending",
+        LXMF.LXMessage.SENT:       "sent",
+        LXMF.LXMessage.DELIVERED:  "delivered",
+        LXMF.LXMessage.FAILED:     "failed",
+        LXMF.LXMessage.CANCELLED:  "failed",
+        LXMF.LXMessage.REJECTED:   "failed",
+    }
+    last_seen = None
+    for _ in range(120):
+        try:
+            state = getattr(msg, "state", None)
+            attempts = getattr(msg, "delivery_attempts", 0)
+            snapshot = (state, attempts)
+            if snapshot != last_seen:
+                mapped = state_map.get(state) or "sending"
+                _room_set_peer_status(msg_id, peer_addr, mapped, attempts=attempts)
+                last_seen = snapshot
+            if state in terminal:
+                return
+        except Exception:
+            return
+        _wt.sleep(1)
+
+def _room_send_one(dest_addr, text, msg_id, reply_quote=""):
     """Send one room LXMF to a peer gateway. Returns None on success, else error string."""
-    import RNS, LXMF, time as _t
+    import RNS, LXMF, threading as _th
     if not _chat_router or not _chat_dest:
         return "LXMF not ready"
     try:
         dest_hash = bytes.fromhex(dest_addr)
-        identity = RNS.Identity.recall(dest_hash)
+        identity = _chat_resolve_peer(dest_hash, timeout=45)
         if not identity:
-            RNS.Transport.request_path(dest_hash)
-            for _ in range(6):
-                _t.sleep(0.5)
-                identity = RNS.Identity.recall(dest_hash)
-                if identity:
-                    break
-        if not identity:
-            return "destination unknown"
+            _room_set_peer_status(msg_id, dest_addr, "failed")
+            print(f"[ROOM] destination unknown for {dest_addr}")
+            return "destination unknown / no path"
         dest = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
         msg = LXMF.LXMessage(dest, _chat_dest, text, desired_method=LXMF.LXMessage.DIRECT)
-        msg.fields = {
+        fields = {
             CHAT_ROOM_FIELD_MARK: CHAT_ROOM_MARK.encode("utf-8"),
             CHAT_ROOM_FIELD_ID: CHAT_ROOM_ID.encode("utf-8"),
             CHAT_ROOM_FIELD_MSG: str(msg_id).encode("utf-8"),
         }
+        quote = str(reply_quote or "").replace("\x00", "").strip()[:240]
+        if quote:
+            fields[0x31] = quote.encode("utf-8")
+        msg.fields = fields
+
+        def _on_delivered(m):
+            _room_set_peer_status(msg_id, dest_addr, "delivered")
+        def _on_failed(m):
+            _room_set_peer_status(msg_id, dest_addr, "failed")
+        try:
+            msg.register_delivery_callback(_on_delivered)
+            msg.register_failed_callback(_on_failed)
+        except Exception:
+            pass
+
+        _room_set_peer_status(msg_id, dest_addr, "sending", attempts=0)
         _chat_router.handle_outbound(msg)
+        _th.Thread(target=_watch_room_lxm_state, args=(msg, dest_addr, msg_id), daemon=True).start()
         return None
     except Exception as e:
+        _room_set_peer_status(msg_id, dest_addr, "failed")
         return str(e)
 
 @app.route("/api/chat/room", methods=["GET", "POST"])
@@ -3699,6 +3864,22 @@ def chat_room_settings():
 @app.route("/api/chat/room/history")
 def chat_room_history():
     return jsonify(_room_load_history())
+
+@app.route("/api/chat/room/history/drop", methods=["POST"])
+def chat_room_history_drop():
+    """Remove one message from this gateway's room history only."""
+    body = request.get_json(silent=True) or {}
+    msg_id = str(body.get("msg_id") or "")
+    direction = str(body.get("direction") or "")
+    text = body.get("text")
+    try:
+        ts = int(body.get("ts"))
+    except (TypeError, ValueError):
+        ts = None
+    removed = _room_drop_msg(msg_id=msg_id, ts=ts, direction=direction, text=text)
+    if removed is None:
+        return jsonify({"error": "not found"}), 404
+    return jsonify({"ok": True})
 
 @app.route("/api/chat/room/incoming")
 def chat_room_incoming():
@@ -3724,6 +3905,8 @@ def chat_room_send():
     my = _room_my_addr()
     msg_id = _uuid.uuid4().hex
     ts = int(_t.time())
+    quote = str(data.get("reply_quote") or "").replace("\x00", "").strip()[:240]
+    members = [a for a in (cfg.get("members") or []) if not (my and a == my)]
     record = {
         "ts": ts,
         "from": my or "me",
@@ -3731,8 +3914,12 @@ def chat_room_send():
         "direction": "out",
         "msg_id": msg_id,
         "room_id": CHAT_ROOM_ID,
-        "status": "sent",
+        "status": "sending" if members else "sent",
+        "attempts": 0,
+        "peer_status": {a: "sending" for a in members},
     }
+    if quote:
+        record["reply_quote"] = quote
     if not _room_save_msg(record):
         return jsonify({"error": "duplicate"}), 409
     global _room_seq
@@ -3740,12 +3927,12 @@ def chat_room_send():
     record["seq"] = _room_seq
     _room_incoming.append(record)
     errors = []
-    for addr in cfg.get("members") or []:
-        if my and addr == my:
-            continue
-        err = _room_send_one(addr, text, msg_id)
+    for addr in members:
+        err = _room_send_one(addr, text, msg_id, reply_quote=quote)
         if err:
             errors.append({"addr": addr, "error": err})
+    if not members:
+        _room_set_peer_status(msg_id, "", "sent")
     return jsonify({"ok": True, "ts": ts, "msg_id": msg_id, "errors": errors})
 
 

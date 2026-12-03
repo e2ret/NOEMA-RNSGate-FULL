@@ -2283,6 +2283,7 @@ const I18N = {
     txt_propagation_node: "LXMF Propagation Node", txt_propagation_node_hint: "Where offline messages are picked up from. Pick any node from the PropNode tab in Nodes — takes effect immediately, no restart needed.",
     txt_room_name: "Room name",
     txt_room_name_hint: "Title of the shared room in the chat list on this gateway.",
+    txt_room_send_partial: "Room delivery problem:",
     txt_room_members: "Peer gateways",
     txt_room_members_hint: "LXMF addresses of other gateways. A post in the room is sent to each of them.",
     txt_room_empty_members: "No other gateways yet.",
@@ -2485,7 +2486,7 @@ const I18N = {
     txt_tg_bridge_msgs: "LXMF Bridge messages", txt_tg_chat_msgs: "Chat messages",
     btn_test: "Test", txt_enabled: "Enabled",
     txt_notif_sound: "Notification sound", txt_volume: "Volume", txt_sound_phone: "Plays from the phone speaker when a chat message arrives.", btn_add_lc: "Add",
-    txt_hop: "hop", txt_hops: "hops", txt_hops_away: "away",
+    txt_hop: "hop", txt_hops: "hops", txt_hops_away: "away", txt_path_searching: "Looking for path…",
     txt_attempt_n: "attempt {n}",
   },
   ru: {
@@ -2517,6 +2518,7 @@ const I18N = {
     txt_propagation_node: "LXMF Propagation Node", txt_propagation_node_hint: "Откуда забираются сообщения, пришедшие пока вы были офлайн. Скопируйте любой адрес из вкладки PropNode в Nodes — применяется сразу, без перезапуска.",
     txt_room_name: "Имя комнаты",
     txt_room_name_hint: "Заголовок общей комнаты в списке чата на этом шлюзе.",
+    txt_room_send_partial: "Проблема доставки в комнату:",
     txt_room_members: "Шлюзы-участники",
     txt_room_members_hint: "LXMF-адреса других шлюзов. Сообщение из комнаты уходит на каждый из них.",
     txt_room_empty_members: "Пока нет других шлюзов.",
@@ -2719,7 +2721,7 @@ const I18N = {
     txt_tg_bridge_msgs: "Сообщения LXMF Bridge", txt_tg_chat_msgs: "Сообщения чата",
     btn_test: "Тест", txt_enabled: "Включено",
     txt_notif_sound: "Звук уведомления", txt_volume: "Громкость", txt_sound_phone: "Играет из динамика телефона, когда в чат приходит сообщение.", btn_add_lc: "Добавить",
-    txt_hop: "хоп", txt_hops: "хопов", txt_hops_away: "отсюда",
+    txt_hop: "хоп", txt_hops: "хопов", txt_hops_away: "отсюда", txt_path_searching: "Ищем путь…",
     txt_attempt_n: "попытка {n}",
   }
 };
@@ -3680,9 +3682,12 @@ async function openChat(addr, name){
   if(msgs.length) chatLastTs = Math.max(chatLastTs, ...msgs.map(m=>m.ts));
 }
 
-async function loadChatHops(addr){
+async function loadChatHops(addr, tries){
   const el = document.getElementById("chat-peer-hops");
-  el.style.display = "none";
+  if(!el) return;
+  tries = tries || 0;
+  el.style.display = "block";
+  el.textContent = t("txt_path_searching");
   try{
     const r = await fetch(API+"/api/chat/hops/"+addr);
     const d = await r.json();
@@ -3690,8 +3695,15 @@ async function loadChatHops(addr){
     if(d.known && d.hops !== null && d.hops !== undefined){
       el.textContent = d.hops + " " + (d.hops === 1 ? t("txt_hop") : t("txt_hops")) + " " + t("txt_hops_away");
       el.style.display = "block";
+    } else {
+      el.textContent = t("txt_path_searching");
+      el.style.display = "block";
+      // Path requests take a while on LoRa — refresh a few times (~1 min).
+      if(tries < 15) setTimeout(()=>{ if(chatCurrentAddr===addr) loadChatHops(addr, tries+1); }, 4000);
     }
-  }catch(e){}
+  }catch(e){
+    el.textContent = t("txt_path_searching");
+  }
 }
 
 
@@ -3724,21 +3736,21 @@ function renderChatMsgs(msgs, forceScroll){
     if(m.snr != null && m.snr !== "") rfBits.push("SNR "+m.snr+" dB");
     if(!isOut && m.hops != null && m.hops !== "") rfBits.push(m.hops+" "+(m.hops===1?t("txt_hop"):t("txt_hops")));
     const rfLine = rfBits.length ? `<div style="font-size:9px;color:var(--mu);margin-top:2px;opacity:.85;text-align:${isOut?'right':'left'}">${rfBits.join(" · ")}</div>` : "";
-    const menu = inRoom ? "" : `<div class="chat-menu">
+    const menu = `<div class="chat-menu">
           <button type="button" class="reply" onclick="event.stopPropagation();chatStartReply(${i})">${t("btn_reply")}</button>
           ${isOut && m.status!=="delivered" ? `<button type="button" class="reply" onclick="event.stopPropagation();chatRetryMsg(${i})">${t("btn_retry")}</button>` : ""}
-          ${isOut ? "" : `<button type="button" class="del" onclick="event.stopPropagation();chatBlockSender()">${t("btn_block")}</button>`}
+          ${isOut ? "" : `<button type="button" class="del" onclick="event.stopPropagation();chatBlockSender(${i})">${t("btn_block")}</button>`}
           <button type="button" class="del" onclick="event.stopPropagation();chatDeleteMsg(${i})">${t("btn_delete_msg")}</button>
         </div>`;
     return `<div class="chat-row ${isOut?'out':'in'}">
       <div class="chat-bubble${isOut?'':' in'}" onclick="chatBubbleClick(${i}, event)">
         ${fromLabel}${quoteHtml}${body}
-        <div style="font-size:10px;color:var(--mu);margin-top:3px;text-align:${isOut?'right':'left'}">${time}<span id="${m.msg_id?'msg-status-'+m.msg_id:''}">${isOut&&!inRoom?chatStatusIcon(m.status, m.attempts):''}</span></div>
+        <div style="font-size:10px;color:var(--mu);margin-top:3px;text-align:${isOut?'right':'left'}">${time}<span id="${m.msg_id?'msg-status-'+m.msg_id:''}">${isOut?chatStatusIcon(m.status, m.attempts):''}</span></div>
         ${rfLine}
         ${menu}
       </div>
     </div>`;
-  }).join("");
+}).join("");
   if(wasNearBottom) box.scrollTop = box.scrollHeight;
 }
 
@@ -3752,7 +3764,23 @@ function chatBubbleClick(i, ev){
 
 async function chatRetryMsg(i){
   const m = (chatLastRenderedMsgs || []).filter(x => x.text || x.file_id)[i];
-  if(!m || !chatCurrentAddr || m.direction!=="out") return;
+  if(!m || m.direction!=="out") return;
+  if(chatMode === "room"){
+    const payload = {text: m.text || ""};
+    if(m.reply_quote) payload.reply_quote = m.reply_quote;
+    const r = await fetch(API+"/api/chat/room/send", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.ok){ toast(d.error||"Error", false); return; }
+    await fetch(API+"/api/chat/room/history/drop", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({msg_id:m.msg_id||"", ts:m.ts, direction:m.direction||"", text:m.text||""})
+    });
+    const hist = await fetch(API+"/api/chat/room/history");
+    renderChatMsgs(await hist.json(), true);
+    return;
+  }
+  if(!chatCurrentAddr) return;
   const payload = {to: chatCurrentAddr, text: m.text || ""};
   if(m.reply_quote) payload.reply_quote = m.reply_quote;
   if(m.reply_to) payload.reply_to = m.reply_to;
@@ -3774,19 +3802,40 @@ async function chatRetryMsg(i){
   renderChatMsgs(await hist.json(), true);
 }
 
-async function chatBlockSender(){
-  if(!chatCurrentAddr) return;
+async function chatBlockSender(i){
+  let addr = chatCurrentAddr;
+  if(chatMode === "room"){
+    const m = (chatLastRenderedMsgs || []).filter(x => x.text || x.file_id)[i];
+    addr = m && m.from ? m.from : "";
+  }
+  if(!addr) return;
   if(!confirm(t("txt_block_confirm"))) return;
-  const addr = chatCurrentAddr;
   const r = await fetch(API+"/api/chat_access/block", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({addr})});
   const d = await r.json().catch(()=>({}));
   if(!r.ok || !d.ok){ toast(d.error||"Error", false); return; }
+  if(chatMode === "room"){
+    toast(t("btn_block"), true);
+    return;
+  }
   await chatRemoveContact();
 }
 
 async function chatDeleteMsg(i){
   const m = (chatLastRenderedMsgs || []).filter(x => x.text || x.file_id)[i];
-  if(!m || !chatCurrentAddr) return;
+  if(!m) return;
+  if(chatMode === "room"){
+    const r = await fetch(API+"/api/chat/room/history/drop", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({msg_id:m.msg_id||"", ts:m.ts, direction:m.direction||"", text:m.text||""})
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok){ toast(d.error||"Error", false); return; }
+    const hist = await fetch(API+"/api/chat/room/history");
+    renderChatMsgs(await hist.json(), false);
+    return;
+  }
+  if(!chatCurrentAddr) return;
   const r = await fetch(API+"/api/chat/history/"+encodeURIComponent(chatCurrentAddr)+"/drop", {
     method:"POST",
     headers:{"Content-Type":"application/json"},
@@ -4141,9 +4190,14 @@ function chatHasPendingStatus(){
 }
 
 async function pollChatStatus(){
-  if(!chatCurrentAddr) return;
   if(!chatHasPendingStatus()) return; // nothing pending — skip the fetch entirely
   try{
+    if(chatMode === "room"){
+      const r = await fetch(API+"/api/chat/room/history");
+      patchChatStatuses(await r.json());
+      return;
+    }
+    if(!chatCurrentAddr) return;
     const r = await fetch(API+"/api/chat/history/"+chatCurrentAddr);
     const all = await r.json();
     patchChatStatuses(all);
@@ -4359,11 +4413,20 @@ async function sendChatMsg(){
   if(chatMode === "room"){
     if(!text) return;
     inp.value = "";
-    const r = await fetch(API+"/api/chat/room/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+    const payload = {text};
+    if(chatReply && chatReply.quote){
+      payload.reply_quote = chatReply.quote;
+    }
+    chatClearReply();
+    const r = await fetch(API+"/api/chat/room/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     const d = await r.json().catch(()=>({}));
     if(d.ok){
       const r2 = await fetch(API+"/api/chat/room/history");
       renderChatMsgs(await r2.json(), true);
+      if(d.errors && d.errors.length){
+        const detail = d.errors.map(e => (e.addr||"").slice(0,8)+": "+(e.error||"?")).join("; ");
+        toast(t("txt_room_send_partial")+" "+detail, false);
+      }
     } else {
       toast("Error: "+(d.error||"unknown"),false);
     }
