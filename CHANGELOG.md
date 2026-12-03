@@ -10,6 +10,7 @@
 - **Send when identity is known.** Do not require `has_path` before LXMF outbound — if the peer identity is already recalled, send and let Reticulum resolve the route during delivery.
 - **Orphaned sending after restart.** Outbound bubbles left as `sending` when the dashboard restarts are marked failed so Retry works.
 - **Send watchdog.** If path/stamp/outbound stalls longer than ~75s, the bubble becomes failed instead of spinning forever; stages are logged as `[CHAT]`.
+- **Chat emoji picker.** A compact emoji button next to the compose field inserts smileys into private and room messages.
 
 
 ## 1.1.28

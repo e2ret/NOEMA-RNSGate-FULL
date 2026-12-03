@@ -509,6 +509,12 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   color:var(--mu);
   white-space:pre-wrap;
 }
+.chat-emoji-item{
+  appearance:none;border:1px solid transparent;background:transparent;
+  width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;
+  padding:0;display:inline-flex;align-items:center;justify-content:center;
+}
+.chat-emoji-item:hover{background:var(--s3);border-color:var(--bd)}
 </style>
 <script>
 function chatIsMobile(){ return window.innerWidth<=600; }
@@ -1327,10 +1333,14 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
             <span id="chat-file-preview-name" style="font-size:11px;color:var(--teal);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
             <button onclick="chatCancelFile()" style="background:none;border:none;color:var(--rd);cursor:pointer;font-size:14px;padding:0 4px">✕</button>
           </div>
+          <div id="chat-emoji-panel" style="display:none;padding:8px 10px;border-top:1px solid var(--bd);background:var(--s2);flex-shrink:0;max-height:120px;overflow-y:auto">
+            <div id="chat-emoji-grid" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+          </div>
           <div id="chat-compose" style="padding:10px 12px;border-top:1px solid var(--bd);display:flex;gap:6px;align-items:center">
             <input type="file" id="chat-file-input" style="display:none" onchange="uploadChatFile(this)">
-            <button class="sys-btn" onclick="document.getElementById('chat-file-input').click()" title="Attach file" data-i18n-title="ph_attach_file" style="padding:5px 9px;font-size:14px;flex-shrink:0">📎</button>
-            <input id="chat-input" placeholder="Message..." data-i18n-placeholder="ph_message" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:6px 10px" onkeydown="if(event.key==='Enter')sendChatMsg()">
+            <button id="chat-file-btn" class="sys-btn" onclick="document.getElementById('chat-file-input').click()" title="Attach file" data-i18n-title="ph_attach_file" style="padding:5px 9px;font-size:14px;flex-shrink:0">📎</button>
+            <button id="chat-emoji-btn" class="sys-btn" onclick="chatToggleEmoji()" title="Emoji" data-i18n-title="ph_emoji" style="padding:5px 9px;font-size:14px;flex-shrink:0">😀</button>
+            <input id="chat-input" placeholder="Message..." data-i18n-placeholder="ph_message" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:6px 10px" onkeydown="if(event.key==='Enter'){chatHideEmoji();sendChatMsg()}">
             <button class="sys-btn teal" onclick="sendChatMsg()" data-i18n="btn_send" style="flex-shrink:0">Send</button>
           </div>
         </div>
@@ -2456,7 +2466,7 @@ const I18N = {
     opt_every_30min: "Every 30 min", opt_every_hour: "Every hour", opt_every_6h: "Every 6 hours",
     opt_every_day: "Every day", btn_apply: "APPLY",
     ph_lxmf_address: "LXMF address...", txt_select_contact: "Select a contact",
-    btn_remove: "Remove", ph_attach_file: "Attach file", ph_message: "Message...", btn_send: "Send",
+    btn_remove: "Remove", ph_attach_file: "Attach file", ph_emoji: "Emoji", ph_message: "Message...", btn_send: "Send",
     btn_reply: "Reply", btn_retry: "Retry", btn_delete_msg: "Delete", btn_block: "Block", txt_replying: "Replying",
     btn_log_refresh: "↻ Refresh", txt_auto: "Auto", btn_clear_view: "Clear view",
     txt_download_backup_title: "⬇ Download backup",
@@ -2691,7 +2701,7 @@ const I18N = {
     opt_every_30min: "Каждые 30 мин", opt_every_hour: "Каждый час", opt_every_6h: "Каждые 6 часов",
     opt_every_day: "Каждый день", btn_apply: "ПРИМЕНИТЬ",
     ph_lxmf_address: "LXMF адрес...", txt_select_contact: "Выберите контакт",
-    btn_remove: "Удалить", ph_attach_file: "Прикрепить файл", ph_message: "Сообщение...", btn_send: "Отправить",
+    btn_remove: "Удалить", ph_attach_file: "Прикрепить файл", ph_emoji: "Смайлики", ph_message: "Сообщение...", btn_send: "Отправить",
     btn_reply: "Ответить", btn_retry: "Повторить", btn_delete_msg: "Удалить", btn_block: "Блок", txt_replying: "Ответ",
     btn_log_refresh: "↻ Обновить", txt_auto: "Авто", btn_clear_view: "Очистить вид",
     txt_download_backup_title: "⬇ Скачать бэкап",
@@ -3655,8 +3665,9 @@ async function openRoom(){
   document.getElementById("chat-peer-hops").style.display = "none";
   document.getElementById("chat-remove-btn").style.display = "none";
   document.getElementById("chat-rename-btn").style.display = "none";
-  const fileBtn = document.querySelector("#chat-compose .sys-btn");
+  const fileBtn = document.getElementById("chat-file-btn");
   if(fileBtn) fileBtn.style.display = "none";
+  chatHideEmoji();
   renderChatContacts();
   const r = await fetch(API+"/api/chat/room/history");
   renderChatMsgs(await r.json(), true);
@@ -3667,8 +3678,9 @@ async function openChat(addr, name){
   chatCurrentAddr = addr;
   clearUnread(addr);
   chatShowMessages();
-  const fileBtn = document.querySelector("#chat-compose .sys-btn");
+  const fileBtn = document.getElementById("chat-file-btn");
   if(fileBtn) fileBtn.style.display = "";
+  chatHideEmoji();
   document.getElementById("chat-peer-name").textContent = name || addr.slice(0,16)+"…";
   document.getElementById("chat-peer-addr").textContent = addr;
   document.getElementById("chat-remove-btn").style.display = "block";
@@ -3867,6 +3879,50 @@ function chatClearReply(){
   chatReply = null;
   const bar = document.getElementById("chat-reply-bar");
   if(bar) bar.style.display = "none";
+}
+
+const CHAT_EMOJIS = [
+  "😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇",
+  "🙂","😉","😍","😘","😗","😋","😜","🤪","🤨","😎",
+  "🤩","🥳","😏","😒","🙄","😬","😔","😢","😭","😤",
+  "😠","🤯","😳","🥵","🥶","😱","😨","🤗","🤔","🫡",
+  "👍","👎","👏","🙌","🤝","✌️","🤞","👋","🙏","💪",
+  "❤️","🧡","💛","💚","💙","💜","🖤","💔","✨","🔥",
+  "✅","❌","⭐","🎉","🎂","🍺","☕","🚀","⚡","🌙",
+];
+
+function chatEnsureEmojiGrid(){
+  const grid = document.getElementById("chat-emoji-grid");
+  if(!grid || grid.dataset.ready === "1") return;
+  grid.innerHTML = CHAT_EMOJIS.map(e =>
+    `<button type="button" class="chat-emoji-item" onclick="chatInsertEmoji('${e}')">${e}</button>`
+  ).join("");
+  grid.dataset.ready = "1";
+}
+
+function chatToggleEmoji(){
+  const panel = document.getElementById("chat-emoji-panel");
+  if(!panel) return;
+  const open = panel.style.display !== "none";
+  if(open){ panel.style.display = "none"; return; }
+  chatEnsureEmojiGrid();
+  panel.style.display = "block";
+}
+
+function chatHideEmoji(){
+  const panel = document.getElementById("chat-emoji-panel");
+  if(panel) panel.style.display = "none";
+}
+
+function chatInsertEmoji(emoji){
+  const inp = document.getElementById("chat-input");
+  if(!inp) return;
+  const start = inp.selectionStart ?? inp.value.length;
+  const end = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, start) + emoji + inp.value.slice(end);
+  const pos = start + emoji.length;
+  inp.focus();
+  try{ inp.setSelectionRange(pos, pos); }catch(e){}
 }
 
 function chatStatusIcon(status, attempts){
@@ -4410,6 +4466,7 @@ async function renameChatContact(){
 async function sendChatMsg(){
   const inp = document.getElementById("chat-input");
   const text = inp.value.trim();
+  chatHideEmoji();
   if(chatMode === "room"){
     if(!text) return;
     inp.value = "";
