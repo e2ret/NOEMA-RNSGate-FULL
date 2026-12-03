@@ -807,7 +807,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
   <div class="sb-brand">
     <div class="logo" style="display:flex;align-items:center;gap:10px"><img src="logo.png" style="height:28px;width:28px;object-fit:contain;border-radius:12px;border:1px solid var(--bd)"><b>NOEMA <span style="color:var(--teal)">RNSGATE</span> · FULL</b></div>
     <div id="git-update-wrap" class="git-update-wrap">
-      <button type="button" id="git-update-badge" class="git-update-badge" onclick="if(confirm(t('txt_noema_update_confirm')))runCmd('noema_update')" title="Update NOEMA from GitHub" aria-label="Update NOEMA from GitHub"><span class="git-update-icon" aria-hidden="true">↑</span><span data-i18n="btn_update_available">UPDATE AVAILABLE</span><span class="git-update-count" id="git-update-count">0</span></button>
+      <button type="button" id="git-update-badge" class="git-update-badge" onclick="showNoemaUpdateModal()" title="Update NOEMA from GitHub" aria-label="Update NOEMA from GitHub"><span class="git-update-icon" aria-hidden="true">↑</span><span data-i18n="btn_update_available">UPDATE AVAILABLE</span><span class="git-update-count" id="git-update-count">0</span></button>
       <a id="git-update-notes" class="git-update-notes" href="https://github.com/e2ret/NOEMA-RNSGate-FULL/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-i18n="txt_noema_update_notes">What’s in this update?</a>
     </div>
     <div class="sb-meta">
@@ -1848,7 +1848,7 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
           <button class="sys-btn" onclick="runCmd('free_mem')" data-i18n="btn_memory">Memory</button>
           <button class="sys-btn" onclick="runCmd('uptime')" data-i18n="btn_uptime">Uptime</button>
           <button class="sys-btn rd" onclick="runCmd('log_cleanup')">🗑 Clean Logs</button>
-          <button class="sys-btn teal" onclick="if(confirm(t('txt_noema_update_confirm'))) runCmd('noema_update')" data-i18n="btn_update_noema">⬆ Update NOEMA</button>
+          <button class="sys-btn teal" onclick="showNoemaUpdateModal()" data-i18n="btn_update_noema">⬆ Update NOEMA</button>
           <a id="noema-update-notes" href="https://github.com/e2ret/NOEMA-RNSGate-FULL/blob/main/CHANGELOG.md" target="_blank" rel="noopener" class="sys-btn" style="text-decoration:none" data-i18n="txt_noema_update_notes">What’s in this update?</a>
         </div>
         <div id="cmd-output" style="font-family:var(--fn);font-size:11px;color:var(--teal);background:var(--bg);border-radius:12px;padding:8px 10px;min-height:32px;white-space:pre-wrap;display:none"></div>
@@ -2154,6 +2154,18 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
   </div>
 </div>
 
+<!-- NOEMA Update Modal -->
+<div id="noema-update-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center">
+  <div style="background:var(--s3);border:1px solid var(--bd);border-radius:3px;padding:28px 32px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div style="font-size:15px;font-weight:700;color:var(--tx);margin-bottom:8px" data-i18n="txt_noema_update_title">⬆ Update NOEMA</div>
+    <div style="font-size:12px;color:var(--mu);margin-bottom:20px;line-height:1.8" data-i18n-html="txt_noema_update_body"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="sys-btn" onclick="closeModal('noema-update-modal')" data-i18n="btn_cancel_lc">Cancel</button>
+      <button class="sys-btn teal" onclick="confirmNoemaUpdate()" data-i18n="btn_noema_update_go">⬆ Update</button>
+    </div>
+  </div>
+</div>
+
 <!-- Restore Modal -->
 <div id="restore-modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center">
   <div style="background:var(--s3);border:1px solid var(--bd);border-radius:3px;padding:28px 32px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
@@ -2288,6 +2300,9 @@ const I18N = {
     txt_git_failed: "Git could not reach GitHub, so the update button stays hidden.",
     btn_update_noema: "⬆ Update NOEMA",
     txt_noema_update_confirm: "Update NOEMA from GitHub and restart services?",
+    txt_noema_update_title: "⬆ Update NOEMA",
+    txt_noema_update_body: "Will run:<br>• pull latest code from GitHub<br>• apply dashboard and gateway files<br>• restart NOEMA services<br><br>The page may reload when the dashboard restarts.",
+    btn_noema_update_go: "⬆ Update",
     txt_noema_update_notes: "What’s in this update?",
     txt_chat_display_name: "Chat display name", txt_chat_display_name_hint: "Visible to other LXMF clients as your gateway name",
     txt_propagation_node: "LXMF Propagation Node", txt_propagation_node_hint: "Where offline messages are picked up from. Pick any node from the PropNode tab in Nodes — takes effect immediately, no restart needed.",
@@ -2523,6 +2538,9 @@ const I18N = {
     txt_git_failed: "Git не достучался до GitHub, поэтому кнопки обновления нет.",
     btn_update_noema: "⬆ Обновить NOEMA",
     txt_noema_update_confirm: "Обновить NOEMA с GitHub и перезапустить сервисы?",
+    txt_noema_update_title: "⬆ Обновить NOEMA",
+    txt_noema_update_body: "Будет выполнено:<br>• загрузка кода с GitHub<br>• обновление файлов дашборда и шлюза<br>• перезапуск сервисов NOEMA<br><br>Страница может перезагрузиться после рестарта дашборда.",
+    btn_noema_update_go: "⬆ Обновить",
     txt_noema_update_notes: "О чём это обновление?",
     txt_chat_display_name: "Имя чата", txt_chat_display_name_hint: "Отображается в LXMF-клиентах как имя вашего шлюза",
     txt_propagation_node: "LXMF Propagation Node", txt_propagation_node_hint: "Откуда забираются сообщения, пришедшие пока вы были офлайн. Скопируйте любой адрес из вкладки PropNode в Nodes — применяется сразу, без перезапуска.",
@@ -2909,6 +2927,11 @@ async function announceAll(){
 function showBackupModal(){const m=document.getElementById("backup-modal");m.style.display="flex";}
 function showRestoreModal(){const m=document.getElementById("restore-modal");m.style.display="flex";}
 function showResetModal(){const m=document.getElementById("reset-modal");m.style.display="flex";}
+function showNoemaUpdateModal(){const m=document.getElementById("noema-update-modal");if(m) m.style.display="flex";}
+function confirmNoemaUpdate(){
+  closeModal("noema-update-modal");
+  runCmd("noema_update");
+}
 async function _loadChatDisplayName(){
   try {
     const r = await fetch(API+"/api/chat/display_name");
