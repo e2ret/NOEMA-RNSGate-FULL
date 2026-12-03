@@ -7,6 +7,8 @@
 - **Chat & Access layout.** Chat Settings are two columns on desktop (Private chat | Common room), one column on phone. EN/RU labels for both sides.
 - **Common room message controls.** Outgoing room messages show delivery status. Tap a bubble for reply / retry / delete (and block on incoming), same as private chat.
 - **Private chat path wait.** Outgoing DMs no longer die after a short path lookup. The bubble appears as sending while Reticulum searches for a route (up to ~45s); hops line shows “Looking for path…”.
+- **Send when identity is known.** Do not require `has_path` before LXMF outbound — if the peer identity is already recalled, send and let Reticulum resolve the route during delivery.
+
 
 ## 1.1.28
 

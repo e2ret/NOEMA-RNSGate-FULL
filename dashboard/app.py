@@ -3617,8 +3617,10 @@ def chat_history(addr):
 
 def _chat_resolve_peer(dest_hash, timeout=45):
     """
-    Find a route + identity for an LXMF peer. Returns identity or None.
-    Uses RNS.Transport.await_path (default path request is only ~15s; LoRa often needs more).
+    Resolve LXMF peer identity. Path is best-effort: if identity is already
+    known (e.g. after an inbound message), return it and let LXMF request the
+    path during handle_outbound — requiring has_path first blocked all sends
+    on some links.
     """
     import RNS, time as _t
     try:
@@ -3630,6 +3632,20 @@ def _chat_resolve_peer(dest_hash, timeout=45):
         RNS.Transport.request_path(dest_hash)
     except Exception:
         pass
+
+    identity = RNS.Identity.recall(dest_hash)
+    if identity:
+        # Prefer a known path, but do not block send if the table is stale.
+        if not RNS.Transport.has_path(dest_hash):
+            try:
+                if hasattr(RNS.Transport, "await_path"):
+                    RNS.Transport.await_path(dest_hash, timeout=min(8.0, max(1.0, float(timeout))))
+                else:
+                    _t.sleep(min(3.0, max(0.5, float(timeout))))
+            except Exception:
+                pass
+        return identity
+
     deadline = _t.time() + max(5, int(timeout))
     # Keep re-asking while we wait — single request is easy to miss on LoRa.
     while _t.time() < deadline:
@@ -3643,16 +3659,14 @@ def _chat_resolve_peer(dest_hash, timeout=45):
         except Exception:
             _t.sleep(0.5)
         identity = RNS.Identity.recall(dest_hash)
-        if identity and RNS.Transport.has_path(dest_hash):
+        if identity:
             return identity
-        if identity and not RNS.Transport.has_path(dest_hash):
-            # Identity known from an old announce, but no live route yet.
-            try:
-                RNS.Transport.request_path(dest_hash)
-            except Exception:
-                pass
+        try:
+            RNS.Transport.request_path(dest_hash)
+        except Exception:
+            pass
         _t.sleep(0.4)
-    return RNS.Identity.recall(dest_hash) if RNS.Transport.has_path(dest_hash) else None
+    return RNS.Identity.recall(dest_hash)
 
 @app.route("/api/chat/send", methods=["POST"])
 def chat_send():
