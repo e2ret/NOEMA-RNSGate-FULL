@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.1.28"
+__version__ = "1.1.29"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -2787,15 +2787,32 @@ import threading as _chat_th
 
 CHAT_FILE = f"{_HOME}/dashboard/chat_history.json"
 
+def _chat_norm_addr(addr):
+    return "".join(ch for ch in str(addr or "").lower() if ch in "0123456789abcdef")
+
+def _chat_is_mms_spam(text):
+    """Unsolicited Monero MMS envelope seen on the mesh. Text only; nothing is decoded or run."""
+    if not isinstance(text, str):
+        return False
+    if "mms_adapter" not in text or "payload_b64" not in text:
+        return False
+    return "bootstrap" in text.lower()
+
 def _load_chat_access():
     import configparser as _cp5
     parser = _cp5.ConfigParser()
     parser.read("/etc/noema/bridge.cfg")
     enabled = parser.get("chat_access", "enabled", fallback="0") == "1"
     wl = set(x.strip() for x in parser.get("chat_access", "whitelist", fallback="").split(",") if x.strip())
-    return enabled, wl
+    bl = set()
+    for x in parser.get("chat_access", "blacklist", fallback="").split(","):
+        n = _chat_norm_addr(x)
+        if len(n) == 32:
+            bl.add(n)
+    spam = parser.get("chat_access", "spam_filter", fallback="1") == "1"
+    return enabled, wl, bl, spam
 
-_chat_access_enabled, _chat_access_whitelist = _load_chat_access()
+_chat_access_enabled, _chat_access_whitelist, _chat_blacklist, _chat_spam_filter = _load_chat_access()
 
 # ─── Deduplication ───────────────────────────────────────────────────────────
 # Same LXMF message can arrive more than once over multiple paths/retransmits.
@@ -2856,6 +2873,52 @@ def _chat_set_propagation_node(hex_hash):
 CONTACTS_FILE = f"{_HOME}/dashboard/chat_contacts.json"
 
 _chat_lock = _chat_th.Lock()
+
+def _chat_drop_mms_spam():
+    """Remove already stored inbound MMS-spam bubbles. Files are not attached to these messages."""
+    if not _chat_spam_filter or not os.path.exists(CHAT_FILE):
+        return 0
+    with _chat_lock:
+        try:
+            data = _chat_json.load(open(CHAT_FILE, encoding="utf-8"))
+        except Exception:
+            return 0
+        if not isinstance(data, dict):
+            return 0
+        n = 0
+        emptied = set()
+        for addr, msgs in list(data.items()):
+            if not isinstance(msgs, list):
+                continue
+            kept = []
+            removed = 0
+            for m in msgs:
+                if isinstance(m, dict) and m.get("direction") == "in" and _chat_is_mms_spam(m.get("text") or ""):
+                    removed += 1
+                    continue
+                kept.append(m)
+            n += removed
+            if removed and not kept:
+                emptied.add(_chat_norm_addr(addr))
+                data.pop(addr, None)
+            else:
+                data[addr] = kept
+        if n:
+            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+            print(f"[CHAT SPAM] Removed {n} stored mms_adapter message(s)")
+        if emptied and os.path.exists(CONTACTS_FILE):
+            try:
+                contacts = _chat_json.load(open(CONTACTS_FILE, encoding="utf-8"))
+                if isinstance(contacts, list):
+                    kept_c = [c for c in contacts if _chat_norm_addr((c or {}).get("addr")) not in emptied]
+                    if len(kept_c) != len(contacts):
+                        _chat_json.dump(kept_c, open(CONTACTS_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+            except Exception:
+                pass
+        return n
+
+_chat_drop_mms_spam()
+
 _chat_router = None
 _chat_identity = None
 _chat_dest = None
@@ -2991,6 +3054,9 @@ def _chat_on_receive(message):
     import RNS, time as _t, uuid as _uid, mimetypes as _mt
     try:
         src = RNS.hexrep(message.source_hash, delimit=False)
+        if _chat_norm_addr(src) in _chat_blacklist:
+            print(f"[CHAT BLOCK] Dropped message from {src}")
+            return
         if _chat_access_enabled and src not in _chat_access_whitelist:
             print(f"[CHAT ACCESS] Blocked message from {src} (not whitelisted)")
             return
@@ -2998,6 +3064,9 @@ def _chat_on_receive(message):
             print(f"[CHAT DEDUP] Dropped duplicate message from {src}")
             return
         text = message.content.decode("utf-8") if isinstance(message.content, bytes) else str(message.content)
+        if _chat_spam_filter and _chat_is_mms_spam(text):
+            print(f"[CHAT SPAM] Dropped mms_adapter message from {src}")
+            return
         ts = int(_t.time())
         msg = {"ts": ts, "from": src, "to": "me", "text": text, "direction": "in"}
         try:
@@ -4664,6 +4733,7 @@ def access_settings():
 
 @app.route("/api/chat_access/settings", methods=["GET", "POST"])
 def chat_access_settings():
+    global _chat_access_enabled, _chat_access_whitelist, _chat_blacklist, _chat_spam_filter
     import configparser as _cp4
     BRIDGE_CFG = "/etc/noema/bridge.cfg"
     parser = _cp4.ConfigParser()
@@ -4672,7 +4742,8 @@ def chat_access_settings():
         enabled = parser.get("chat_access", "enabled", fallback="0") == "1"
         whitelist_raw = parser.get("chat_access", "whitelist", fallback="")
         whitelist = [x.strip() for x in whitelist_raw.split(",") if x.strip()]
-        return jsonify({"enabled": enabled, "whitelist": whitelist})
+        blacklist = sorted(_chat_blacklist)
+        return jsonify({"enabled": enabled, "whitelist": whitelist, "blacklist": blacklist, "spam_filter": _chat_spam_filter})
 
     data = request.get_json(silent=True) or {}
     if not parser.has_section("chat_access"):
@@ -4682,11 +4753,85 @@ def chat_access_settings():
     if "whitelist" in data:
         wl = data.get("whitelist") or []
         parser.set("chat_access", "whitelist", ",".join(x.strip() for x in wl if x.strip()))
+    if "blacklist" in data:
+        bl = []
+        for x in data.get("blacklist") or []:
+            n = _chat_norm_addr(x)
+            if len(n) == 32 and n not in bl:
+                bl.append(n)
+        parser.set("chat_access", "blacklist", ",".join(bl))
+    if "spam_filter" in data:
+        parser.set("chat_access", "spam_filter", "1" if data.get("spam_filter") else "0")
     with open(BRIDGE_CFG, "w") as f:
         parser.write(f)
-    global _chat_access_enabled, _chat_access_whitelist
-    _chat_access_enabled = parser.get("chat_access", "enabled", fallback="0") == "1"
-    _chat_access_whitelist = set(x.strip() for x in parser.get("chat_access", "whitelist", fallback="").split(",") if x.strip())
+    _chat_access_enabled, _chat_access_whitelist, _chat_blacklist, _chat_spam_filter = _load_chat_access()
+    if _chat_spam_filter:
+        _chat_drop_mms_spam()
+    return jsonify({"ok": True})
+
+@app.route("/api/chat_access/block", methods=["POST"])
+def chat_access_block():
+    """Add one LXMF address to the blacklist and delete its chat on this gateway."""
+    import configparser as _cpb
+    data = request.get_json(silent=True) or {}
+    addr = _chat_norm_addr(data.get("addr") or "")
+    if len(addr) != 32:
+        return jsonify({"error": "bad address"}), 400
+    BRIDGE_CFG = "/etc/noema/bridge.cfg"
+    parser = _cpb.ConfigParser()
+    parser.read(BRIDGE_CFG)
+    if not parser.has_section("chat_access"):
+        parser.add_section("chat_access")
+    current = []
+    for x in parser.get("chat_access", "blacklist", fallback="").split(","):
+        n = _chat_norm_addr(x)
+        if len(n) == 32 and n not in current:
+            current.append(n)
+    if addr not in current:
+        current.append(addr)
+    parser.set("chat_access", "blacklist", ",".join(current))
+    with open(BRIDGE_CFG, "w") as f:
+        parser.write(f)
+    global _chat_blacklist
+    _chat_blacklist = set(current)
+    with _chat_lock:
+        try:
+            try:
+                hist = _chat_json.load(open(CHAT_FILE, encoding="utf-8"))
+            except Exception:
+                hist = {}
+            msgs = []
+            if isinstance(hist, dict):
+                for key in list(hist.keys()):
+                    if _chat_norm_addr(key) == addr:
+                        popped = hist.pop(key, [])
+                        if isinstance(popped, list):
+                            msgs.extend(popped)
+                _chat_json.dump(hist, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+            if os.path.exists(CONTACTS_FILE):
+                try:
+                    contacts = _chat_json.load(open(CONTACTS_FILE, encoding="utf-8"))
+                    if isinstance(contacts, list):
+                        kept_c = [c for c in contacts if _chat_norm_addr((c or {}).get("addr")) != addr]
+                        _chat_json.dump(kept_c, open(CONTACTS_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+                except Exception:
+                    pass
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+    fids = {m.get("file_id") for m in msgs if isinstance(m, dict) and m.get("file_id")}
+    if fids:
+        try:
+            meta = _files_get_meta()
+            new_meta = []
+            for m in meta:
+                if m.get("id") in fids:
+                    try: os.remove(os.path.join(CHAT_FILES_DIR, m["id"]))
+                    except OSError: pass
+                else:
+                    new_meta.append(m)
+            _files_save_meta(new_meta)
+        except Exception:
+            pass
     return jsonify({"ok": True})
 
 # --- Network map (where the Reticulum interfaces connect to) ---

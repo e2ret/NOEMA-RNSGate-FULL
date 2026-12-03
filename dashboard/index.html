@@ -2003,6 +2003,19 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
           <button class="sys-btn" onclick="chatAccessAddAddr()" data-i18n="btn_add_lc">Add</button>
         </div>
 
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--tx);margin-bottom:4px">
+          <input type="checkbox" id="chat-spam-filter-toggle" checked style="width:16px;height:16px;cursor:pointer">
+          <span data-i18n="txt_chat_spam_filter">Drop Monero MMS spam</span>
+        </label>
+        <div style="font-size:10px;color:var(--mu);margin-bottom:12px" data-i18n="txt_chat_spam_filter_hint">An inbound message whose text is an mms_adapter bootstrap envelope is not saved.</div>
+
+        <div style="font-size:11px;color:var(--mu);margin-bottom:6px" data-i18n="txt_blocked_lxmf">Blocked LXMF addresses</div>
+        <div id="chat-access-blacklist" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <input id="chat-blacklist-new-addr" type="text" placeholder="hex LXMF address" data-i18n-placeholder="ph_hex_lxmf" style="flex:1;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:5px 8px;box-sizing:border-box">
+          <button class="sys-btn" onclick="chatBlacklistAddAddr()" data-i18n="btn_add_lc">Add</button>
+        </div>
+
         <div style="display:flex;gap:8px;align-items:center">
           <button class="sys-btn teal" onclick="saveChatAccessSettings()" data-i18n="btn_save">Save</button>
           <span id="chat-access-status" style="font-size:11px;color:var(--teal);display:none"></span>
@@ -2308,6 +2321,12 @@ const I18N = {
     txt_tcp_watchdog: "TCP watchdog: auto-restart on dropped TCP interfaces (every 5 min)",
     txt_bridge_whitelist_only: "Only allow messages from whitelisted addresses",
     txt_chat_whitelist_only: "Only allow chat messages from whitelisted addresses",
+    txt_chat_spam_filter: "Drop Monero MMS spam",
+    txt_chat_spam_filter_hint: "An inbound message whose text is an mms_adapter bootstrap envelope is not saved.",
+    txt_blocked_lxmf: "Blocked LXMF addresses",
+    txt_blacklist_empty: "Nobody is blocked.",
+    txt_blacklist_bad: "Address must be 32 hex characters.",
+    txt_block_confirm: "Block this address? Messages from it will be dropped, and this chat will be deleted on the gateway.",
     txt_bridge_restart_note: "Changes automatically restart the LXMF Bridge.",
     txt_chat_applies_note: "Applies immediately, no restart needed.",
     txt_max_msgs: "Max messages per contact", txt_max_files_mb: "Max files folder size (MB)",
@@ -2382,7 +2401,7 @@ const I18N = {
     opt_every_day: "Every day", btn_apply: "APPLY",
     ph_lxmf_address: "LXMF address...", txt_select_contact: "Select a contact",
     btn_remove: "Remove", ph_attach_file: "Attach file", ph_message: "Message...", btn_send: "Send",
-    btn_reply: "Reply", btn_retry: "Retry", btn_delete_msg: "Delete", txt_replying: "Replying",
+    btn_reply: "Reply", btn_retry: "Retry", btn_delete_msg: "Delete", btn_block: "Block", txt_replying: "Replying",
     btn_log_refresh: "↻ Refresh", txt_auto: "Auto", btn_clear_view: "Clear view",
     txt_download_backup_title: "⬇ Download backup",
     txt_backup_contents: "Will be saved:<br>• configs: reticulum, noema_bridge, nomadnet, i2p tunnels<br>• identity: lxmf, reticulum, i2p keys, rns destinations<br>• pages: all .mu files<br>• scripts: all .py and .sh<br>• data: monitored_nodes, nomadnet hashes",
@@ -2524,6 +2543,12 @@ const I18N = {
     txt_tcp_watchdog: "TCP watchdog: авто-перезапуск при обрыве TCP-интерфейсов (каждые 5 мин)",
     txt_bridge_whitelist_only: "Разрешать сообщения только с адресов из списка",
     txt_chat_whitelist_only: "Разрешать сообщения в чат только с адресов из списка",
+    txt_chat_spam_filter: "Отбрасывать спам Monero MMS",
+    txt_chat_spam_filter_hint: "Входящее сообщение с конвертом mms_adapter bootstrap не сохраняется.",
+    txt_blocked_lxmf: "Заблокированные LXMF-адреса",
+    txt_blacklist_empty: "Никого нет.",
+    txt_blacklist_bad: "Адрес должен быть из 32 шестнадцатеричных знаков.",
+    txt_block_confirm: "Заблокировать этот адрес? Сообщения с него будут отбрасываться, а этот чат удалится на шлюзе.",
     txt_bridge_restart_note: "Изменения автоматически перезапускают LXMF Bridge.",
     txt_chat_applies_note: "Применяется сразу, без перезапуска.",
     txt_max_msgs: "Макс. сообщений на контакт", txt_max_files_mb: "Макс. размер папки файлов (МБ)",
@@ -2598,7 +2623,7 @@ const I18N = {
     opt_every_day: "Каждый день", btn_apply: "ПРИМЕНИТЬ",
     ph_lxmf_address: "LXMF адрес...", txt_select_contact: "Выберите контакт",
     btn_remove: "Удалить", ph_attach_file: "Прикрепить файл", ph_message: "Сообщение...", btn_send: "Отправить",
-    btn_reply: "Ответить", btn_retry: "Повторить", btn_delete_msg: "Удалить", txt_replying: "Ответ",
+    btn_reply: "Ответить", btn_retry: "Повторить", btn_delete_msg: "Удалить", btn_block: "Блок", txt_replying: "Ответ",
     btn_log_refresh: "↻ Обновить", txt_auto: "Авто", btn_clear_view: "Очистить вид",
     txt_download_backup_title: "⬇ Скачать бэкап",
     txt_backup_contents: "Будет сохранено:<br>• конфиги: reticulum, noema_bridge, nomadnet, i2p туннели<br>• идентификаторы: lxmf, reticulum, i2p ключи, rns адреса<br>• страницы: все .mu файлы<br>• скрипты: все .py и .sh<br>• данные: monitored_nodes, nomadnet hashes",
@@ -3598,6 +3623,7 @@ function renderChatMsgs(msgs, forceScroll){
         <div class="chat-menu">
           <button type="button" class="reply" onclick="event.stopPropagation();chatStartReply(${i})">${t("btn_reply")}</button>
           ${isOut && m.status!=="delivered" ? `<button type="button" class="reply" onclick="event.stopPropagation();chatRetryMsg(${i})">${t("btn_retry")}</button>` : ""}
+          ${isOut ? "" : `<button type="button" class="del" onclick="event.stopPropagation();chatBlockSender()">${t("btn_block")}</button>`}
           <button type="button" class="del" onclick="event.stopPropagation();chatDeleteMsg(${i})">${t("btn_delete_msg")}</button>
         </div>
       </div>
@@ -3636,6 +3662,16 @@ async function chatRetryMsg(i){
   });
   const hist = await fetch(API+"/api/chat/history/"+chatCurrentAddr);
   renderChatMsgs(await hist.json(), true);
+}
+
+async function chatBlockSender(){
+  if(!chatCurrentAddr) return;
+  if(!confirm(t("txt_block_confirm"))) return;
+  const addr = chatCurrentAddr;
+  const r = await fetch(API+"/api/chat_access/block", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({addr})});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok || !d.ok){ toast(d.error||"Error", false); return; }
+  await chatRemoveContact();
 }
 
 async function chatDeleteMsg(i){
@@ -3744,6 +3780,11 @@ async function saveAccessSettings(){
 }
 
 let _chatAccessWhitelist = [];
+let _chatAccessBlacklist = [];
+
+function _normLxmfAddr(v){
+  return String(v||"").toLowerCase().replace(/[^0-9a-f]/g, "");
+}
 
 function renderChatAccessWhitelist(){
   const box = document.getElementById("chat-access-whitelist");
@@ -3774,12 +3815,45 @@ function chatAccessRemoveAddr(i){
   renderChatAccessWhitelist();
 }
 
+function renderChatAccessBlacklist(){
+  const box = document.getElementById("chat-access-blacklist");
+  if(!box) return;
+  if(_chatAccessBlacklist.length === 0){
+    box.innerHTML = '<div style="font-size:11px;color:var(--mu)">'+esc(t("txt_blacklist_empty"))+'</div>';
+    return;
+  }
+  box.innerHTML = _chatAccessBlacklist.map((addr,i) =>
+    `<div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:5px 8px">
+      <span style="font-family:var(--fn);font-size:11px;color:var(--tx);flex:1;word-break:break-all">${esc(addr)}</span>
+      <button class="sys-btn rd" style="padding:2px 8px;font-size:10px" onclick="chatBlacklistRemoveAddr(${i})">✕</button>
+    </div>`
+  ).join("");
+}
+
+function chatBlacklistAddAddr(){
+  const inp = document.getElementById("chat-blacklist-new-addr");
+  const val = _normLxmfAddr(inp.value);
+  if(val.length !== 32){ toast(t("txt_blacklist_bad"), false); return; }
+  if(!_chatAccessBlacklist.includes(val)) _chatAccessBlacklist.push(val);
+  inp.value = "";
+  renderChatAccessBlacklist();
+}
+
+function chatBlacklistRemoveAddr(i){
+  _chatAccessBlacklist.splice(i,1);
+  renderChatAccessBlacklist();
+}
+
 async function loadChatAccessSettings(){
   try{
     const d = await fetch(API+"/api/chat_access/settings").then(r=>r.json());
     document.getElementById("chat-access-enabled-toggle").checked = !!d.enabled;
+    const spam = document.getElementById("chat-spam-filter-toggle");
+    if(spam) spam.checked = d.spam_filter !== false;
     _chatAccessWhitelist = d.whitelist || [];
+    _chatAccessBlacklist = d.blacklist || [];
     renderChatAccessWhitelist();
+    renderChatAccessBlacklist();
   }catch(e){}
 }
 
@@ -3787,7 +3861,9 @@ async function saveChatAccessSettings(){
   const st = document.getElementById("chat-access-status");
   try{
     const enabled = document.getElementById("chat-access-enabled-toggle").checked;
-    const r = await fetch(API+"/api/chat_access/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled,whitelist:_chatAccessWhitelist})});
+    const spamEl = document.getElementById("chat-spam-filter-toggle");
+    const spam_filter = spamEl ? spamEl.checked : true;
+    const r = await fetch(API+"/api/chat_access/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled,whitelist:_chatAccessWhitelist,blacklist:_chatAccessBlacklist,spam_filter})});
     const d = await r.json();
     st.textContent = d.ok ? "✓ Saved" : "✕ Error";
     st.style.color = d.ok ? "var(--teal)" : "var(--rd)";
