@@ -234,6 +234,19 @@ body{
 .sys-btn.teal{color:var(--teal);background:rgba(56,189,248,.09);border-color:rgba(56,189,248,.35);}
 .sys-btn.am{color:var(--am);border-color:rgba(169,220,240,.3)}
 .sys-btn.rd{color:var(--rd);border-color:rgba(234,249,255,.3)}
+.chat-img-wrap{position:relative;flex-shrink:0}
+.chat-img-menu{
+  display:none;position:absolute;left:0;bottom:calc(100% + 6px);z-index:40;
+  min-width:210px;padding:6px;border-radius:10px;border:1px solid var(--bd-hi);
+  background:var(--s2);box-shadow:0 10px 28px rgba(0,0,0,.45);
+}
+.chat-img-menu.open{display:block}
+.chat-img-menu button{
+  display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;
+  color:var(--tx);font:12px/1.35 var(--fn);padding:9px 10px;cursor:pointer;
+}
+.chat-img-menu button:hover{background:rgba(56,189,248,.12);color:var(--teal)}
+.chat-img-menu button.sel{color:var(--teal)}
 .main{overflow-y:auto;padding:20px 20px;background:transparent;display:flex;flex-direction:column;flex:1;min-height:0}
 .main:has(#panel-nodes.active){overflow-y:hidden}
 .main:has(#panel-system.active){overflow-y:hidden}
@@ -1383,7 +1396,17 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           </div>
           <div id="chat-compose" style="padding:10px 12px;border-top:1px solid var(--bd);display:flex;gap:6px;align-items:center">
             <input type="file" id="chat-file-input" style="display:none" onchange="uploadChatFile(this)">
-            <button id="chat-file-btn" class="sys-btn" onclick="document.getElementById('chat-file-input').click()" title="Attach file" data-i18n-title="ph_attach_file" style="padding:5px 9px;font-size:14px;flex-shrink:0">📎</button>
+            <input type="file" id="chat-img-input" accept="image/*" style="display:none" onchange="uploadChatFile(this, _chatImgQuality)">
+            <button id="chat-file-btn" class="sys-btn" onclick="chatHideImgMenu();document.getElementById('chat-file-input').click()" title="Attach file" data-i18n-title="ph_attach_file" style="padding:5px 9px;font-size:14px;flex-shrink:0">📎</button>
+            <div class="chat-img-wrap">
+              <button id="chat-img-btn" class="sys-btn" onclick="chatToggleImgMenu(event)" title="Add image" data-i18n-title="ph_attach_image" style="padding:5px 9px;font-size:14px">🖼</button>
+              <div id="chat-img-menu" class="chat-img-menu" role="menu">
+                <button type="button" data-q="low" onclick="chatPickImage('low')"></button>
+                <button type="button" data-q="medium" onclick="chatPickImage('medium')"></button>
+                <button type="button" data-q="high" onclick="chatPickImage('high')"></button>
+                <button type="button" data-q="original" onclick="chatPickImage('original')"></button>
+              </div>
+            </div>
             <button id="chat-emoji-btn" class="sys-btn" onclick="chatToggleEmoji()" title="Emoji" data-i18n-title="ph_emoji" style="padding:5px 9px;font-size:14px;flex-shrink:0">😀</button>
             <input id="chat-input" placeholder="Message..." data-i18n-placeholder="ph_message" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:6px 10px" onkeydown="if(event.key==='Enter'){chatHideEmoji();sendChatMsg()}">
             <button class="sys-btn teal" onclick="sendChatMsg()" data-i18n="btn_send" style="flex-shrink:0">Send</button>
@@ -2569,7 +2592,8 @@ const I18N = {
     txt_chat_delete_confirm: "Delete contact “{name}” and its chat history on this gateway?",
     txt_chat_last_msg: "Last message", txt_chat_last_announce: "Last announce / seen",
     txt_rel_s: "{n}s ago", txt_rel_m: "{n}m ago", txt_rel_h: "{n}h ago", txt_rel_d: "{n}d ago",
-    ph_attach_file: "Attach file", ph_emoji: "Emoji", ph_message: "Message...", btn_send: "Send",
+    ph_attach_file: "Attach file", ph_attach_image: "Add image", ph_emoji: "Emoji", ph_message: "Message...", btn_send: "Send",
+    img_q_low: "Low quality (320×320)", img_q_medium: "Medium quality (640×640)", img_q_high: "High quality (1280×1280)", img_q_original: "Original quality",
     btn_reply: "Reply", btn_retry: "Retry", btn_delete_msg: "Delete", btn_block: "Block", txt_replying: "Replying",
     btn_log_refresh: "↻ Refresh", txt_auto: "Auto", btn_clear_view: "Clear view",
     txt_download_backup_title: "⬇ Download backup",
@@ -2594,7 +2618,8 @@ const I18N = {
     toast_restored: "Restored! Restart services.", toast_rebooting: "Rebooting...",
     toast_saved: "Saved", toast_upload_error: "Upload error",
     toast_file_attached: "File attached — add text or send", toast_file_compressed: "Image compressed to {kb} KB",
-    toast_file_too_large: "File is too large for LXMF (max {mb} MB). Try a smaller image.",
+    toast_file_too_large: "File is too large for LXMF (max {mb} MB). Pick a lower image quality.",
+    toast_file_retry_compress: "Image was too large — recompressed and resent",
     toast_name_saved: "Name saved",
     toast_deleted_n: "Deleted {n} messages", toast_history_cleared: "History cleared",
     toast_all_files_deleted: "All files deleted",
@@ -2823,7 +2848,8 @@ const I18N = {
     txt_chat_delete_confirm: "Удалить контакт «{name}» и историю чата на этом шлюзе?",
     txt_chat_last_msg: "Последнее сообщение", txt_chat_last_announce: "Последний анонс / видели",
     txt_rel_s: "{n} сек. назад", txt_rel_m: "{n} мин. назад", txt_rel_h: "{n} ч. назад", txt_rel_d: "{n} дн. назад",
-    ph_attach_file: "Прикрепить файл", ph_emoji: "Смайлики", ph_message: "Сообщение...", btn_send: "Отправить",
+    ph_attach_file: "Прикрепить файл", ph_attach_image: "Добавить картинку", ph_emoji: "Смайлики", ph_message: "Сообщение...", btn_send: "Отправить",
+    img_q_low: "Низкое качество (320×320)", img_q_medium: "Среднее качество (640×640)", img_q_high: "Высокое качество (1280×1280)", img_q_original: "Оригинал",
     btn_reply: "Ответить", btn_retry: "Повторить", btn_delete_msg: "Удалить", btn_block: "Блок", txt_replying: "Ответ",
     btn_log_refresh: "↻ Обновить", txt_auto: "Авто", btn_clear_view: "Очистить вид",
     txt_download_backup_title: "⬇ Скачать бэкап",
@@ -2848,7 +2874,8 @@ const I18N = {
     toast_restored: "Восстановлено! Перезапустите сервисы.", toast_rebooting: "Перезагрузка...",
     toast_saved: "Сохранено", toast_upload_error: "Ошибка загрузки",
     toast_file_attached: "Файл прикреплён — добавьте текст или отправьте", toast_file_compressed: "Картинка сжата до {kb} КБ",
-    toast_file_too_large: "Файл слишком большой для LXMF (макс. {mb} МБ). Возьмите картинку поменьше.",
+    toast_file_too_large: "Файл слишком большой для LXMF (макс. {mb} МБ). Выберите качество пониже.",
+    toast_file_retry_compress: "Картинка была слишком большой — сжал и отправил снова",
     toast_name_saved: "Имя сохранено",
     toast_deleted_n: "Удалено сообщений: {n}", toast_history_cleared: "История очищена",
     toast_all_files_deleted: "Все файлы удалены",
@@ -4119,17 +4146,32 @@ function chatBubbleClick(i, ev){
 async function chatRetryMsg(i){
   const m = (chatLastRenderedMsgs || []).filter(x => x.text || x.file_id)[i];
   if(!m || m.direction!=="out") return;
+  async function _attachPayload(payload){
+    if(!m.file_id) return false;
+    payload.file_id = m.file_id;
+    payload.file_name = m.file_name;
+    payload.file_size = m.file_size;
+    payload.file_mime = m.file_mime;
+    return false;
+  }
+  async function _sendOnce(url, payload){
+    const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+    const d = await r.json().catch(()=>({}));
+    return {r, d};
+  }
   if(chatMode === "room"){
     const payload = {text: m.text || ""};
     if(m.reply_quote) payload.reply_quote = m.reply_quote;
-    if(m.file_id){
-      payload.file_id = m.file_id;
-      payload.file_name = m.file_name;
-      payload.file_size = m.file_size;
-      payload.file_mime = m.file_mime;
+    await _attachPayload(payload);
+    let {r, d} = await _sendOnce(API+"/api/chat/room/send", payload);
+    if((!r.ok || !d.ok) && d.error === "file too large" && m.file_id){
+      try{
+        const neu = await _chatRecompressStored(m.file_id, m.file_name, "medium");
+        payload.file_id = neu.id; payload.file_name = neu.name; payload.file_size = neu.size; payload.file_mime = neu.mime;
+        ({r, d} = await _sendOnce(API+"/api/chat/room/send", payload));
+        if(r.ok && d.ok) toast(t("toast_file_retry_compress"));
+      }catch(e){ toast(t("toast_file_too_large").replace("{mb}", "0.4"), false); return; }
     }
-    const r = await fetch(API+"/api/chat/room/send", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
-    const d = await r.json().catch(()=>({}));
     if(!r.ok || !d.ok){ toast(d.error||"Error", false); return; }
     await fetch(API+"/api/chat/room/history/drop", {
       method:"POST",
@@ -4144,14 +4186,16 @@ async function chatRetryMsg(i){
   const payload = {to: chatCurrentAddr, text: m.text || ""};
   if(m.reply_quote) payload.reply_quote = m.reply_quote;
   if(m.reply_to) payload.reply_to = m.reply_to;
-  if(m.file_id){
-    payload.file_id = m.file_id;
-    payload.file_name = m.file_name;
-    payload.file_size = m.file_size;
-    payload.file_mime = m.file_mime;
+  await _attachPayload(payload);
+  let {r, d} = await _sendOnce(API+"/api/chat/send", payload);
+  if((!r.ok || !d.ok) && d.error === "file too large" && m.file_id){
+    try{
+      const neu = await _chatRecompressStored(m.file_id, m.file_name, "medium");
+      payload.file_id = neu.id; payload.file_name = neu.name; payload.file_size = neu.size; payload.file_mime = neu.mime;
+      ({r, d} = await _sendOnce(API+"/api/chat/send", payload));
+      if(r.ok && d.ok) toast(t("toast_file_retry_compress"));
+    }catch(e){ toast(t("toast_file_too_large").replace("{mb}", "0.4"), false); return; }
   }
-  const r = await fetch(API+"/api/chat/send", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
-  const d = await r.json().catch(()=>({}));
   if(!r.ok || !d.ok){ toast(d.error||"Error", false); return; }
   await fetch(API+"/api/chat/history/"+encodeURIComponent(chatCurrentAddr)+"/drop", {
     method:"POST",
@@ -4765,11 +4809,55 @@ async function saveRoomSettings(){
   }catch(e){ if(st){ st.textContent="✕ Error"; st.style.display="inline"; } }
 }
 
-/* Shrink photos/screenshots before LXMF — raw 1–2 MB PNGs usually fail stamps/transfer. */
-async function _chatCompressImage(file, maxEdge, quality, maxBytes){
+/* Image quality presets — same idea as Sideband/Crosstalk: pick size before send. */
+const CHAT_IMG_PRESETS = {
+  low:      {edge: 320,  quality: 0.55, maxBytes: 120*1024},
+  medium:   {edge: 640,  quality: 0.65, maxBytes: 220*1024},
+  high:     {edge: 1280, quality: 0.72, maxBytes: 350*1024},
+  original: {edge: 0,    quality: 1,    maxBytes: 450*1024, keep: true},
+};
+let _chatImgQuality = localStorage.getItem("noema-chat-img-q") || "high";
+
+function chatHideImgMenu(){
+  const m = document.getElementById("chat-img-menu");
+  if(m) m.classList.remove("open");
+}
+function chatRelabelImgMenu(){
+  const m = document.getElementById("chat-img-menu"); if(!m) return;
+  m.querySelectorAll("button[data-q]").forEach(btn => {
+    const q = btn.getAttribute("data-q");
+    btn.textContent = t("img_q_" + q);
+    btn.classList.toggle("sel", q === _chatImgQuality);
+  });
+}
+function chatToggleImgMenu(ev){
+  if(ev) ev.stopPropagation();
+  chatHideEmoji();
+  const m = document.getElementById("chat-img-menu"); if(!m) return;
+  chatRelabelImgMenu();
+  m.classList.toggle("open");
+}
+function chatPickImage(q){
+  _chatImgQuality = CHAT_IMG_PRESETS[q] ? q : "high";
+  localStorage.setItem("noema-chat-img-q", _chatImgQuality);
+  chatHideImgMenu();
+  const inp = document.getElementById("chat-img-input");
+  if(inp){ inp.value = ""; inp.click(); }
+}
+document.addEventListener("click", (ev) => {
+  const wrap = document.querySelector(".chat-img-wrap");
+  if(wrap && !wrap.contains(ev.target)) chatHideImgMenu();
+});
+
+async function _chatCompressImage(file, presetKey){
   if(!file || !(file.type||"").startsWith("image/")) return {file, compressed:false};
-  maxEdge = maxEdge || 1280; quality = quality == null ? 0.72 : quality; maxBytes = maxBytes || 350*1024;
-  if(file.size <= 160*1024 && !/png|bmp|tiff|heic|heif/i.test((file.type||"")+" "+(file.name||""))) return {file, compressed:false};
+  const preset = CHAT_IMG_PRESETS[presetKey] || CHAT_IMG_PRESETS.high;
+  const maxEdge = preset.edge || 4096;
+  const quality = preset.quality == null ? 0.72 : preset.quality;
+  const maxBytes = preset.maxBytes || 350*1024;
+  const force = !preset.keep;
+  if(preset.keep && file.size <= maxBytes) return {file, compressed:false};
+  if(!force && file.size <= 160*1024 && !/png|bmp|tiff|heic|heif/i.test((file.type||"")+" "+(file.name||""))) return {file, compressed:false};
   try{
     const bmp = await createImageBitmap(file);
     let w = bmp.width, h = bmp.height;
@@ -4777,48 +4865,71 @@ async function _chatCompressImage(file, maxEdge, quality, maxBytes){
     w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
     const canvas = document.createElement("canvas");
     canvas.width = w; canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(bmp, 0, 0, w, h);
+    canvas.getContext("2d").drawImage(bmp, 0, 0, w, h);
     try{ bmp.close(); }catch(e){}
-    let blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", quality));
-    if(blob && blob.size > maxBytes && quality > 0.45){
+    let q = quality, blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", q));
+    if(blob && blob.size > maxBytes && q > 0.45){
       blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.5));
     }
-    if(blob && blob.size > maxBytes && Math.max(w, h) > 960){
-      const s2 = 960 / Math.max(w, h);
+    if(blob && blob.size > maxBytes && Math.max(w, h) > 640){
+      const s2 = Math.min(1, 640 / Math.max(w, h));
       const c2 = document.createElement("canvas");
       c2.width = Math.max(1, Math.round(w * s2)); c2.height = Math.max(1, Math.round(h * s2));
       c2.getContext("2d").drawImage(canvas, 0, 0, c2.width, c2.height);
       blob = await new Promise(res => c2.toBlob(res, "image/jpeg", 0.55));
     }
-    if(!blob || blob.size >= file.size) return {file, compressed:false};
+    if(!blob) return {file, compressed:false};
+    if(!force && blob.size >= file.size) return {file, compressed:false};
     const name = ((file.name || "image").replace(/\.[^.]+$/, "") || "image") + ".jpg";
     return {file: new File([blob], name, {type: "image/jpeg"}), compressed:true};
   }catch(e){
     return {file, compressed:false};
   }
 }
-async function uploadChatFile(input){
+async function _chatUploadBlob(file, compressed){
+  const fd = new FormData();
+  fd.append("file", file);
+  const r = await fetch(API+"/api/chat/files/upload", {method:"POST", body:fd});
+  const d = await r.json();
+  if(!d.ok) throw new Error(d.error || "upload");
+  chatPendingFile = d;
+  const prev = document.getElementById("chat-file-preview");
+  const prevName = document.getElementById("chat-file-preview-name");
+  if(prev && prevName){ prevName.textContent = "📎 " + d.name; prev.style.display="flex"; }
+  return {d, compressed};
+}
+async function uploadChatFile(input, qualityKey){
   if((chatMode!=="room" && !chatCurrentAddr) || !input.files[0]) return;
   let file = input.files[0];
   input.value = "";
+  const isImg = (file.type||"").startsWith("image/") || /\.(png|jpe?g|webp|gif|heic|heif|bmp)$/i.test(file.name||"");
+  const q = qualityKey || (isImg ? _chatImgQuality : null);
   toast("Uploading " + file.name + "...");
   try{
-    const packed = await _chatCompressImage(file);
-    file = packed.file;
-    const fd = new FormData();
-    fd.append("file", file);
-    const r = await fetch(API+"/api/chat/files/upload", {method:"POST", body:fd});
-    const d = await r.json();
-    if(!d.ok){ toast(t("toast_upload_error"),false); return; }
-    chatPendingFile = d;
-    const prev = document.getElementById("chat-file-preview");
-    const prevName = document.getElementById("chat-file-preview-name");
-    if(prev && prevName){ prevName.textContent = "📎 " + d.name; prev.style.display="flex"; }
+    let compressed = false;
+    if(isImg){
+      const packed = await _chatCompressImage(file, q || "high");
+      file = packed.file; compressed = packed.compressed;
+    }
+    const {d} = await _chatUploadBlob(file, compressed);
     document.getElementById("chat-input").focus();
-    if(packed.compressed) toast(t("toast_file_compressed").replace("{kb}", Math.max(1, Math.round((d.size||file.size)/1024))));
+    if(compressed) toast(t("toast_file_compressed").replace("{kb}", Math.max(1, Math.round((d.size||file.size)/1024))));
     else toast(t("toast_file_attached"));
   }catch(e){ toast("Error: "+_errMsg(e), false); }
+}
+
+async function _chatRecompressStored(fileId, fileName, qualityKey){
+  const r = await fetch(API+"/api/chat/files/"+encodeURIComponent(fileId)+"/preview");
+  if(!r.ok) throw new Error("file missing");
+  const blob = await r.blob();
+  const name = fileName || "image.jpg";
+  const src = new File([blob], name, {type: blob.type || "image/jpeg"});
+  const packed = await _chatCompressImage(src, qualityKey || "medium");
+  const fd = new FormData(); fd.append("file", packed.file);
+  const up = await fetch(API+"/api/chat/files/upload", {method:"POST", body:fd});
+  const d = await up.json();
+  if(!d.ok) throw new Error(d.error || "upload");
+  return d;
 }
 
 function chatCancelFile(){
