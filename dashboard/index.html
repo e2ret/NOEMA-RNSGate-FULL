@@ -3785,13 +3785,39 @@ async function loadChat(){
 
 let _contactUnread = {};
 
+function _escAttr(s){
+  return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
 function renderChatContacts(){
   const el = document.getElementById("chat-contacts-list");
   if(!el) return;
+  if(!el._chatCtBound){
+    el._chatCtBound = true;
+    el.addEventListener("click", e => {
+      const room = e.target.closest && e.target.closest("[data-chat-room]");
+      if(room){ openRoom(); return; }
+      const btn = e.target.closest && e.target.closest(".chat-ct-btn");
+      const row = e.target.closest && e.target.closest(".chat-ct");
+      if(btn && row){
+        e.preventDefault();
+        e.stopPropagation();
+        const addr = row.getAttribute("data-addr") || "";
+        const act = btn.getAttribute("data-act");
+        if(act === "fav") chatToggleFav(addr);
+        else if(act === "ren") chatRenameContact(addr);
+        else if(act === "del") chatRemoveContact(addr);
+        return;
+      }
+      if(row){
+        openChat(row.getAttribute("data-addr") || "", row.getAttribute("data-name") || "");
+      }
+    });
+  }
   const roomName = roomCfg.name || t("txt_room_default");
   const roomBadge = _roomUnread > 0 ? `<span style="background:#eaf9ff;color:#060a1a;border-radius:12px;padding:1px 5px;font-size:9px;margin-left:4px">${_roomUnread}</span>` : '';
   const roomActive = chatMode === "room";
-  let html = `<div onclick="openRoom()" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${roomActive?'var(--teal)':'transparent'};background:${roomActive?'var(--s3)':'transparent'}">
+  let html = `<div data-chat-room="1" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${roomActive?'var(--teal)':'transparent'};background:${roomActive?'var(--s3)':'transparent'}">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <div style="font-size:12px;font-weight:700;color:var(--tx)">${esc(roomName)}</div>
         ${roomBadge}
@@ -3808,23 +3834,22 @@ function renderChatContacts(){
     const unread = _contactUnread[c.addr] || 0;
     const badge = unread > 0 ? `<span style="background:#eaf9ff;color:#060a1a;border-radius:12px;padding:1px 5px;font-size:9px;margin-left:4px">${unread}</span>` : '';
     const active = chatMode === "dm" && chatCurrentAddr===c.addr;
-    const addrJs = JSON.stringify(c.addr);
-    const nameJs = JSON.stringify(c.name||"");
     const favOn = !!c.fav;
-    return `<div class="chat-ct${active?' is-active':''}" onclick="openChat(${addrJs},${nameJs})" style="padding:9px 10px 9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${active?'var(--teal)':'transparent'};background:${active?'var(--s3)':'transparent'}">
+    const name = c.name || c.addr.slice(0,8);
+    return `<div class="chat-ct${active?' is-active':''}" data-addr="${_escAttr(c.addr)}" data-name="${_escAttr(name)}" style="padding:9px 10px 9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${active?'var(--teal)':'transparent'};background:${active?'var(--s3)':'transparent'}">
       <div style="display:flex;align-items:center;gap:6px">
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:4px">
             ${favOn?'<span style="color:var(--am);font-size:10px;line-height:1" aria-hidden="true">★</span>':''}
-            <div style="font-size:12px;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name||c.addr.slice(0,8))}</div>
+            <div style="font-size:12px;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(name)}</div>
             ${badge}
           </div>
-          <div style="font-size:9px;color:var(--mu);margin-top:2px;overflow:hidden;text-overflow:ellipsis">${c.addr.slice(0,16)}…</div>
+          <div style="font-size:9px;color:var(--mu);margin-top:2px;overflow:hidden;text-overflow:ellipsis">${esc(c.addr.slice(0,16))}…</div>
         </div>
-        <div class="chat-ct-actions" onclick="event.stopPropagation()">
-          <button type="button" class="chat-ct-btn fav${favOn?' on':''}" title="${esc(favOn?t('title_chat_unfav'):t('title_chat_fav'))}" aria-label="${esc(favOn?t('title_chat_unfav'):t('title_chat_fav'))}" onclick="chatToggleFav(${addrJs})">${favOn?'★':'☆'}</button>
-          <button type="button" class="chat-ct-btn ren" title="${esc(t('title_chat_rename'))}" aria-label="${esc(t('title_chat_rename'))}" onclick="chatRenameContact(${addrJs})">✏</button>
-          <button type="button" class="chat-ct-btn del" title="${esc(t('title_chat_delete'))}" aria-label="${esc(t('title_chat_delete'))}" onclick="chatRemoveContact(${addrJs})">🗑</button>
+        <div class="chat-ct-actions">
+          <button type="button" class="chat-ct-btn fav${favOn?' on':''}" data-act="fav" title="${_escAttr(favOn?t('title_chat_unfav'):t('title_chat_fav'))}" aria-label="${_escAttr(favOn?t('title_chat_unfav'):t('title_chat_fav'))}">${favOn?'★':'☆'}</button>
+          <button type="button" class="chat-ct-btn ren" data-act="ren" title="${_escAttr(t('title_chat_rename'))}" aria-label="${_escAttr(t('title_chat_rename'))}">✏</button>
+          <button type="button" class="chat-ct-btn del" data-act="del" title="${_escAttr(t('title_chat_delete'))}" aria-label="${_escAttr(t('title_chat_delete'))}">🗑</button>
         </div>
       </div>
     </div>`;
