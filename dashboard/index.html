@@ -242,6 +242,20 @@ body{
 .main:has(#panel-nomadnet.active){overflow-y:hidden}
 #chat-grid > *{min-height:0;min-width:0}
 #chat-contacts-list{min-height:0}
+.chat-ct{position:relative}
+.chat-ct-actions{
+  display:flex;gap:2px;align-items:center;flex-shrink:0;opacity:.55;transition:opacity .12s
+}
+.chat-ct:hover .chat-ct-actions,.chat-ct.is-active .chat-ct-actions{opacity:1}
+.chat-ct-btn{
+  background:none;border:none;cursor:pointer;padding:2px 4px;line-height:1;
+  font-size:12px;color:var(--mu);border-radius:4px
+}
+.chat-ct-btn:hover{color:var(--tx);background:rgba(234,249,255,.08)}
+.chat-ct-btn.fav{color:var(--mu)}
+.chat-ct-btn.fav.on{color:var(--am);opacity:1}
+.chat-ct-btn.del:hover{color:var(--rd)}
+.chat-ct-btn.ren:hover{color:var(--teal)}
 #chat-compose{flex-shrink:0}
 .panel{display:none}
 .panel.active{display:flex;flex-direction:column;flex:1;min-height:0;animation:panel-in .18s var(--ease)}
@@ -1330,15 +1344,11 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
         <div id="chat-msgs-pane" style="display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden">
           <div style="padding:8px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
             <button id="chat-back-btn" onclick="chatShowContacts()" style="display:none;background:none;border:none;color:var(--teal);font-size:18px;cursor:pointer;padding:0 8px 0 0;line-height:1">‹</button>
-            <div>
-              <div style="display:flex;align-items:center;gap:6px">
-                <div id="chat-peer-name" style="font-size:13px;font-weight:600;color:var(--tx)">—</div>
-                <button id="chat-rename-btn" class="sys-btn" style="display:none;padding:2px 8px;font-size:11px" onclick="chatRenameContact()">✏</button>
-              </div>
+            <div style="min-width:0;flex:1">
+              <div id="chat-peer-name" style="font-size:13px;font-weight:600;color:var(--tx)">—</div>
               <div id="chat-peer-addr" style="font-size:10px;color:var(--mu);font-family:var(--fn)"></div>
               <div id="chat-peer-hops" style="font-size:10px;color:var(--mu);font-family:var(--fn);margin-top:2px;display:none"></div>
             </div>
-            <button id="chat-remove-btn" class="sys-btn rd" style="display:none;padding:2px 8px;font-size:11px" onclick="chatRemoveContact()" data-i18n="btn_remove">Remove</button>
           </div>
           <div id="chat-messages" style="flex:1;min-height:0;min-width:0;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px" ondragover="event.preventDefault();this.style.outline='2px dashed var(--teal)'" ondragleave="this.style.outline=''" ondrop="this.style.outline='';if(event.dataTransfer.files[0]){const fi=document.getElementById('chat-file-input');const dt=new DataTransfer();dt.items.add(event.dataTransfer.files[0]);fi.files=dt.files;uploadChatFile(fi);}">
             <div style="color:var(--mu);font-size:12px;text-align:center;margin-top:40px" data-i18n="txt_select_contact">Select a contact</div>
@@ -2522,7 +2532,11 @@ const I18N = {
     opt_every_30min: "Every 30 min", opt_every_hour: "Every hour", opt_every_6h: "Every 6 hours",
     opt_every_day: "Every day", btn_apply: "APPLY",
     ph_lxmf_address: "LXMF address...", txt_select_contact: "Select a contact",
-    btn_remove: "Remove", ph_attach_file: "Attach file", ph_emoji: "Emoji", ph_message: "Message...", btn_send: "Send",
+    btn_remove: "Remove",
+    title_chat_fav: "Favorite", title_chat_unfav: "Remove from favorites",
+    title_chat_rename: "Rename", title_chat_delete: "Delete contact",
+    txt_chat_delete_confirm: "Delete contact “{name}” and its chat history on this gateway?",
+    ph_attach_file: "Attach file", ph_emoji: "Emoji", ph_message: "Message...", btn_send: "Send",
     btn_reply: "Reply", btn_retry: "Retry", btn_delete_msg: "Delete", btn_block: "Block", txt_replying: "Replying",
     btn_log_refresh: "↻ Refresh", txt_auto: "Auto", btn_clear_view: "Clear view",
     txt_download_backup_title: "⬇ Download backup",
@@ -2766,7 +2780,11 @@ const I18N = {
     opt_every_30min: "Каждые 30 мин", opt_every_hour: "Каждый час", opt_every_6h: "Каждые 6 часов",
     opt_every_day: "Каждый день", btn_apply: "ПРИМЕНИТЬ",
     ph_lxmf_address: "LXMF адрес...", txt_select_contact: "Выберите контакт",
-    btn_remove: "Удалить", ph_attach_file: "Прикрепить файл", ph_emoji: "Смайлики", ph_message: "Сообщение...", btn_send: "Отправить",
+    btn_remove: "Удалить",
+    title_chat_fav: "В избранное", title_chat_unfav: "Убрать из избранного",
+    title_chat_rename: "Переименовать", title_chat_delete: "Удалить контакт",
+    txt_chat_delete_confirm: "Удалить контакт «{name}» и историю чата на этом шлюзе?",
+    ph_attach_file: "Прикрепить файл", ph_emoji: "Смайлики", ph_message: "Сообщение...", btn_send: "Отправить",
     btn_reply: "Ответить", btn_retry: "Повторить", btn_delete_msg: "Удалить", btn_block: "Блок", txt_replying: "Ответ",
     btn_log_refresh: "↻ Обновить", txt_auto: "Авто", btn_clear_view: "Очистить вид",
     txt_download_backup_title: "⬇ Скачать бэкап",
@@ -3637,30 +3655,63 @@ function refreshAll(){
 }
 
 // CHAT
-async function chatRenameContact(){
-  const current = document.getElementById("chat-peer-name").textContent;
-  const newName = prompt("New name:", current);
-  if(!newName || newName===current) return;
-  const c = chatContacts.find(c=>c.addr===chatCurrentAddr);
-  if(c){ c.name = newName; }
+async function _chatSaveContacts(){
   await fetch(API+"/api/chat/contacts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(chatContacts)});
-  document.getElementById("chat-peer-name").textContent = newName;
+}
+
+async function chatRenameContact(addr){
+  addr = addr || chatCurrentAddr;
+  if(!addr) return;
+  const c = chatContacts.find(x=>x.addr===addr);
+  const current = c?.name || addr.slice(0,8);
+  const newName = prompt(t("title_chat_rename")+":", current);
+  if(newName===null) return;
+  const name = newName.trim() || addr.slice(0,8);
+  if(c) c.name = name;
+  else chatContacts.push({addr, name});
+  await _chatSaveContacts();
+  if(chatMode==="dm" && chatCurrentAddr===addr){
+    document.getElementById("chat-peer-name").textContent = name;
+  }
+  renderChatContacts();
+  toast(t("toast_name_saved"));
+}
+
+async function chatToggleFav(addr){
+  if(!addr) return;
+  const c = chatContacts.find(x=>x.addr===addr);
+  if(!c) return;
+  c.fav = !c.fav;
+  await _chatSaveContacts();
   renderChatContacts();
 }
 
-async function chatRemoveContact(){
-  if(!chatCurrentAddr) return;
-  const addr = chatCurrentAddr;
-  chatContacts = chatContacts.filter(c=>c.addr!==addr);
-  await fetch(API+"/api/chat/contacts", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(chatContacts)});
-  await fetch(API+"/api/chat/history/"+addr+"/delete", {method:"POST"});
-  chatCurrentAddr = null;
-  document.getElementById("chat-peer-name").textContent = "—";
-  document.getElementById("chat-peer-addr").textContent = "";
-  document.getElementById("chat-remove-btn").style.display = "none";
-  document.getElementById("chat-rename-btn").style.display = "none";
-  document.getElementById("chat-messages").innerHTML = '<div style="color:var(--mu);font-size:12px;text-align:center;margin-top:40px" data-i18n="txt_select_contact">Select a contact</div>';
-  applyLang();
+async function chatRemoveContact(addr, opts){
+  addr = addr || chatCurrentAddr;
+  if(!addr) return;
+  const c = chatContacts.find(x=>x.addr===addr);
+  const label = (c && c.name) ? c.name : addr.slice(0,8);
+  if(!(opts && opts.skipConfirm)){
+    if(!(await uiConfirm({
+      title: t("txt_confirm_title"),
+      body: t("txt_chat_delete_confirm").replace("{name}", label),
+      danger: true,
+      okLabel: t("btn_remove")
+    }))) return;
+  }
+  chatContacts = chatContacts.filter(x=>x.addr!==addr);
+  await _chatSaveContacts();
+  await fetch(API+"/api/chat/history/"+encodeURIComponent(addr)+"/delete", {method:"POST"});
+  if(chatCurrentAddr===addr){
+    chatCurrentAddr = null;
+    document.getElementById("chat-peer-name").textContent = "—";
+    document.getElementById("chat-peer-addr").textContent = "";
+    const hops = document.getElementById("chat-peer-hops");
+    if(hops) hops.style.display = "none";
+    document.getElementById("chat-messages").innerHTML = '<div style="color:var(--mu);font-size:12px;text-align:center;margin-top:40px" data-i18n="txt_select_contact">Select a contact</div>';
+    applyLang();
+    chatShowContacts();
+  }
   renderChatContacts();
 }
 
@@ -3752,16 +3803,30 @@ function renderChatContacts(){
     el.innerHTML = html;
     return;
   }
-  html += chatContacts.map((c,i) => {
+  const sorted = chatContacts.slice().sort((a,b) => (!!b.fav) - (!!a.fav) || String(a.name||a.addr).localeCompare(String(b.name||b.addr)));
+  html += sorted.map(c => {
     const unread = _contactUnread[c.addr] || 0;
     const badge = unread > 0 ? `<span style="background:#eaf9ff;color:#060a1a;border-radius:12px;padding:1px 5px;font-size:9px;margin-left:4px">${unread}</span>` : '';
     const active = chatMode === "dm" && chatCurrentAddr===c.addr;
-    return `<div onclick="openChat('${c.addr}','${esc(c.name||'')}')" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${active?'var(--teal)':'transparent'};background:${active?'var(--s3)':'transparent'}">
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <div style="font-size:12px;font-weight:700;color:var(--tx)">${esc(c.name||c.addr.slice(0,8))}</div>
-        ${badge}
+    const addrJs = JSON.stringify(c.addr);
+    const nameJs = JSON.stringify(c.name||"");
+    const favOn = !!c.fav;
+    return `<div class="chat-ct${active?' is-active':''}" onclick="openChat(${addrJs},${nameJs})" style="padding:9px 10px 9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${active?'var(--teal)':'transparent'};background:${active?'var(--s3)':'transparent'}">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:4px">
+            ${favOn?'<span style="color:var(--am);font-size:10px;line-height:1" aria-hidden="true">★</span>':''}
+            <div style="font-size:12px;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name||c.addr.slice(0,8))}</div>
+            ${badge}
+          </div>
+          <div style="font-size:9px;color:var(--mu);margin-top:2px;overflow:hidden;text-overflow:ellipsis">${c.addr.slice(0,16)}…</div>
+        </div>
+        <div class="chat-ct-actions" onclick="event.stopPropagation()">
+          <button type="button" class="chat-ct-btn fav${favOn?' on':''}" title="${esc(favOn?t('title_chat_unfav'):t('title_chat_fav'))}" aria-label="${esc(favOn?t('title_chat_unfav'):t('title_chat_fav'))}" onclick="chatToggleFav(${addrJs})">${favOn?'★':'☆'}</button>
+          <button type="button" class="chat-ct-btn ren" title="${esc(t('title_chat_rename'))}" aria-label="${esc(t('title_chat_rename'))}" onclick="chatRenameContact(${addrJs})">✏</button>
+          <button type="button" class="chat-ct-btn del" title="${esc(t('title_chat_delete'))}" aria-label="${esc(t('title_chat_delete'))}" onclick="chatRemoveContact(${addrJs})">🗑</button>
+        </div>
       </div>
-      <div style="font-size:9px;color:var(--mu);margin-top:2px">${c.addr.slice(0,16)}…</div>
     </div>`;
   }).join("");
   el.innerHTML = html;
@@ -3776,8 +3841,6 @@ async function openRoom(){
   document.getElementById("chat-peer-name").textContent = roomCfg.name || t("txt_room_default");
   document.getElementById("chat-peer-addr").textContent = t("txt_room_peers").replace("{n}", (roomCfg.members||[]).length);
   document.getElementById("chat-peer-hops").style.display = "none";
-  document.getElementById("chat-remove-btn").style.display = "none";
-  document.getElementById("chat-rename-btn").style.display = "none";
   const fileBtn = document.getElementById("chat-file-btn");
   if(fileBtn) fileBtn.style.display = "";
   chatHideEmoji();
@@ -3798,8 +3861,6 @@ async function openChat(addr, name){
   chatCancelFile();
   document.getElementById("chat-peer-name").textContent = name || addr.slice(0,16)+"…";
   document.getElementById("chat-peer-addr").textContent = addr;
-  document.getElementById("chat-remove-btn").style.display = "block";
-  document.getElementById("chat-rename-btn").style.display = "block";
   renderChatContacts();
   chatClearReply();
   loadChatHops(addr);
@@ -3950,7 +4011,7 @@ async function chatBlockSender(i){
     toast(t("btn_block"), true);
     return;
   }
-  await chatRemoveContact();
+  await chatRemoveContact(addr, {skipConfirm:true});
 }
 
 async function chatDeleteMsg(i){
@@ -4566,23 +4627,7 @@ function chatCancelFile(){
   if(fi) fi.value="";
 }
 
-async function renameChatContact(){
-  if(!chatCurrentAddr) return;
-  const contact = chatContacts.find(c=>c.addr===chatCurrentAddr);
-  const oldName = contact?.name || "";
-  const newName = prompt("Enter name contact:", oldName);
-  if(newName===null) return;
-  const name = newName.trim() || chatCurrentAddr.slice(0,8);
-  if(contact){
-    contact.name = name;
-  } else {
-    chatContacts.push({addr: chatCurrentAddr, name});
-  }
-  await fetch(API+"/api/chat/contacts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(chatContacts)});
-  document.getElementById("chat-peer-name").textContent = name;
-  renderChatContacts();
-  toast(t("toast_name_saved"));
-}
+async function renameChatContact(){ return chatRenameContact(chatCurrentAddr); }
 
 async function sendChatMsg(){
   const inp = document.getElementById("chat-input");
@@ -4661,19 +4706,7 @@ async function addChatContact(){
   renderChatContacts();
 }
 
-async function removeChatContact(){
-  if(!chatCurrentAddr) return;
-  const addr = chatCurrentAddr;
-  chatContacts = chatContacts.filter(c=>c.addr!==addr);
-  await fetch(API+"/api/chat/contacts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(chatContacts)});
-  await fetch(API+"/api/chat/history/"+addr+"/delete", {method:"POST"});
-  chatCurrentAddr = null;
-  document.getElementById("chat-peer-name").textContent = "Select contact";
-  document.getElementById("chat-peer-addr").textContent = "—";
-  document.getElementById("chat-remove-btn").style.display = "none";
-  document.getElementById("chat-messages").innerHTML = "";
-  renderChatContacts();
-}
+async function removeChatContact(){ return chatRemoveContact(chatCurrentAddr); }
 
 // CHAT HISTORY MANAGEMENT
 function showClearChatModal(){
