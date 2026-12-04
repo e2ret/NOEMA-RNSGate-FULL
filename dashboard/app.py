@@ -3796,6 +3796,16 @@ def chat_send():
         text = file_name or "📎 файл"
     if not _chat_router or not _chat_dest:
         return jsonify({"error": "LXMF not ready"}), 503
+    if file_id:
+        fpath = os.path.join(CHAT_FILES_DIR, str(file_id))
+        if not os.path.exists(fpath):
+            return jsonify({"error": "file missing"}), 404
+        try:
+            fsize = os.path.getsize(fpath)
+        except OSError:
+            fsize = 0
+        if fsize > CHAT_ATTACH_MAX_BYTES:
+            return jsonify({"error": "file too large", "max_bytes": CHAT_ATTACH_MAX_BYTES, "size": fsize}), 413
     try:
         dest_hash = bytes.fromhex(dest_addr)
         quote = str(data.get("reply_quote") or "").replace("\x00", "").strip()[:240]
@@ -3851,10 +3861,23 @@ def chat_send():
                     except Exception:
                         pass
                 if file_id:
-                    fpath = os.path.join(CHAT_FILES_DIR, file_id)
-                    if os.path.exists(fpath):
-                        fdata = open(fpath, "rb").read()
-                        fields[0x05] = [[file_name or "file", fdata]]
+                    fpath = os.path.join(CHAT_FILES_DIR, str(file_id))
+                    if not os.path.exists(fpath):
+                        print(f"[CHAT] attachment missing {file_id}")
+                        _update_chat_msg_status(dest_addr, msg_id, "failed")
+                        return
+                    try:
+                        fsize = os.path.getsize(fpath)
+                    except OSError:
+                        fsize = 0
+                    if fsize > CHAT_ATTACH_MAX_BYTES:
+                        print(f"[CHAT] attachment too large {file_id} size={fsize}")
+                        _update_chat_msg_status(dest_addr, msg_id, "failed")
+                        return
+                    if not _lxmf_put_attachment(fields, file_id, file_name, file_mime):
+                        print(f"[CHAT] attachment pack failed {file_id}")
+                        _update_chat_msg_status(dest_addr, msg_id, "failed")
+                        return
                 if fields:
                     msg.fields = fields
 
@@ -3945,7 +3968,7 @@ def _watch_room_lxm_state(msg, peer_addr, msg_id):
             return
         _wt.sleep(1)
 
-def _room_send_one(dest_addr, text, msg_id, reply_quote="", file_id=None, file_name=None):
+def _room_send_one(dest_addr, text, msg_id, reply_quote="", file_id=None, file_name=None, file_mime=None):
     """Send one room LXMF to a peer gateway. Returns None on success, else error string."""
     import RNS, LXMF, threading as _th
     if not _chat_router or not _chat_dest:
@@ -3969,10 +3992,20 @@ def _room_send_one(dest_addr, text, msg_id, reply_quote="", file_id=None, file_n
         if quote:
             fields[0x31] = quote.encode("utf-8")
         if file_id:
-            fpath = os.path.join(CHAT_FILES_DIR, file_id)
-            if os.path.exists(fpath):
-                fdata = open(fpath, "rb").read()
-                fields[0x05] = [[file_name or "file", fdata]]
+            fpath = os.path.join(CHAT_FILES_DIR, str(file_id))
+            if not os.path.exists(fpath):
+                _room_set_peer_status(msg_id, dest_addr, "failed")
+                return "file missing"
+            try:
+                fsize = os.path.getsize(fpath)
+            except OSError:
+                fsize = 0
+            if fsize > CHAT_ATTACH_MAX_BYTES:
+                _room_set_peer_status(msg_id, dest_addr, "failed")
+                return "file too large"
+            if not _lxmf_put_attachment(fields, file_id, file_name, file_mime):
+                _room_set_peer_status(msg_id, dest_addr, "failed")
+                return "attachment pack failed"
         msg.fields = fields
 
         def _on_delivered(m):
@@ -4057,6 +4090,13 @@ def chat_room_send():
         return jsonify({"error": "LXMF not ready"}), 503
     if file_id and not os.path.exists(os.path.join(CHAT_FILES_DIR, str(file_id))):
         return jsonify({"error": "file missing"}), 404
+    if file_id:
+        try:
+            fsize = os.path.getsize(os.path.join(CHAT_FILES_DIR, str(file_id)))
+        except OSError:
+            fsize = 0
+        if fsize > CHAT_ATTACH_MAX_BYTES:
+            return jsonify({"error": "file too large", "max_bytes": CHAT_ATTACH_MAX_BYTES, "size": fsize}), 413
     cfg = _room_load_cfg()
     my = _room_my_addr()
     msg_id = _uuid.uuid4().hex
@@ -4093,7 +4133,7 @@ def chat_room_send():
     for addr in members:
         err = _room_send_one(
             addr, text, msg_id, reply_quote=quote,
-            file_id=file_id, file_name=file_name,
+            file_id=file_id, file_name=file_name, file_mime=file_mime,
         )
         if err:
             errors.append({"addr": addr, "error": err})
@@ -4122,6 +4162,46 @@ def _files_get_meta():
 
 def _files_save_meta(meta):
     _chat_json.dump(meta, open(CHAT_FILES_META, "w"), ensure_ascii=False)
+
+# Soft cap for LXMF attachments (mesh / stamp cost). UI compresses images first.
+CHAT_ATTACH_MAX_BYTES = 450 * 1024
+
+def _lxmf_image_fmt(file_name=None, file_mime=None):
+    mime = (file_mime or "").lower()
+    name = (file_name or "").lower()
+    if "webp" in mime or name.endswith(".webp"):
+        return "webp"
+    if "png" in mime or name.endswith(".png"):
+        return "png"
+    if "gif" in mime or name.endswith(".gif"):
+        return "gif"
+    if "jpeg" in mime or "jpg" in mime or name.endswith((".jpg", ".jpeg")):
+        return "jpg"
+    if mime.startswith("image/"):
+        return mime.split("/", 1)[-1][:8] or "jpg"
+    return None
+
+def _lxmf_put_attachment(fields, file_id, file_name=None, file_mime=None):
+    """Attach a stored chat file to LXMF fields. Images use FIELD_IMAGE (0x06)."""
+    if not file_id:
+        return False
+    fpath = os.path.join(CHAT_FILES_DIR, str(file_id))
+    if not os.path.exists(fpath):
+        return False
+    fdata = open(fpath, "rb").read()
+    name = file_name or "file"
+    fmt = _lxmf_image_fmt(name, file_mime)
+    if fmt is None and fdata[:8] == b"\x89PNG\r\n\x1a\n":
+        fmt = "png"
+    elif fmt is None and fdata[:3] == b"\xff\xd8\xff":
+        fmt = "jpg"
+    elif fmt is None and len(fdata) >= 12 and fdata[:4] == b"RIFF" and fdata[8:12] == b"WEBP":
+        fmt = "webp"
+    if fmt:
+        fields[0x06] = [fmt, fdata]  # LXMF FIELD_IMAGE
+    else:
+        fields[0x05] = [[name, fdata]]  # LXMF FIELD_FILE_ATTACHMENTS
+    return True
 
 def _files_get_dir_size_mb():
     total = 0

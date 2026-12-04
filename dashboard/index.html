@@ -2593,7 +2593,9 @@ const I18N = {
     toast_backup_downloaded: "Backup downloaded", toast_select_file: "Select file",
     toast_restored: "Restored! Restart services.", toast_rebooting: "Rebooting...",
     toast_saved: "Saved", toast_upload_error: "Upload error",
-    toast_file_attached: "File attached — add text or send", toast_name_saved: "Name saved",
+    toast_file_attached: "File attached — add text or send", toast_file_compressed: "Image compressed to {kb} KB",
+    toast_file_too_large: "File is too large for LXMF (max {mb} MB). Try a smaller image.",
+    toast_name_saved: "Name saved",
     toast_deleted_n: "Deleted {n} messages", toast_history_cleared: "History cleared",
     toast_all_files_deleted: "All files deleted",
     txt_polling_freq: "Dashboard polling frequency",
@@ -2845,7 +2847,9 @@ const I18N = {
     toast_backup_downloaded: "Бэкап скачан", toast_select_file: "Выберите файл",
     toast_restored: "Восстановлено! Перезапустите сервисы.", toast_rebooting: "Перезагрузка...",
     toast_saved: "Сохранено", toast_upload_error: "Ошибка загрузки",
-    toast_file_attached: "Файл прикреплён — добавьте текст или отправьте", toast_name_saved: "Имя сохранено",
+    toast_file_attached: "Файл прикреплён — добавьте текст или отправьте", toast_file_compressed: "Картинка сжата до {kb} КБ",
+    toast_file_too_large: "Файл слишком большой для LXMF (макс. {mb} МБ). Возьмите картинку поменьше.",
+    toast_name_saved: "Имя сохранено",
     toast_deleted_n: "Удалено сообщений: {n}", toast_history_cleared: "История очищена",
     toast_all_files_deleted: "Все файлы удалены",
     txt_polling_freq: "Частота опроса дашборда",
@@ -4761,14 +4765,49 @@ async function saveRoomSettings(){
   }catch(e){ if(st){ st.textContent="✕ Error"; st.style.display="inline"; } }
 }
 
+/* Shrink photos/screenshots before LXMF — raw 1–2 MB PNGs usually fail stamps/transfer. */
+async function _chatCompressImage(file, maxEdge, quality, maxBytes){
+  if(!file || !(file.type||"").startsWith("image/")) return {file, compressed:false};
+  maxEdge = maxEdge || 1280; quality = quality == null ? 0.72 : quality; maxBytes = maxBytes || 350*1024;
+  if(file.size <= 160*1024 && !/png|bmp|tiff|heic|heif/i.test((file.type||"")+" "+(file.name||""))) return {file, compressed:false};
+  try{
+    const bmp = await createImageBitmap(file);
+    let w = bmp.width, h = bmp.height;
+    const scale = Math.min(1, maxEdge / Math.max(w, h || 1));
+    w = Math.max(1, Math.round(w * scale)); h = Math.max(1, Math.round(h * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bmp, 0, 0, w, h);
+    try{ bmp.close(); }catch(e){}
+    let blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", quality));
+    if(blob && blob.size > maxBytes && quality > 0.45){
+      blob = await new Promise(res => canvas.toBlob(res, "image/jpeg", 0.5));
+    }
+    if(blob && blob.size > maxBytes && Math.max(w, h) > 960){
+      const s2 = 960 / Math.max(w, h);
+      const c2 = document.createElement("canvas");
+      c2.width = Math.max(1, Math.round(w * s2)); c2.height = Math.max(1, Math.round(h * s2));
+      c2.getContext("2d").drawImage(canvas, 0, 0, c2.width, c2.height);
+      blob = await new Promise(res => c2.toBlob(res, "image/jpeg", 0.55));
+    }
+    if(!blob || blob.size >= file.size) return {file, compressed:false};
+    const name = ((file.name || "image").replace(/\.[^.]+$/, "") || "image") + ".jpg";
+    return {file: new File([blob], name, {type: "image/jpeg"}), compressed:true};
+  }catch(e){
+    return {file, compressed:false};
+  }
+}
 async function uploadChatFile(input){
   if((chatMode!=="room" && !chatCurrentAddr) || !input.files[0]) return;
-  const file = input.files[0];
+  let file = input.files[0];
   input.value = "";
-  const fd = new FormData();
-  fd.append("file", file);
   toast("Uploading " + file.name + "...");
   try{
+    const packed = await _chatCompressImage(file);
+    file = packed.file;
+    const fd = new FormData();
+    fd.append("file", file);
     const r = await fetch(API+"/api/chat/files/upload", {method:"POST", body:fd});
     const d = await r.json();
     if(!d.ok){ toast(t("toast_upload_error"),false); return; }
@@ -4777,7 +4816,8 @@ async function uploadChatFile(input){
     const prevName = document.getElementById("chat-file-preview-name");
     if(prev && prevName){ prevName.textContent = "📎 " + d.name; prev.style.display="flex"; }
     document.getElementById("chat-input").focus();
-    toast(t("toast_file_attached"));
+    if(packed.compressed) toast(t("toast_file_compressed").replace("{kb}", Math.max(1, Math.round((d.size||file.size)/1024))));
+    else toast(t("toast_file_attached"));
   }catch(e){ toast("Error: "+_errMsg(e), false); }
 }
 
@@ -4821,6 +4861,8 @@ async function sendChatMsg(){
         const detail = d.errors.map(e => (e.addr||"").slice(0,8)+": "+(e.error||"?")).join("; ");
         toast(t("txt_room_send_partial")+" "+detail, false);
       }
+    } else if(d.error === "file too large"){
+      toast(t("toast_file_too_large").replace("{mb}", ((d.max_bytes||450*1024)/1048576).toFixed(1)), false);
     } else {
       toast("Error: "+(d.error||"unknown"),false);
     }
@@ -4846,12 +4888,14 @@ async function sendChatMsg(){
     if(prev) prev.style.display="none";
   }
   const r = await fetch(API+"/api/chat/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  const d = await r.json();
+  const d = await r.json().catch(()=>({}));
   if(d.ok){
     const r2 = await fetch(API+"/api/chat/history/"+chatCurrentAddr);
     const all = await r2.json();
     renderChatMsgs(all, true);
     chatLastTs = Math.max(chatLastTs, d.ts);
+  } else if(d.error === "file too large"){
+    toast(t("toast_file_too_large").replace("{mb}", ((d.max_bytes||450*1024)/1048576).toFixed(1)), false);
   } else {
     toast("Error: "+(d.error||"unknown"),false);
   }
