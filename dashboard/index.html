@@ -2518,6 +2518,7 @@ const I18N = {
     txt_addr_noema_chat_desc: "LXMF address of the gateway chat. Add as a contact in any LXMF client to message the gateway directly.",
     ifg_radio: "Radio", ifg_net: "Network", ifg_other: "Local", ifg_off: "Disabled ({n})",
     prof_title: "Interface profiles", prof_hint: "A profile is a set of interfaces that are on together. Applying it turns all other interfaces off. The configuration is backed up first; restart the dashboard afterwards.",
+    prof_def_home: "Home", prof_def_hike: "Hike",
     prof_new: "+ New", prof_will: "Applying “{name}”:", prof_on: "turn on: {list}", prof_off: "turn off: {list}", prof_same: "Nothing to change: the interfaces already match this profile.",
     prof_apply: "Apply", prof_edit: "Edit", prof_delete: "Delete", prof_confirm: "Change the interface settings and write the Reticulum config? A backup copy is made first.",
     prof_done: "Done. Backup: {file}. Restart the dashboard for the change to take effect.", prof_restart: "Restart dashboard", prof_none: "no interfaces",
@@ -2769,6 +2770,7 @@ const I18N = {
     txt_addr_noema_chat_desc: "LXMF-адрес чата шлюза. Добавьте как контакт в любом LXMF-клиенте чтобы написать шлюзу напрямую.",
     ifg_radio: "Радио", ifg_net: "Сеть", ifg_other: "Локальные", ifg_off: "Отключённые ({n})",
     prof_title: "Профили интерфейсов", prof_hint: "Профиль это набор интерфейсов, которые включены вместе. При применении все остальные интерфейсы выключаются. Сначала делается резервная копия конфигурации; после этого перезапустите дашборд.",
+    prof_def_home: "Дом", prof_def_hike: "Поход",
     prof_new: "+ Новый", prof_will: "Применение «{name}»:", prof_on: "включить: {list}", prof_off: "выключить: {list}", prof_same: "Менять нечего: интерфейсы уже соответствуют этому профилю.",
     prof_apply: "Применить", prof_edit: "Изменить", prof_delete: "Удалить", prof_confirm: "Изменить настройки интерфейсов и записать конфигурацию Reticulum? Сначала будет сделана резервная копия.",
     prof_done: "Готово. Резервная копия: {file}. Чтобы изменение вступило в силу, перезапустите дашборд.", prof_restart: "Перезапустить дашборд", prof_none: "нет интерфейсов",
@@ -8620,16 +8622,23 @@ async function _profPost(path, body){
 }
 async function profLoad(){ try{ _prof = await fetch(API + "/api/profiles").then(r => r.json()); if(!_prof.profiles) _prof = {profiles: [], interfaces: [], active: null}; profRender(); }catch(e){} }
 function _profList(a){ return a.length ? a.join(", ") : t("prof_none"); }
+/* Built-in Home/Hike (and legacy Дом/Поход) follow the UI language; custom names stay as stored. */
+function _profLabel(name){
+  if(name === "Home" || name === "Дом") return t("prof_def_home");
+  if(name === "Hike" || name === "Поход") return t("prof_def_hike");
+  return name;
+}
 async function profRender(){
   const chips = document.getElementById("prof-chips"), box = document.getElementById("prof-detail"); if(!chips || !box) return;
-  chips.innerHTML = _prof.profiles.map(p => '<button class="prof-chip' + (p.name === _profSel ? " sel" : "") + (p.name === _prof.active ? " act" : "") + '" onclick="profSelect(' + JSON.stringify(p.name).replace(/"/g, "&quot;") + ')">' + esc(p.name) + '</button>').join("") + '<button class="prof-chip" onclick="profEditOpen(null)">' + esc(t("prof_new")) + '</button>';
+  chips.innerHTML = _prof.profiles.map(p => '<button class="prof-chip' + (p.name === _profSel ? " sel" : "") + (p.name === _prof.active ? " act" : "") + '" onclick="profSelect(' + JSON.stringify(p.name).replace(/"/g, "&quot;") + ')">' + esc(_profLabel(p.name)) + '</button>').join("") + '<button class="prof-chip" onclick="profEditOpen(null)">' + esc(t("prof_new")) + '</button>';
   if(_profEdit){ box.innerHTML = _profEditHtml(); return; }
   if(!_profSel){ box.innerHTML = _profNotice; return; }
   let d; try{ d = await _profPost("/preview", {name: _profSel}); }catch(e){ return; }
   if(!d.ok){ box.innerHTML = '<div class="dg-a">' + esc(t("prof_err").replace("{e}", d.error || "")) + '</div>'; return; }
   const on = d.changes.filter(c => c.to).map(c => c.name), off = d.changes.filter(c => !c.to).map(c => c.name);
   const nameJs = JSON.stringify(_profSel).replace(/"/g, "&quot;");
-  box.innerHTML = '<div class="dg-a" style="margin:0 0 6px"><b style="color:var(--tx)">' + esc(t("prof_will").replace("{name}", _profSel)) + '</b><br>' +
+  const label = _profLabel(_profSel);
+  box.innerHTML = '<div class="dg-a" style="margin:0 0 6px"><b style="color:var(--tx)">' + esc(t("prof_will").replace("{name}", label)) + '</b><br>' +
     (d.changes.length ? (on.length ? esc(t("prof_on").replace("{list}", _profList(on))) + '<br>' : '') + (off.length ? esc(t("prof_off").replace("{list}", _profList(off))) : '') : esc(t("prof_same"))) + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (d.changes.length ? '<button class="sys-btn teal" onclick="profApply()">' + esc(t("prof_apply")) + '</button>' : '') +
     '<button class="sys-btn" onclick="profEditOpen(' + nameJs + ')">' + esc(t("prof_edit")) + '</button><button class="sys-btn rd" onclick="profDelete()">' + esc(t("prof_delete")) + '</button></div><div id="prof-msg">' + _profNotice + '</div>';
@@ -8643,13 +8652,14 @@ async function profApply(){
   profLoad();
 }
 async function profDelete(){
-  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("prof_del_confirm").replace("{name}", _profSel), danger:true, okLabel:t("prof_delete")}))) return;
+  if(!(await uiConfirm({title:t("txt_confirm_title"), body:t("prof_del_confirm").replace("{name}", _profLabel(_profSel)), danger:true, okLabel:t("prof_delete")}))) return;
   await _profPost("/delete", {name: _profSel}); _profSel = null; profLoad();
 }
 function profEditOpen(name){ _profEdit = {name: name, isNew: name === null}; _profSel = name; profRender(); }
 function _profEditHtml(){
   const cur = _profEdit.isNew ? _prof.interfaces.filter(i => i.enabled).map(i => i.name) : ((_prof.profiles.find(p => p.name === _profEdit.name) || {}).members || []);
-  return '<div class="dg-a" style="margin:0">' + esc(t("prof_name")) + '</div><input class="prof-in" id="prof-name" maxlength="40" value="' + esc(_profEdit.name || "") + '"' + (_profEdit.isNew ? '' : ' disabled') + '>' +
+  const shown = _profEdit.isNew ? (_profEdit.name || "") : _profLabel(_profEdit.name || "");
+  return '<div class="dg-a" style="margin:0">' + esc(t("prof_name")) + '</div><input class="prof-in" id="prof-name" maxlength="40" value="' + esc(shown) + '"' + (_profEdit.isNew ? '' : ' disabled') + '>' +
     '<div class="dg-a" style="margin:0 0 4px">' + esc(t("prof_members")) + '</div>' +
     _prof.interfaces.map((i, k) => '<label class="prof-ck"><input type="checkbox" class="prof-m" value="' + esc(i.name) + '"' + (cur.includes(i.name) ? ' checked' : '') + '> ' + esc(i.name) + ' <span style="color:var(--mu);font-size:10px">' + esc(i.type || "") + '</span></label>').join("") +
     '<div style="display:flex;gap:6px;margin-top:8px"><button class="sys-btn teal" onclick="profSave()">' + esc(t("prof_save")) + '</button><button class="sys-btn" onclick="profEditClose()">' + esc(t("prof_cancel")) + '</button></div><div id="prof-msg"></div>';

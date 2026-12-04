@@ -75,6 +75,13 @@ def apply_enabled(text, wanted):
     return "\n".join(lines), changes
 
 
+# Built-in starter profiles (English keys; UI localizes the labels).
+DEFAULT_HOME = "Home"
+DEFAULT_HIKE = "Hike"
+# Older installs used Russian keys as the stored names — rename once.
+LEGACY_DEFAULTS = {"Дом": DEFAULT_HOME, "Поход": DEFAULT_HIKE}
+
+
 class Profiles:
     def __init__(self, home, base_dir):
         self.cfg = os.path.join(home, ".reticulum", "config")
@@ -103,13 +110,32 @@ class Profiles:
             json.dump({"profiles": profiles}, f, ensure_ascii=False)
         os.replace(tmp, self.store)
 
+    def _migrate_legacy(self, profiles):
+        """Rename Дом/Поход → Home/Hike when the English key is not already taken."""
+        changed = False
+        for old, new in LEGACY_DEFAULTS.items():
+            if old not in profiles:
+                continue
+            if new not in profiles:
+                profiles[new] = profiles.pop(old)
+                changed = True
+            else:
+                profiles.pop(old, None)
+                changed = True
+        return changed
+
     def listing(self):
         ifs = self.interfaces()
         with self.lock:
             profiles = self._load()
             if profiles is None:        # first use: two example profiles made from the current state
                 on = [i["name"] for i in ifs if i["enabled"]]
-                profiles = {"Дом": on, "Поход": [i["name"] for i in ifs if i["enabled"] and "rnode" in i["type"].lower()]}
+                profiles = {
+                    DEFAULT_HOME: on,
+                    DEFAULT_HIKE: [i["name"] for i in ifs if i["enabled"] and "rnode" in i["type"].lower()],
+                }
+                self._save(profiles)
+            elif self._migrate_legacy(profiles):
                 self._save(profiles)
         enabled = {i["name"] for i in ifs if i["enabled"]}
         active = next((n for n, m in profiles.items() if set(m) == enabled), None)
