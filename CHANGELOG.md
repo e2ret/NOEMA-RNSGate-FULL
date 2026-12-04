@@ -19,6 +19,7 @@
 - **Contact row actions.** Favorite, rename and delete sit on each contact in the chat list (favorites sort to the top); header Remove/Rename buttons removed.
 - **Contact avatars & activity.** Chat list shows a generated icon from the LXMF address, online dot from recent announces, and relative last-message / last-seen time.
 - **Profile chip language.** Built-in Home / Hike profiles follow the UI language (legacy Дом / Поход keys are renamed once).
+- **Chat image send.** Large screenshots no longer fail silently: images are compressed in the browser before upload, sent as LXMF `FIELD_IMAGE` (0x06), and oversized attachments are rejected with a clear toast.
 
 
 ## 1.1.28
