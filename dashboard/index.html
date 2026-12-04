@@ -2920,6 +2920,7 @@ function applyLang(){
     if(dict[key]) el.innerHTML = dict[key];
   });
   if(typeof sdrLoadPresets === "function") sdrLoadPresets();
+  try{ chatRelabelImgMenu(); }catch(e){}
   syncWardriveLanguage();
 }
 
@@ -4304,6 +4305,7 @@ function chatToggleEmoji(){
 function chatHideEmoji(){
   const panel = document.getElementById("chat-emoji-panel");
   if(panel) panel.style.display = "none";
+  chatHideImgMenu();
 }
 
 function chatInsertEmoji(emoji){
