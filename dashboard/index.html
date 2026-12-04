@@ -504,6 +504,15 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   position:absolute;top:12px;right:14px;background:none;border:none;color:var(--mu);
   font-size:18px;cursor:pointer;line-height:1;padding:0
 }
+.chat-img-lightbox.ui-modal{z-index:1100;padding:12px;background:rgba(0,0,0,.82)}
+.chat-img-lightbox .ui-modal-card{
+  max-width:min(920px,96vw);width:auto;padding:12px;background:#0c101e;
+  display:flex;flex-direction:column;align-items:center;gap:10px
+}
+.chat-img-lightbox img{
+  display:block;max-width:min(880px,92vw);max-height:min(78vh,820px);
+  width:auto;height:auto;border-radius:12px;object-fit:contain
+}
 </style>
 
 <style>
@@ -2216,6 +2225,18 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
 <div id="update-badge" style="display:none;position:fixed;min-width:16px;height:16px;background:var(--am);color:#060a1a;border-radius:8px;padding:0 4px;font-size:9px;font-weight:700;z-index:99999;line-height:16px;text-align:center;box-shadow:0 0 0 2px var(--bg);pointer-events:none"></div>
 
 
+
+<!-- Chat image lightbox -->
+<div id="chat-img-lightbox" class="ui-modal chat-img-lightbox" onclick="if(event.target===this)chatCloseImage()" onkeydown="if(event.key==='Escape')chatCloseImage()">
+  <div class="ui-modal-card" onclick="event.stopPropagation()">
+    <button class="ui-modal-x" onclick="chatCloseImage()" aria-label="Close">✕</button>
+    <img id="chat-img-lightbox-img" alt="">
+    <div class="ui-modal-actions" style="width:100%;justify-content:space-between;align-items:center">
+      <span id="chat-img-lightbox-name" style="font-size:11px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%"></span>
+      <a id="chat-img-lightbox-dl" class="sys-btn teal" href="#" download style="text-decoration:none" data-i18n="btn_download">⬇ Download</a>
+    </div>
+  </div>
+</div>
 
 <!-- Backup Modal -->
 <div id="backup-modal" class="ui-modal">
@@ -4103,7 +4124,8 @@ function renderChatMsgs(msgs, forceScroll){
     if(m.file_id){
       const isImg = m.file_mime && m.file_mime.startsWith("image/");
       if(isImg){
-        body = `<img src="/api/chat/files/${m.file_id}/preview" style="max-width:220px;max-height:180px;border-radius:14px;display:block;cursor:pointer;margin-bottom:6px" onclick="window.open('/api/chat/files/${m.file_id}/preview')">`;
+        const fname = String(m.file_name || "").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+        body = `<img src="/api/chat/files/${m.file_id}/preview" style="max-width:220px;max-height:180px;border-radius:14px;display:block;cursor:pointer;margin-bottom:6px" onclick="event.stopPropagation();chatOpenImage('${m.file_id}','${fname}')">`;
       } else {
         body = `<a href="/api/chat/files/${m.file_id}" style="color:var(--teal);font-size:12px;text-decoration:none;display:block;margin-bottom:4px">📎 ${esc(m.file_name||'file')} ${m.file_size?'('+Math.round(m.file_size/1024)+' KB)':''}</a>`;
       }
@@ -4136,6 +4158,36 @@ function renderChatMsgs(msgs, forceScroll){
 }).join("");
   if(wasNearBottom) box.scrollTop = box.scrollHeight;
 }
+
+function chatOpenImage(fid, name){
+  if(!fid) return;
+  const box = document.getElementById("chat-img-lightbox");
+  const img = document.getElementById("chat-img-lightbox-img");
+  const lab = document.getElementById("chat-img-lightbox-name");
+  const dl = document.getElementById("chat-img-lightbox-dl");
+  if(!box || !img) return;
+  const src = API + "/api/chat/files/" + encodeURIComponent(fid) + "/preview";
+  img.src = src;
+  img.alt = name || "";
+  if(lab) lab.textContent = name || "";
+  if(dl){
+    dl.href = API + "/api/chat/files/" + encodeURIComponent(fid);
+    dl.setAttribute("download", name || "image");
+  }
+  box.style.display = "flex";
+  try{ box.focus(); }catch(e){}
+}
+function chatCloseImage(){
+  const box = document.getElementById("chat-img-lightbox");
+  const img = document.getElementById("chat-img-lightbox-img");
+  if(box) box.style.display = "none";
+  if(img) img.removeAttribute("src");
+}
+document.addEventListener("keydown", (ev) => {
+  if(ev.key !== "Escape") return;
+  const box = document.getElementById("chat-img-lightbox");
+  if(box && box.style.display === "flex") chatCloseImage();
+});
 
 function chatBubbleClick(i, ev){
   if(ev.target.closest("a, img, button")) return;
