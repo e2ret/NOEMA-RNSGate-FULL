@@ -1469,7 +1469,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           <!-- Pending restart banner -->
           <div id="rns-pending-bar" style="display:none;align-items:center;gap:8px;background:rgba(169,220,240,.08);border:1px solid rgba(169,220,240,.35);border-radius:10px;padding:8px 10px;margin-bottom:8px;flex-shrink:0">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--am)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <div style="flex:1;min-width:0;font-size:10px;color:var(--am);line-height:1.35">Config differs from the running instance — restart to apply</div>
+            <div id="rns-pending-msg" style="flex:1;min-width:0;font-size:10px;color:var(--am);line-height:1.35">Config saved — restart dashboard to apply</div>
             <button class="sys-btn" style="padding:3px 10px;font-size:10px;border-color:rgba(169,220,240,.5);color:var(--am);flex-shrink:0" onclick="_rnsRestartDaemon()">RESTART</button>
           </div>
 
@@ -3598,6 +3598,7 @@ async function _rnsSaveToggle() {
     });
     const d = await r.json();
     if(d.ok || d.status==="ok") {
+      _rnsConfigDirty = true;
       if(st) { st.textContent="✓ Saved — restart dashboard to apply"; setTimeout(()=>{ if(st) st.style.display="none"; }, 4000); }
       _rnsIfacesLoad();
     } else {
@@ -3635,9 +3636,8 @@ async function saveConfig(){
     // В FULL нет rnsd: Reticulum живёт в процессе дашборда.
     // Для reticulum.cfg предлагаем перезапуск дашборда, остальное — как раньше.
     if(curCfg === "reticulum"){
+      _rnsConfigDirty = true;
       _rnsIfacesLoad();
-      const pb = document.getElementById("rns-pending-bar");
-      if(pb) pb.style.display = "flex";
       toast("Saved — restart dashboard to apply");
     } else {
       const svcMap={"noema_lxmf_bridge":"noema_lxmf_bridge","nomadnet":"nomadnet"};
@@ -7606,6 +7606,7 @@ async function saveRnsConfig() {
     const r = await fetch(API+'/api/rns_config_save', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cfg)});
     const d = await r.json();
     if(d.ok) {
+      _rnsConfigDirty = true;
       st.textContent = 'Saved — restart dashboard to apply';
       _rnsIfacesLoad();
     } else {
@@ -7749,6 +7750,9 @@ function _rnsIfaceTypeColor(type) {
 }
 
 let _rnsHasPending = false;
+// True after config write until the page reloads (dashboard restart applies Reticulum).
+// Not the same as an interface that is simply Down — that is runtime status, not a pending config apply.
+let _rnsConfigDirty = false;
 
 // rnstatus отдаёт имена вида "RNodeInterface[RNode-WiFi]", "TCPInterface[spb/rns.obomba.tech:4242]",
 // "TCPServerInterface[TCP/0.0.0.0:4242]". Нужно вытащить имя интерфейса как оно записано в конфиге.
@@ -7761,7 +7765,7 @@ function _rnsStatusKey(rawName) {
 }
 
 async function _rnsIfacesLoad() {
-  _rnsHasPending = false;
+  _rnsHasPending = !!_rnsConfigDirty;
   try {
     const [cfgRes, statusRes] = await Promise.all([
       fetch(API+"/api/rns_config_parsed").then(r=>r.json()),
@@ -7814,15 +7818,17 @@ async function _rnsIfacesLoad() {
       const status = live?.Status || null;
       const liveUp = !!status && status.startsWith("Up");
       // Рассинхрон: конфиг изменён, но работающий экземпляр Reticulum ещё со старым
-      const pendingOff = !enabled && liveUp;   // выключен в конфиге, но ещё в эфире
-      const pendingOn  = enabled && status !== null && !liveUp; // включён, но не поднялся
+      const pendingOff = !enabled && liveUp;   // выключен в конфиге, но ещё в эфире → нужен рестарт
+      const pendingOn  = enabled && status !== null && !liveUp; // включён, но не Up (runtime, не «грязный» конфиг)
       const connected = enabled && liveUp;
       // Цвет точки
       const statusCol = pendingOff ? "var(--am)"
                       : !enabled ? "var(--off)"
                       : connected ? "var(--gr)"
                       : (status ? "var(--rd)" : "var(--mu)");
-      if(pendingOff || pendingOn) _rnsHasPending = true;
+      // Баннер только если конфиг ещё не применён рестартом, или выключенный iface всё ещё live.
+      // Интерфейс просто Down (pendingOn) баннер не держит — иначе он «горит» вечно после рестарта.
+      if(pendingOff) _rnsHasPending = true;
       const typeCol = _rnsIfaceTypeColor(type);
       const icon = _rnsIfaceIcon(type);
 
@@ -7918,8 +7924,14 @@ async function _rnsIfacesLoad() {
     });
     el.innerHTML = _rnsGroupCards(_cards);
 
-    // Баннер рассинхрона: конфиг изменён, но Reticulum работает со старым
+    // Баннер: сохранённый конфиг ждёт рестарта, либо выключенный iface ещё live
     const pb = document.getElementById("rns-pending-bar");
+    const msg = document.getElementById("rns-pending-msg");
+    if(msg){
+      msg.textContent = _rnsConfigDirty
+        ? "Config saved — restart dashboard to apply"
+        : "Disabled interface still live — restart to apply";
+    }
     if(pb) pb.style.display = _rnsHasPending ? "flex" : "none";
   } catch(e){ console.error(e); }
 }
