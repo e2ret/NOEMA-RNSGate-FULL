@@ -2252,6 +2252,21 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
     </div>
   </div>
 </div>
+
+<!-- Generic prompt (replaces browser prompt()) -->
+<div id="ui-prompt-modal" class="ui-modal" style="z-index:1100" onclick="if(event.target===this)uiPromptFinish(null)">
+  <div class="ui-modal-card" onclick="event.stopPropagation()">
+    <div class="ui-modal-title" id="ui-prompt-title"></div>
+    <div class="ui-modal-body" id="ui-prompt-body" style="display:none;margin-bottom:12px"></div>
+    <input id="ui-prompt-input" type="text" maxlength="64" autocomplete="off"
+      style="width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--fn);font-size:13px;padding:8px 10px;margin-bottom:20px"
+      onkeydown="if(event.key==='Enter'){event.preventDefault();uiPromptFinish(this.value);}">
+    <div class="ui-modal-actions">
+      <button type="button" class="sys-btn" id="ui-prompt-cancel" onclick="uiPromptFinish(null)" data-i18n="btn_cancel_lc">Cancel</button>
+      <button type="button" class="sys-btn teal" id="ui-prompt-ok" onclick="uiPromptFinish(document.getElementById('ui-prompt-input').value)" data-i18n="btn_save">Save</button>
+    </div>
+  </div>
+</div>
 <!-- QR Modal -->
 <div id="qr-modal" onclick="this.style.display='none'">
   <div id="qr-box" style="background:#ffffff;padding:20px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)"></div>
@@ -3236,10 +3251,51 @@ function uiConfirmFinish(ok){
   _uiConfirmResolve = null;
   if(r) r(!!ok);
 }
+
+let _uiPromptResolve = null;
+function uiPrompt(opts){
+  opts = opts || {};
+  return new Promise(resolve => {
+    if(_uiPromptResolve){ try{ _uiPromptResolve(null); }catch(e){} }
+    _uiPromptResolve = resolve;
+    const m = document.getElementById("ui-prompt-modal");
+    const title = document.getElementById("ui-prompt-title");
+    const body = document.getElementById("ui-prompt-body");
+    const inp = document.getElementById("ui-prompt-input");
+    const okBtn = document.getElementById("ui-prompt-ok");
+    const cancelBtn = document.getElementById("ui-prompt-cancel");
+    if(title) title.textContent = opts.title || t("txt_confirm_title");
+    if(body){
+      if(opts.body){ body.style.display = ""; body.textContent = opts.body; }
+      else { body.style.display = "none"; body.textContent = ""; }
+    }
+    if(cancelBtn) cancelBtn.textContent = t("btn_cancel_lc");
+    if(okBtn) okBtn.textContent = opts.okLabel || t("btn_save");
+    if(inp){
+      inp.value = opts.value == null ? "" : String(opts.value);
+      inp.maxLength = opts.maxLength || 64;
+      inp.placeholder = opts.placeholder || "";
+    }
+    if(m) m.style.display = "flex";
+    setTimeout(()=>{
+      if(!inp) return;
+      inp.focus();
+      inp.select();
+    }, 30);
+  });
+}
+function uiPromptFinish(value){
+  closeModal("ui-prompt-modal");
+  const r = _uiPromptResolve;
+  _uiPromptResolve = null;
+  if(r) r(value === null || value === undefined ? null : String(value));
+}
 document.addEventListener("keydown", e => {
   if(e.key !== "Escape") return;
-  const m = document.getElementById("ui-confirm-modal");
-  if(m && m.style.display === "flex") uiConfirmFinish(false);
+  const c = document.getElementById("ui-confirm-modal");
+  if(c && c.style.display === "flex"){ uiConfirmFinish(false); return; }
+  const p = document.getElementById("ui-prompt-modal");
+  if(p && p.style.display === "flex") uiPromptFinish(null);
 });
 
 async function doBackupDownload(){
@@ -3664,9 +3720,15 @@ async function chatRenameContact(addr){
   if(!addr) return;
   const c = chatContacts.find(x=>x.addr===addr);
   const current = c?.name || addr.slice(0,8);
-  const newName = prompt(t("title_chat_rename")+":", current);
+  const newName = await uiPrompt({
+    title: t("title_chat_rename"),
+    value: current,
+    maxLength: 64,
+    okLabel: t("btn_save")
+  });
   if(newName===null) return;
   const name = newName.trim() || addr.slice(0,8);
+  if(name === current) return;
   if(c) c.name = name;
   else chatContacts.push({addr, name});
   await _chatSaveContacts();
@@ -3693,7 +3755,7 @@ async function chatRemoveContact(addr, opts){
   const label = (c && c.name) ? c.name : addr.slice(0,8);
   if(!(opts && opts.skipConfirm)){
     if(!(await uiConfirm({
-      title: t("txt_confirm_title"),
+      title: t("title_chat_delete"),
       body: t("txt_chat_delete_confirm").replace("{name}", label),
       danger: true,
       okLabel: t("btn_remove")
