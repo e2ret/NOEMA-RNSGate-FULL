@@ -243,6 +243,16 @@ body{
 #chat-grid > *{min-height:0;min-width:0}
 #chat-contacts-list{min-height:0}
 .chat-ct{position:relative}
+.chat-ct-avatar{
+  position:relative;width:28px;height:28px;flex-shrink:0;border-radius:7px;overflow:visible
+}
+.chat-ct-avatar svg{width:28px;height:28px;border-radius:7px;display:block}
+.chat-ct-dot{
+  position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;
+  background:transparent;border:1.5px solid var(--mu);box-sizing:border-box
+}
+.chat-ct-dot.on{background:var(--gr);border-color:var(--bg)}
+.chat-ct-meta{font-size:9px;color:var(--mu);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-ct-actions{
   display:flex;gap:2px;align-items:center;flex-shrink:0;opacity:.55;transition:opacity .12s
 }
@@ -1322,7 +1332,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
 
     <!-- CHAT -->
     <div class="panel" id="panel-chat">
-      <div id="chat-grid" style="display:grid;grid-template-columns:220px minmax(0,1fr);flex:1;border:1px solid var(--bd);border-radius:8px;overflow:hidden;min-height:0">
+      <div id="chat-grid" style="display:grid;grid-template-columns:250px minmax(0,1fr);flex:1;border:1px solid var(--bd);border-radius:8px;overflow:hidden;min-height:0">
         <!-- Contacts list -->
         <div id="chat-contacts-pane" style="border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0;overflow:hidden">
           <div style="padding:10px 12px;border-bottom:1px solid var(--bd);display:flex;gap:6px;align-items:center;flex-shrink:0">
@@ -2551,6 +2561,8 @@ const I18N = {
     title_chat_fav: "Favorite", title_chat_unfav: "Remove from favorites",
     title_chat_rename: "Rename", title_chat_delete: "Delete contact",
     txt_chat_delete_confirm: "Delete contact “{name}” and its chat history on this gateway?",
+    txt_chat_last_msg: "Last message", txt_chat_last_announce: "Last announce / seen",
+    txt_rel_s: "{n}s ago", txt_rel_m: "{n}m ago", txt_rel_h: "{n}h ago", txt_rel_d: "{n}d ago",
     ph_attach_file: "Attach file", ph_emoji: "Emoji", ph_message: "Message...", btn_send: "Send",
     btn_reply: "Reply", btn_retry: "Retry", btn_delete_msg: "Delete", btn_block: "Block", txt_replying: "Replying",
     btn_log_refresh: "↻ Refresh", txt_auto: "Auto", btn_clear_view: "Clear view",
@@ -2799,6 +2811,8 @@ const I18N = {
     title_chat_fav: "В избранное", title_chat_unfav: "Убрать из избранного",
     title_chat_rename: "Переименовать", title_chat_delete: "Удалить контакт",
     txt_chat_delete_confirm: "Удалить контакт «{name}» и историю чата на этом шлюзе?",
+    txt_chat_last_msg: "Последнее сообщение", txt_chat_last_announce: "Последний анонс / видели",
+    txt_rel_s: "{n} сек. назад", txt_rel_m: "{n} мин. назад", txt_rel_h: "{n} ч. назад", txt_rel_d: "{n} дн. назад",
     ph_attach_file: "Прикрепить файл", ph_emoji: "Смайлики", ph_message: "Сообщение...", btn_send: "Отправить",
     btn_reply: "Ответить", btn_retry: "Повторить", btn_delete_msg: "Удалить", btn_block: "Блок", txt_replying: "Ответ",
     btn_log_refresh: "↻ Обновить", txt_auto: "Авто", btn_clear_view: "Очистить вид",
@@ -3851,6 +3865,34 @@ function _escAttr(s){
   return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
+function _fmtChatRel(ts){
+  if(!ts) return "";
+  const diff = Math.max(0, Math.floor(Date.now()/1000 - Number(ts)));
+  if(diff < 60) return t("txt_rel_s").replace("{n}", diff);
+  if(diff < 3600) return t("txt_rel_m").replace("{n}", Math.floor(diff/60));
+  if(diff < 86400) return t("txt_rel_h").replace("{n}", Math.floor(diff/3600));
+  return t("txt_rel_d").replace("{n}", Math.floor(diff/86400));
+}
+
+function chatIdenticonSvg(addr, size){
+  size = size || 28;
+  const hex = String(addr||"").replace(/[^0-9a-f]/gi,"").toLowerCase().padEnd(32,"0");
+  const hue = parseInt(hex.slice(0,6), 16) % 360;
+  const color = `hsl(${hue},58%,58%)`;
+  const bg = `hsl(${hue},28%,16%)`;
+  let cells = "";
+  for(let y=0;y<5;y++){
+    for(let x=0;x<3;x++){
+      const nibble = parseInt(hex[(y*3+x+6) % hex.length], 16);
+      if((nibble & 1) === 0) continue;
+      cells += `<rect x="${x}" y="${y}" width="1" height="1" fill="${color}"/>`;
+      const mx = 4-x;
+      if(mx !== x) cells += `<rect x="${mx}" y="${y}" width="1" height="1" fill="${color}"/>`;
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 5 5" aria-hidden="true" style="background:${bg}">${cells}</svg>`;
+}
+
 function renderChatContacts(){
   const el = document.getElementById("chat-contacts-list");
   if(!el) return;
@@ -3891,22 +3933,31 @@ function renderChatContacts(){
     el.innerHTML = html;
     return;
   }
-  const sorted = chatContacts.slice().sort((a,b) => (!!b.fav) - (!!a.fav) || String(a.name||a.addr).localeCompare(String(b.name||b.addr)));
+  const sorted = chatContacts.slice().sort((a,b) =>
+    (!!b.fav) - (!!a.fav) ||
+    (Number(b.last_ts||b.last_seen||0) - Number(a.last_ts||a.last_seen||0)) ||
+    String(a.name||a.addr).localeCompare(String(b.name||b.addr))
+  );
   html += sorted.map(c => {
     const unread = _contactUnread[c.addr] || 0;
     const badge = unread > 0 ? `<span style="background:#eaf9ff;color:#060a1a;border-radius:12px;padding:1px 5px;font-size:9px;margin-left:4px">${unread}</span>` : '';
     const active = chatMode === "dm" && chatCurrentAddr===c.addr;
     const favOn = !!c.fav;
     const name = c.name || c.addr.slice(0,8);
-    return `<div class="chat-ct${active?' is-active':''}" data-addr="${_escAttr(c.addr)}" data-name="${_escAttr(name)}" style="padding:9px 10px 9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${active?'var(--teal)':'transparent'};background:${active?'var(--s3)':'transparent'}">
-      <div style="display:flex;align-items:center;gap:6px">
+    const activityTs = Number(c.last_ts || c.last_seen || 0) || 0;
+    const rel = activityTs ? _fmtChatRel(activityTs) : "";
+    const relTitle = c.last_kind === "announce" ? t("txt_chat_last_announce") : t("txt_chat_last_msg");
+    const online = !!c.online;
+    return `<div class="chat-ct${active?' is-active':''}" data-addr="${_escAttr(c.addr)}" data-name="${_escAttr(name)}" style="padding:9px 8px 9px 10px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${active?'var(--teal)':'transparent'};background:${active?'var(--s3)':'transparent'}">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="chat-ct-avatar" title="${_escAttr(c.addr)}">${chatIdenticonSvg(c.addr, 28)}<span class="chat-ct-dot${online?' on':''}" title="${online?'online':'offline'}"></span></div>
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:4px">
             ${favOn?'<span style="color:var(--am);font-size:10px;line-height:1" aria-hidden="true">★</span>':''}
             <div style="font-size:12px;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(name)}</div>
             ${badge}
           </div>
-          <div style="font-size:9px;color:var(--mu);margin-top:2px;overflow:hidden;text-overflow:ellipsis">${esc(c.addr.slice(0,16))}…</div>
+          <div class="chat-ct-meta" title="${rel ? _escAttr(relTitle) : _escAttr(c.addr)}">${rel || (esc(c.addr.slice(0,16))+'…')}</div>
         </div>
         <div class="chat-ct-actions">
           <button type="button" class="chat-ct-btn fav${favOn?' on':''}" data-act="fav" title="${_escAttr(favOn?t('title_chat_unfav'):t('title_chat_fav'))}" aria-label="${_escAttr(favOn?t('title_chat_unfav'):t('title_chat_fav'))}">${favOn?'★':'☆'}</button>

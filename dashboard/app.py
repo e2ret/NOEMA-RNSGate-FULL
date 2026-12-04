@@ -3589,7 +3589,53 @@ def chat_hops(addr):
 
 @app.route("/api/chat/contacts")
 def chat_contacts():
-    return jsonify(_load_contacts())
+    """Contacts plus last chat activity and announce presence when known."""
+    contacts = _load_contacts()
+    hist = {}
+    try:
+        if os.path.exists(CHAT_FILE):
+            hist = _chat_json.load(open(CHAT_FILE, encoding="utf-8"))
+    except Exception:
+        hist = {}
+    now = _nt_time.time()
+    out = []
+    for c in contacts:
+        if not isinstance(c, dict):
+            continue
+        cc = dict(c)
+        addr = str(cc.get("addr") or "")
+        last_ts = 0
+        for m in (hist.get(addr) or []):
+            if not isinstance(m, dict):
+                continue
+            try:
+                last_ts = max(last_ts, int(m.get("ts") or 0))
+            except Exception:
+                pass
+        if last_ts:
+            cc["last_ts"] = last_ts
+            cc["last_kind"] = "chat"
+        node = None
+        try:
+            with _node_tracker_lock:
+                n = _node_tracker.get(addr)
+                if n is not None:
+                    node = dict(n)
+        except Exception:
+            node = None
+        if node:
+            try:
+                ls = int(node.get("last_seen") or 0)
+            except Exception:
+                ls = 0
+            if ls:
+                cc["last_seen"] = ls
+                cc["online"] = (now - ls) < 600
+                if not cc.get("last_ts"):
+                    cc["last_ts"] = ls
+                    cc["last_kind"] = "announce"
+        out.append(cc)
+    return jsonify(out)
 
 @app.route("/api/chat/contacts", methods=["POST"])
 def chat_contacts_save():

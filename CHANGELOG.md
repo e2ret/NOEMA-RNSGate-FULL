@@ -17,6 +17,7 @@
 - **Styled confirms everywhere.** Destructive and apply actions use the dashboard confirm dialog instead of the browser `confirm()` (chat, nodes, SDR, Nomadnet, RNS interfaces, profiles, discovery, wardrive).
 - **Unified modal style.** Backup, update, restore, reset, reboot, confirms, path and metric popups share the same rounded 16px card look.
 - **Contact row actions.** Favorite, rename and delete sit on each contact in the chat list (favorites sort to the top); header Remove/Rename buttons removed.
+- **Contact avatars & activity.** Chat list shows a generated icon from the LXMF address, online dot from recent announces, and relative last-message / last-seen time.
 
 
 ## 1.1.28
