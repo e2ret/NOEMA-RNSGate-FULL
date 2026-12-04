@@ -1341,7 +1341,11 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           </div>
           <div id="chat-contacts-list" style="flex:1;min-height:0;overflow-y:auto"></div>
           <div style="padding:8px 12px;border-top:1px solid var(--bd);flex-shrink:0">
-            <div style="font-size:10px;color:var(--mu);font-family:var(--fn);margin-bottom:4px" id="chat-my-addr">My address: —</div>
+            <div id="chat-my-addr" role="button" tabindex="0" title="Copy address"
+              style="font-size:10px;color:var(--mu);font-family:var(--fn);margin-bottom:4px;cursor:pointer;overflow-wrap:anywhere;user-select:none"
+              onclick="chatCopyMyAddr()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();chatCopyMyAddr();}">
+              <span data-i18n="txt_my_address">My address:</span> <span id="chat-my-addr-val" style="color:var(--teal)">—</span>
+            </div>
             <div style="display:flex;gap:4px">
               <input id="chat-display-name" type="text" placeholder="My name…" maxlength="64"
                 style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font-family:var(--fn);font-size:10px;padding:3px 6px"
@@ -2557,6 +2561,7 @@ const I18N = {
     opt_every_30min: "Every 30 min", opt_every_hour: "Every hour", opt_every_6h: "Every 6 hours",
     opt_every_day: "Every day", btn_apply: "APPLY",
     ph_lxmf_address: "LXMF address...", txt_select_contact: "Select a contact",
+    txt_my_address: "My address:", title_copy_my_address: "Copy my LXMF address",
     btn_remove: "Remove",
     title_chat_fav: "Favorite", title_chat_unfav: "Remove from favorites",
     title_chat_rename: "Rename", title_chat_delete: "Delete contact",
@@ -2807,6 +2812,7 @@ const I18N = {
     opt_every_30min: "Каждые 30 мин", opt_every_hour: "Каждый час", opt_every_6h: "Каждые 6 часов",
     opt_every_day: "Каждый день", btn_apply: "ПРИМЕНИТЬ",
     ph_lxmf_address: "LXMF адрес...", txt_select_contact: "Выберите контакт",
+    txt_my_address: "Мой адрес:", title_copy_my_address: "Скопировать мой LXMF-адрес",
     btn_remove: "Удалить",
     title_chat_fav: "В избранное", title_chat_unfav: "Убрать из избранного",
     title_chat_rename: "Переименовать", title_chat_delete: "Удалить контакт",
@@ -3791,13 +3797,29 @@ async function chatRemoveContact(addr, opts){
   renderChatContacts();
 }
 
+function setChatMyAddr(addr){
+  const val = document.getElementById("chat-my-addr-val");
+  const wrap = document.getElementById("chat-my-addr");
+  const a = (addr||"").trim();
+  if(val) val.textContent = a || "—";
+  if(wrap){
+    wrap.dataset.addr = a;
+    wrap.title = t("title_copy_my_address");
+  }
+}
+function chatCopyMyAddr(){
+  const wrap = document.getElementById("chat-my-addr");
+  const addr = (wrap && wrap.dataset.addr) || (document.getElementById("chat-my-addr-val")||{}).textContent || "";
+  if(!addr || addr === "—") return;
+  _copyToClipboard(addr);
+}
+
 async function loadChatPanel(){
   chatShowContacts();
   try{
     const r = await fetch(API+"/api/chat/address");
     const d = await r.json();
-    const el = document.getElementById("chat-my-addr");
-    if(el) el.textContent = "My address: " + (d.address||"—");
+    setChatMyAddr(d.address||"");
   }catch(e){}
   _loadChatDisplayName();
   await loadRoomSettings();
@@ -3853,7 +3875,7 @@ let _roomUnread = 0;
 async function loadChat(){
   const r = await fetch(API+"/api/chat/address");
   const d = await r.json();
-  if(d.address) document.getElementById("chat-my-addr").textContent = d.address;
+  setChatMyAddr(d.address||"");
   const cr = await fetch(API+"/api/chat/contacts");
   chatContacts = await cr.json();
   renderChatContacts();
@@ -6625,16 +6647,18 @@ function _renderNodesTable(){
 
 function _copyToClipboard(text){
   text=(text||'').trim(); if(!text) return;
+  const ok = ()=>toast(t("txt_copied"));
+  const fail = ()=>toast("Copy failed", false);
   const _do=()=>{
     const el=document.createElement('textarea');
     el.value=text; el.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0';
     document.body.appendChild(el); el.focus(); el.select();
-    try{ document.execCommand('copy'); toast('Copied!'); }
-    catch(e){ toast('Copy failed',false); }
+    try{ document.execCommand('copy'); ok(); }
+    catch(e){ fail(); }
     document.body.removeChild(el);
   };
   if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(text).then(()=>toast('Copied!')).catch(_do);
+    navigator.clipboard.writeText(text).then(ok).catch(_do);
   } else { _do(); }
 }
 function _copyHash(hash){ _copyToClipboard(hash); }
