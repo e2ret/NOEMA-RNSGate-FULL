@@ -1591,15 +1591,17 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               <div style="font-size:13px;color:var(--tx);margin-bottom:8px;line-height:1.45" data-i18n="txt_voice_host_how">You host. Copy this hash and send it to others. Then open a room with Talk Here and speak on the headset.</div>
               <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_voice_room_addr">Hash to share</div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-                <b id="voice-addr" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyAddr()">—</b>
+                <b id="voice-addr" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all;user-select:all" onclick="voiceCopyAddr()">—</b>
                 <button type="button" class="sys-btn" onclick="voiceCopyAddr()" data-i18n="btn_voice_copy_join">COPY</button>
+                <button type="button" class="sys-btn" onclick="voiceShowQrAddr()" data-i18n="btn_qr">QR</button>
               </div>
               <div style="padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">
                 <div style="font-size:13px;font-weight:700;color:var(--tx);margin-bottom:4px">📞 <span data-i18n="txt_voice_dialin">Voice dial-in</span></div>
                 <div style="font-size:11px;color:var(--mu);margin-bottom:8px;line-height:1.4" data-i18n="txt_addr_voice_dialin_desc">Phone / rnphone dial-in number. Callers land in the Talk room.</div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                  <b id="voice-dialin" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyDialin()">—</b>
+                  <b id="voice-dialin" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all;user-select:all" onclick="voiceCopyDialin()">—</b>
                   <button type="button" class="sys-btn" onclick="voiceCopyDialin()" data-i18n="btn_copy">COPY</button>
+                  <button type="button" class="sys-btn" onclick="voiceShowQrDialin()" data-i18n="btn_qr">QR</button>
                 </div>
               </div>
             </div>
@@ -1646,8 +1648,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               </div>
               <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_radio_call_id">Call ID</div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-                <b id="radio-call-id" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="radioCopyCall()">—</b>
+                <b id="radio-call-id" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all;user-select:all" onclick="radioCopyCall()">—</b>
                 <button type="button" class="sys-btn" onclick="radioCopyCall()" data-i18n="btn_copy">COPY</button>
+                <button type="button" class="sys-btn" onclick="radioShowQrCall()" data-i18n="btn_qr">QR</button>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
                 <button type="button" class="sys-btn teal" onclick="radioStart()" data-i18n="btn_radio_start">ON AIR</button>
@@ -2605,9 +2608,9 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
   </div>
 </div>
 <!-- QR Modal -->
-<div id="qr-modal" onclick="this.style.display='none'">
-  <div id="qr-box" style="background:#ffffff;padding:20px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)"></div>
-  <div style="color:#ffffff;font-size:12px;font-family:var(--fn)" id="qr-addr"></div>
+<div id="qr-modal" onclick="if(event.target===this)this.style.display='none'">
+  <div id="qr-box" style="background:#ffffff;padding:20px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)" onclick="event.stopPropagation()"></div>
+  <div style="color:#ffffff;font-size:12px;font-family:var(--mono);max-width:90vw;word-break:break-all;user-select:all;text-align:center;padding:0 12px" id="qr-addr" onclick="event.stopPropagation()"></div>
 </div>
 <script>
 const API="";
@@ -2763,6 +2766,8 @@ const I18N = {
     btn_voice_create: "CREATE ROOM", btn_bt_find: "FIND HEADSET", btn_bt_scan: "FIND HEADSET", btn_bt_unpair: "FORGET",
     toast_voice_room_created: "Room created — voice server restarted", toast_voice_room_deleted: "Room deleted",
     toast_copied: "Copied",
+    btn_qr: "QR",
+    txt_select_to_copy: "Select the text below and copy on the phone",
     nav_chat: "Chat", nav_logs: "Logs", nav_system: "System", nav_wardrive: "Wardrive map", wardrive_map_hint: "coverage points received by this gateway", wardrive_beacon_label: "Beacon hash", wardrive_beacon_ph: "paste from the phone", wardrive_beacon_apply: "Show", wardrive_beacon_clear: "All",
     wardrive_db_clear: "Clear DB", wardrive_db_clear_confirm: "Delete all coverage points from the wardrive database on this gateway?", wardrive_db_clear_done: "Deleted {n} points",
     nav_group_network: "Network", nav_group_monitoring: "Monitoring",
@@ -3095,6 +3100,8 @@ const I18N = {
     btn_voice_create: "СОЗДАТЬ КОМНАТУ", btn_bt_find: "НАЙТИ ГАРНИТУРУ", btn_bt_scan: "НАЙТИ ГАРНИТУРУ", btn_bt_unpair: "ЗАБЫТЬ",
     toast_voice_room_created: "Комната создана — голосовой сервер перезапущен", toast_voice_room_deleted: "Комната удалена",
     toast_copied: "Скопировано",
+    btn_qr: "QR",
+    txt_select_to_copy: "Выделите текст ниже и скопируйте на телефоне",
     nav_chat: "Чат", nav_logs: "Логи", nav_system: "Система", nav_wardrive: "Карта wardrive", wardrive_map_hint: "точки покрытия, принятые этим шлюзом", wardrive_beacon_label: "Адрес маяка", wardrive_beacon_ph: "вставьте с телефона", wardrive_beacon_apply: "Показать", wardrive_beacon_clear: "Все",
     wardrive_db_clear: "Очистить БД", wardrive_db_clear_confirm: "Удалить все точки покрытия из базы wardrive на этом шлюзе?", wardrive_db_clear_done: "Удалено точек: {n}",
     sec_quick_commands: "Быстрые команды", sec_maintenance: "Обслуживание", sec_system: "Система",
@@ -4193,15 +4200,52 @@ async function loadNodesMonitor(){
     </div>`).join("")||"—";
 }
 
-// QR
+// QR + clipboard (Mirror often has no shared clipboard with the Mac)
+function showQrText(text, label){
+  const raw = String(text || "").trim();
+  if(!raw || raw==="—") return;
+  const modal=document.getElementById("qr-modal");
+  if(!modal) return;
+  modal.style.display="flex";
+  const title = label ? (label + "\n" + raw) : raw;
+  document.getElementById("qr-addr").textContent=title;
+  // Raw payload so a phone QR reader pastes the hash / Call ID into Sideband
+  document.getElementById("qr-box").innerHTML=
+    `<img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(raw)}" alt="QR" style="width:240px;height:240px;border-radius:12px;background:#fff">`;
+}
 function showQR(){
   const addr=document.getElementById("lxmf-addr-lbl").textContent;
-  if(addr==="—")return;
+  if(!addr || addr==="—")return;
   const url=`https://lxmf.reticulum.io/?addr=${addr}`;
   const modal=document.getElementById("qr-modal");
   modal.style.display="flex";
   document.getElementById("qr-addr").textContent=addr;
   document.getElementById("qr-box").innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}" style="width:200px;height:200px;border-radius:12px">`;
+}
+function copyText(text, okMsg){
+  const a = String(text || "").trim();
+  if(!a || a==="—") return;
+  const done = ()=>toast(okMsg || t("toast_copied"));
+  const fail = ()=>{
+    // Last resort without shared clipboard: select on-screen text
+    try{
+      const sel = window.getSelection && window.getSelection();
+      const range = document.createRange();
+      const node = document.createElement("div");
+      node.textContent = a;
+      node.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:10000;padding:12px;background:#0b1220;color:var(--teal);font:14px var(--mono);word-break:break-all;border:1px solid var(--bd);border-radius:12px";
+      document.body.appendChild(node);
+      range.selectNodeContents(node);
+      sel.removeAllRanges(); sel.addRange(range);
+      toast(t("txt_select_to_copy"), false);
+      setTimeout(()=>{ try{ document.body.removeChild(node); }catch(e){} }, 8000);
+    }catch(e){ toast(String(e.message||e), false); }
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(a).then(done).catch(()=>fallbackCopy(a, done, fail));
+  } else {
+    fallbackCopy(a, done, fail);
+  }
 }
 
 // Addresses
@@ -4228,12 +4272,16 @@ function copyGroupAddr(){
     fallbackCopy(addr, doCopy);
   }
 }
-function fallbackCopy(text, cb){
+function fallbackCopy(text, cb, failCb){
   const ta=document.createElement("textarea");
   ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
-  document.body.appendChild(ta); ta.select();
-  try{ document.execCommand("copy"); cb&&cb(); }catch(e){}
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  let ok=false;
+  try{ ok = document.execCommand("copy"); }catch(e){ ok=false; }
   document.body.removeChild(ta);
+  if(ok) cb&&cb();
+  else if(failCb) failCb();
+  else cb&&cb();
 }
 
 function refreshAll(){
@@ -9927,9 +9975,10 @@ async function loadRadioPanel(){
   }catch(e){}
 }
 function radioCopyCall(){
-  const a = window._radioCallId || (document.getElementById("radio-call-id")||{}).textContent || "";
-  if(!a || a==="—") return;
-  navigator.clipboard.writeText(a).then(()=>toast(t("toast_copied"))).catch(()=>{});
+  copyText(window._radioCallId || (document.getElementById("radio-call-id")||{}).textContent || "");
+}
+function radioShowQrCall(){
+  showQrText(window._radioCallId || (document.getElementById("radio-call-id")||{}).textContent || "", t("txt_radio_call_id"));
 }
 function radioBody(){
   const name = ((document.getElementById("radio-name")||{}).value || "").trim() || "NOEMA Radio";
@@ -9968,19 +10017,21 @@ async function radioStop(){
 }
 
 function voiceCopyAddr(){
-  const a = window._voiceAddr || (document.getElementById("voice-addr")||{}).textContent || "";
-  if(!a || a==="—") return;
-  navigator.clipboard.writeText(a).then(()=>toast(t("toast_copied"))).catch(()=>{});
+  copyText(window._voiceAddr || (document.getElementById("voice-addr")||{}).textContent || "");
 }
 function voiceCopyDialin(){
-  const a = window._voiceDialin || (document.getElementById("voice-dialin")||{}).textContent || "";
-  if(!a || a==="—") return;
-  navigator.clipboard.writeText(a).then(()=>toast(t("toast_copied"))).catch(()=>{});
+  copyText(window._voiceDialin || (document.getElementById("voice-dialin")||{}).textContent || "");
+}
+function voiceShowQrAddr(){
+  showQrText(window._voiceAddr || (document.getElementById("voice-addr")||{}).textContent || "", t("txt_voice_room_addr"));
+}
+function voiceShowQrDialin(){
+  showQrText(window._voiceDialin || (document.getElementById("voice-dialin")||{}).textContent || "", t("txt_voice_dialin_addr"));
 }
 function voiceCopyJoin(name){
   const a = window._voiceAddr || "";
   if(!a || a==="—"){ toast(t("txt_voice_need_addr"), false); return; }
-  navigator.clipboard.writeText(a).then(()=>toast(t("toast_voice_join_copied"))).catch(()=>{});
+  copyText(a, t("toast_voice_join_copied"));
 }
 async function voiceRemoteConnect(){
   const hashEl = document.getElementById("voice-remote-hash");
