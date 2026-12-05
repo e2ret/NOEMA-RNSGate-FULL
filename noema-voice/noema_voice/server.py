@@ -694,11 +694,13 @@ class Server:
             if member.admitted:
                 self.broadcast({FIELD_USER_LEFT: member.member_id})
         if member.admitted:
-            RNS.log(
+            msg = (
                 f"{member.label()} left, {self.member_count()} on server "
-                f"(rejected {member.rejected_frames} frames, rate limited {member.limited_frames})",
-                RNS.LOG_NOTICE,
+                f"(rejected {member.rejected_frames} frames, rate limited {member.limited_frames})"
             )
+            RNS.log(msg, RNS.LOG_NOTICE)
+            if getattr(member, "bridge", None) is not None:
+                print(msg, flush=True)
 
     def add_bridge_member(self, bridge, identity, name, room, rtt=None):
         # Dial-iner's as members 
@@ -718,7 +720,9 @@ class Server:
                 return None, reason
             self.members[bridge] = member
             self.broadcast({FIELD_USER: member.as_user()})
-            RNS.log(f"{member.label()} joined {room.name} by phone, {self.member_count()} on server", RNS.LOG_NOTICE)
+            msg = f"{member.label()} joined {room.name} by phone, {self.member_count()} on server"
+            RNS.log(msg, RNS.LOG_NOTICE)
+            print(msg, flush=True)
             return member, None
 
     def deny_and_close(self, link, room_id, reason):
@@ -1035,6 +1039,24 @@ class Server:
             return
         self.deny_and_close(target.link, None, reason)
 
+    def hangup_phone_bridges(self, prefix):
+        """Force-drop connected dial-in bridge members matching hash/name prefix."""
+        prefix = str(prefix or "").strip().lower()
+        if len(prefix) < 4:
+            return 0
+        n = 0
+        with self.lock:
+            targets = list(self.members.values())
+        for member in targets:
+            if member.bridge is None:
+                continue
+            hx = member.identity.hash.hex().lower() if member.identity is not None else ""
+            name = (member.name or "").lower()
+            if (hx and (hx.startswith(prefix) or prefix in hx)) or (prefix in name):
+                self.kick(member, "hung up from gateway")
+                n += 1
+        return n
+
 
 ### DIAL-IN APPROVAL ###
     def dialin_members(self):
@@ -1052,6 +1074,9 @@ class Server:
             f"Phone call from {hex_hash} is waiting to join {self.dialin.room.name}. "
             f"Use /answer {hex_hash[:8]} to let it in or /reject {hex_hash[:8]} to turn it away."
         )
+        # Journal/stdout line for dashboard banner / Telegram / speaker ring
+        RNS.log(text, RNS.LOG_NOTICE)
+        print(text, flush=True)
         for member in self.dialin_members():
             self.send(member.link, {FIELD_NOTICE: text, FIELD_DIALIN: ["waiting", hex_hash]})
 
@@ -1079,11 +1104,11 @@ class Server:
             return
         if action in (DIALIN_ANSWER, DIALIN_REJECT):
             call = self.dialin.find_pending(argument)
-            if call is None:
-                self.notice(member, "no waiting phone call matches that")
-                return
-            hex_hash = call.identity.hash.hex()
             if action == DIALIN_ANSWER:
+                if call is None:
+                    self.notice(member, "no waiting phone call matches that")
+                    return
+                hex_hash = call.identity.hash.hex()
                 if not call.accept():
                     self.notice(member, f"The call from {hex_hash} could not be connected.")
                 elif member.operator:
@@ -1091,9 +1116,25 @@ class Server:
                     self.notice(member, f"Answered the call from {hex_hash}. That phone may now call in without asking.")
                 else:
                     self.notice(member, f"Answered the call from {hex_hash}.")
+                RNS.log(f"{member.label()}: {action} phone call from {hex_hash}", RNS.LOG_NOTICE)
             else:
-                call.decline()
-            RNS.log(f"{member.label()}: {action} phone call from {hex_hash}", RNS.LOG_NOTICE)
+                # Reject: pending waiters OR already-connected phone bridge
+                if call is not None:
+                    hex_hash = call.identity.hash.hex()
+                    call.decline()
+                    RNS.log(f"{member.label()}: {action} phone call from {hex_hash}", RNS.LOG_NOTICE)
+                    self.notice(member, f"Rejected the call from {hex_hash}.")
+                else:
+                    n = self.dialin.hangup_matching(argument)
+                    if n == 0:
+                        n = self.hangup_phone_bridges(argument)
+                    if n == 0 and not (argument or "").strip():
+                        n = self.dialin.hangup_all_active()
+                    if n == 0:
+                        self.notice(member, "no phone call matches that")
+                        return
+                    RNS.log(f"{member.label()}: hung up {n} dial-in call(s) ({argument!r})", RNS.LOG_NOTICE)
+                    self.notice(member, f"Hung up {n} phone call(s).")
         elif action in (DIALIN_ADD, DIALIN_REMOVE):
             if not member.operator:
                 self.notice(member, "only operators can pair or unpair phones")

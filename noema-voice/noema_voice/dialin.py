@@ -217,11 +217,13 @@ class Call:
             self.state = "ringing"
             self.signal(Signalling.STATUS_RINGING)
             RNS.log(f"Dial-in: {self.label()} ringing", RNS.LOG_NOTICE)
+            print(f"Dial-in: {self.label()} ringing", flush=True)
             threading.Timer(ANSWER_DELAY, self.answer).start()
             return
         self.state = "pending"
         self.signal(Signalling.STATUS_RINGING)
         RNS.log(f"Dial-in: {self.label()} is waiting for approval", RNS.LOG_NOTICE)
+        print(f"Dial-in: {self.label()} is waiting for approval", flush=True)
         threading.Timer(PENDING_TIMEOUT, self.pending_timeout).start()
         self.server.dialin_waiting(self)
 
@@ -290,6 +292,7 @@ class Call:
         if preferred is not None:
             self.signal(Signalling.PREFERRED_PROFILE + preferred)
         RNS.log(f"Dial-in: {self.label()} connected to {self.room.name} as {name}", RNS.LOG_NOTICE)
+        print(f"Dial-in: {self.label()} connected to {self.room.name} as {name}", flush=True)
         return True
 
     def handle_signals(self, signals):
@@ -480,10 +483,12 @@ class Call:
         if self.started_at:
             duration = int(time.time() - self.started_at)
             packets_out = self.feed.packets if self.feed else 0
-            RNS.log(
-                f"Dial-in: {self.label()} hung up after {duration} s, {self.injected_frames} frames in, {packets_out} out",
-                RNS.LOG_NOTICE,
+            msg = (
+                f"Dial-in: {self.label()} hung up after {duration} s, "
+                f"{self.injected_frames} frames in, {packets_out} out"
             )
+            RNS.log(msg, RNS.LOG_NOTICE)
+            print(msg, flush=True)
 
 
 class DialIn:
@@ -540,6 +545,30 @@ class DialIn:
         matches = [call for call in self.pending() if call.identity.hash.hex().startswith(prefix)]
         return matches[0] if len(matches) == 1 else None
 
+    def hangup_matching(self, prefix):
+        """Hang up pending OR already-connected dial-in calls matching a hash prefix."""
+        prefix = str(prefix or "").strip().lower()
+        if len(prefix) < 4:
+            return 0
+        n = 0
+        for call in list(self.calls.values()):
+            if call.identity is None or call.state == "ended":
+                continue
+            hx = call.identity.hash.hex().lower()
+            if hx.startswith(prefix) or prefix.startswith(hx[: max(4, min(16, len(prefix)))]):
+                call.hangup()
+                n += 1
+        return n
+
+    def hangup_all_active(self):
+        """Drop every live dial-in line (gateway hang-up)."""
+        n = 0
+        for call in list(self.calls.values()):
+            if call.state != "ended":
+                call.hangup()
+                n += 1
+        return n
+
     def incoming(self, link):
         with self.lock:
             if len(self.calls) >= MAX_CALLS:
@@ -554,6 +583,7 @@ class DialIn:
                 oldest.hangup()
             self.calls[link] = Call(self, link)
         RNS.log(f"Dialin: incoming call, {len(self.calls)} on the line", RNS.LOG_NOTICE)
+        print(f"Dialin: incoming call, {len(self.calls)} on the line", flush=True)
 
     def announce(self):
         self.destination.announce()

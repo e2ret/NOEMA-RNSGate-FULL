@@ -112,6 +112,7 @@ EOF
 }
 
 # Start PipeWire audio session for the process user (usually root on the gateway).
+# Restored from NOEMA-RNSGate-FULL — do not pkill/cold-restart aggressively.
 start_pipewire_session() {
   mkdir -p /run/user/0
   chmod 700 /run/user/0 2>/dev/null || true
@@ -277,6 +278,7 @@ print_scan_hits() {
 }
 
 # After RF connect: prefer HFP (mic+speaker) for Voice talk, not music-only A2DP.
+# Keep this SIMPLE — aggressive CVSD/USB/stream-move experiments broke duplex.
 bt_prefer_talk_profile() {
   local addr="$1"
   local card_mac sink src card prof
@@ -301,14 +303,18 @@ bt_prefer_talk_profile() {
   src="$(pactl list short sources 2>/dev/null | awk '/bluez_input\\./{print $2}' | head -1 || true)"
   if [ -n "$sink" ]; then
     pactl set-default-sink "$sink" >/dev/null 2>&1 || true
+    pactl set-sink-mute "$sink" 0 >/dev/null 2>&1 || true
     echo "Default speaker: $sink"
   fi
   if [ -n "$src" ]; then
     pactl set-default-source "$src" >/dev/null 2>&1 || true
+    pactl set-source-mute "$src" 0 >/dev/null 2>&1 || true
     echo "Default mic: $src"
   else
     echo "WARN: Bluetooth mic not up yet (A2DP music-only). Voice talk needs headset/HFP profile."
   fi
+  # Confirm — USB must not remain default while buds are on HFP
+  echo "Now: $(pactl info 2>/dev/null | awk -F': ' '/Default Sink|Default Source/{print}')"
   return 0
 }
 
@@ -395,12 +401,18 @@ case "$cmd" in
       apt-get remove -y -qq pulseaudio pulseaudio-module-bluetooth >/dev/null 2>&1 || true
       apt-get install -y -qq pipewire-audio pipewire-pulse wireplumber >/dev/null 2>&1 || true
     fi
+    # Drop experimental CVSD drop-ins that broke duplex for some buds
+    rm -f /etc/wireplumber/wireplumber.conf.d/51-noema-hfp-cvsd.conf 2>/dev/null || true
+    rm -f /root/.config/wireplumber/wireplumber.conf.d/51-noema-hfp-cvsd.conf 2>/dev/null || true
+    rm -f /etc/wireplumber/bluetooth.lua.d/51-noema-hfp-cvsd.lua 2>/dev/null || true
+    rm -f /root/.config/wireplumber/bluetooth.lua.d/51-noema-hfp-cvsd.lua 2>/dev/null || true
     start_pipewire_session || true
     systemctl restart bluetooth || true
     sleep 2
     ensure_bt_audio || true
     echo
     if pactl info >/dev/null 2>&1; then
+      pactl set-sink-mute @DEFAULT_SINK@ 0 >/dev/null 2>&1 || true
       echo "Sound server: $(pactl info 2>/dev/null | awk -F': ' '/Server Name/{print $2}')"
       echo "OK: sound ready for headset connect."
       exit 0

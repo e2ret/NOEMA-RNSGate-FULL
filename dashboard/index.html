@@ -465,6 +465,15 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
 }
 .chat-set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;align-items:stretch}
 .chat-set-card{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px;display:flex;flex-direction:column;height:100%;min-height:100%;box-sizing:border-box}
+.voice-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;align-items:stretch}
+.voice-col{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:100%}
+.voice-card{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;flex-direction:column;box-sizing:border-box;min-width:0;overflow:hidden}
+.voice-col > .voice-card:last-child{flex:1 1 auto}
+.voice-card-head{font-size:12px;font-weight:700;color:var(--tx);margin:0 0 10px;letter-spacing:.02em}
+.voice-card-body{min-width:0}
+@media(max-width:900px){
+  .voice-cols{grid-template-columns:1fr}
+}
 .chat-set-sub{font-size:12px;font-weight:700;color:var(--tx);margin:0 0 12px;letter-spacing:.02em}
 .chat-set-block{margin-bottom:14px}
 .chat-set-block:last-child{margin-bottom:0}
@@ -1511,98 +1520,130 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
     <!-- CONFIGS -->
     <div class="panel" id="panel-voice">
       <div class="section-lbl" data-i18n="sec_voice">Voice</div>
-      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-          <button class="sys-btn teal" onclick="voiceStart()" data-i18n="btn_start_caps">START</button>
-          <button class="sys-btn am" onclick="voiceStop()" data-i18n="btn_stop_caps">STOP</button>
-          <button class="sys-btn" onclick="loadVoicePanel()" data-i18n="btn_refresh">REFRESH</button>
+
+      <div id="voice-call-box" style="display:none;margin-bottom:14px;padding:12px;border:1px solid rgba(251,146,60,.55);border-radius:12px;background:rgba(251,146,60,.12)">
+        <div style="font-size:12px;font-weight:700;color:var(--am);letter-spacing:.04em;margin-bottom:6px" id="voice-call-title" data-i18n="txt_voice_call_in">INCOMING CALL</div>
+        <div style="font-size:13px;color:var(--tx);margin-bottom:10px" id="voice-call-detail">—</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="sys-btn teal" onclick="voiceDialinAnswer()" data-i18n="btn_voice_call_answer">ANSWER / JOIN TALK</button>
+          <button type="button" class="sys-btn rd" onclick="voiceDialinReject()" data-i18n="btn_voice_call_reject">REJECT</button>
         </div>
-        <div style="font-size:11px;color:var(--mu)">Status: <b id="voice-status" style="color:var(--tx)">—</b></div>
-        <div id="voice-call-box" style="display:none;margin-top:12px;padding:12px;border:1px solid rgba(251,146,60,.55);border-radius:10px;background:rgba(251,146,60,.12)">
-          <div style="font-size:12px;font-weight:700;color:var(--am);letter-spacing:.04em;margin-bottom:6px" id="voice-call-title" data-i18n="txt_voice_call_in">INCOMING CALL</div>
-          <div style="font-size:13px;color:var(--tx);margin-bottom:10px" id="voice-call-detail">—</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="sys-btn teal" onclick="voiceDialinAnswer()" data-i18n="btn_voice_call_answer">ANSWER / JOIN TALK</button>
-            <button type="button" class="sys-btn rd" onclick="voiceDialinReject()" data-i18n="btn_voice_call_reject">REJECT</button>
+      </div>
+      <div id="voice-local-box" style="display:none;margin-bottom:14px;padding:10px 12px;border:1px solid rgba(56,189,248,.35);border-radius:12px;background:rgba(56,189,248,.08)">
+        <div style="font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.04em;margin-bottom:4px" id="voice-local-title" data-i18n="txt_voice_local_on">IN A ROOM</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="min-width:0">
+            <div style="font-size:13px;color:var(--tx)" id="voice-local-room">—</div>
+            <div style="font-size:11px;color:var(--mu);font-family:var(--mono);margin-top:2px;word-break:break-all" id="voice-local-dest"></div>
           </div>
+          <button type="button" class="sys-btn rd" onclick="voiceLocalStop()" data-i18n="btn_voice_local_stop">HANG UP</button>
         </div>
-        <div id="voice-local-box" style="display:none;margin-top:12px;padding:10px 12px;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(56,189,248,.08)">
-          <div style="font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.04em;margin-bottom:4px" id="voice-local-title" data-i18n="txt_voice_local_on">IN A ROOM</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <div style="min-width:0">
-              <div style="font-size:13px;color:var(--tx)" id="voice-local-room">—</div>
-              <div style="font-size:11px;color:var(--mu);font-family:var(--mono);margin-top:2px;word-break:break-all" id="voice-local-dest"></div>
+      </div>
+
+      <div class="voice-cols">
+        <!-- MAIN -->
+        <div class="voice-col">
+          <div class="section-lbl" style="margin:0" data-i18n="sec_voice_main">Main</div>
+
+          <div class="voice-card">
+            <div class="voice-card-head" data-i18n="sec_voice_host">1. Your server (people join you)</div>
+            <div class="voice-card-body">
+              <div style="font-size:13px;color:var(--tx);margin-bottom:8px;line-height:1.45" data-i18n="txt_voice_host_how">You host. Copy this hash and send it to others. Then open a room with Talk Here and speak on the headset.</div>
+              <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_voice_room_addr">Hash to share</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+                <b id="voice-addr" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyAddr()">—</b>
+                <button type="button" class="sys-btn" onclick="voiceCopyAddr()" data-i18n="btn_voice_copy_join">COPY</button>
+              </div>
+              <div style="padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">
+                <div style="font-size:13px;font-weight:700;color:var(--tx);margin-bottom:4px">📞 <span data-i18n="txt_voice_dialin">Voice dial-in</span></div>
+                <div style="font-size:11px;color:var(--mu);margin-bottom:8px;line-height:1.4" data-i18n="txt_addr_voice_dialin_desc">Phone / rnphone dial-in number. Callers land in the Talk room.</div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <b id="voice-dialin" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyDialin()">—</b>
+                  <button type="button" class="sys-btn" onclick="voiceCopyDialin()" data-i18n="btn_copy">COPY</button>
+                </div>
+              </div>
             </div>
-            <button type="button" class="sys-btn rd" onclick="voiceLocalStop()" data-i18n="btn_voice_local_stop">HANG UP</button>
           </div>
-        </div>
-      </div>
 
-      <div class="section-lbl" data-i18n="sec_voice_host">1. Your server (people join you)</div>
-      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
-        <div style="font-size:13px;color:var(--tx);margin-bottom:8px;line-height:1.45" data-i18n="txt_voice_host_how">You host. Copy this hash and send it to others. Then open a room with Talk Here and speak on the headset.</div>
-        <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_voice_room_addr">Hash to share</div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
-          <b id="voice-addr" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyAddr()">—</b>
-          <button type="button" class="sys-btn" onclick="voiceCopyAddr()" data-i18n="btn_voice_copy_join">COPY</button>
-        </div>
-        <div style="padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">
-          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-            <div style="font-size:13px;font-weight:700;color:var(--tx)">📞 <span data-i18n="txt_voice_dialin">Voice dial-in</span></div>
-            <div style="font-size:11px;color:var(--mu)" data-i18n="txt_addr_voice_dialin_desc">Phone / rnphone dial-in number. Callers land in the Talk room.</div>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <b id="voice-dialin" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyDialin()">—</b>
-            <button type="button" class="sys-btn" onclick="voiceCopyDialin()" data-i18n="btn_copy">COPY</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-lbl" data-i18n="sec_voice_rooms">Your rooms</div>
-      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
-          <div style="font-size:12px;color:var(--mu)" data-i18n="txt_voice_rooms_hint">Talk Here = you enter that room on YOUR server with the headset.</div>
-          <button type="button" class="sys-btn teal" onclick="voiceOpenCreateModal()" data-i18n="btn_voice_create">CREATE ROOM</button>
-        </div>
-        <div id="voice-rooms-list"></div>
-      </div>
-
-      <div class="section-lbl" data-i18n="sec_voice_remote">2. Join someone else’s server</div>
-      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
-        <div style="font-size:13px;color:var(--tx);margin-bottom:10px;line-height:1.45" data-i18n="txt_voice_remote_hint">Only when you visit another host. Paste THEIR hash (not yours), pick room, Connect.</div>
-        <div style="display:grid;gap:8px;max-width:520px">
-          <input id="voice-remote-hash" class="voice-field" data-i18n-placeholder="ph_voice_remote_hash" placeholder="Their hash (not yours)" autocomplete="off" spellcheck="false">
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input id="voice-remote-room" class="voice-field" style="flex:1;min-width:120px" data-i18n-placeholder="ph_voice_remote_room" placeholder="Room (Talk)" value="Talk" autocomplete="off">
-            <input id="voice-remote-pass" class="voice-field" style="flex:1;min-width:120px" data-i18n-placeholder="ph_voice_remote_pass" placeholder="Password (optional)" autocomplete="off">
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="sys-btn teal" onclick="voiceRemoteConnect()" data-i18n="btn_voice_remote_connect">CONNECT</button>
-            <button type="button" class="sys-btn rd" onclick="voiceLocalStop()" data-i18n="btn_voice_local_stop">HANG UP</button>
-          </div>
-        </div>
-      </div>
-      <div class="section-lbl" data-i18n="sec_voice_bt">Bluetooth headset</div>
-      <div id="voice-bt-box" data-bt-ui="5" style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
-        <div id="voice-bt-link" style="display:none;margin-bottom:14px;padding:12px;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(56,189,248,.08)">
-          <div style="font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.04em;margin-bottom:6px" id="voice-bt-link-state" data-i18n="txt_voice_bt_connected">CONNECTED</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <div style="min-width:0">
-              <div id="voice-bt-link-name" style="font-size:15px;font-weight:700;color:var(--tx)">—</div>
-              <div id="voice-bt-link-mac" style="font-size:11px;color:var(--mu);font-family:var(--fn);margin-top:2px"></div>
+          <div class="voice-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+              <div class="voice-card-head" style="margin:0" data-i18n="sec_voice_rooms">Your rooms</div>
+              <button type="button" class="sys-btn teal" onclick="voiceOpenCreateModal()" data-i18n="btn_voice_create">CREATE ROOM</button>
             </div>
-            <button type="button" id="voice-bt-unpair-btn" class="sys-btn rd" onclick="voiceBtUnpair()" data-i18n="btn_bt_unpair">FORGET</button>
+            <div style="font-size:12px;color:var(--mu);margin-bottom:10px" data-i18n="txt_voice_rooms_hint">Talk Here = you enter that room on YOUR server with the headset.</div>
+            <div class="voice-card-body" id="voice-rooms-list"></div>
+          </div>
+
+          <div class="voice-card">
+            <div class="voice-card-head" data-i18n="sec_voice_remote">2. Join someone else’s server</div>
+            <div class="voice-card-body">
+              <div style="font-size:13px;color:var(--tx);margin-bottom:10px;line-height:1.45" data-i18n="txt_voice_remote_hint">Only when you visit another host. Paste THEIR hash (not yours), pick room, Connect.</div>
+              <div style="display:grid;gap:8px">
+                <input id="voice-remote-hash" class="voice-field" data-i18n-placeholder="ph_voice_remote_hash" placeholder="Their hash (not yours)" autocomplete="off" spellcheck="false">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <input id="voice-remote-room" class="voice-field" style="flex:1;min-width:120px" data-i18n-placeholder="ph_voice_remote_room" placeholder="Room (Talk)" value="Talk" autocomplete="off">
+                  <input id="voice-remote-pass" class="voice-field" style="flex:1;min-width:120px" data-i18n-placeholder="ph_voice_remote_pass" placeholder="Password (optional)" autocomplete="off">
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="sys-btn teal" onclick="voiceRemoteConnect()" data-i18n="btn_voice_remote_connect">CONNECT</button>
+                  <button type="button" class="sys-btn rd" onclick="voiceLocalStop()" data-i18n="btn_voice_local_stop">HANG UP</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div style="font-size:12px;color:var(--mu);margin-bottom:12px;line-height:1.45" data-i18n="txt_voice_bt_simple">Put the headset in pairing mode (LED blinks), then find it and tap it.</div>
-        <button type="button" id="voice-bt-scan-btn" class="sys-btn teal" style="width:100%;max-width:280px;margin-bottom:12px" onclick="voiceBtScan()" data-i18n="btn_bt_find">FIND HEADSET</button>
-        <div id="voice-bt-picks" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
-        <div id="voice-bt-msg" style="font-size:12px;color:var(--mu);min-height:1.2em"></div>
-        <input id="voice-bt-mac" type="hidden" value="">
-        <details style="margin-top:10px">
-          <summary style="font-size:11px;color:var(--mu);cursor:pointer" data-i18n="txt_voice_bt_log">Details</summary>
-          <pre id="voice-bt-out" style="margin-top:8px;font-size:10px;color:var(--mu);white-space:pre-wrap;max-height:200px;overflow:auto"></pre>
-        </details>
+
+        <!-- SETTINGS -->
+        <div class="voice-col">
+          <div class="section-lbl" style="margin:0" data-i18n="sec_voice_settings">Settings</div>
+
+          <div class="voice-card">
+            <div class="voice-card-head" data-i18n="sec_voice_service">Service</div>
+            <div class="voice-card-body">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <button class="sys-btn teal" onclick="voiceStart()" data-i18n="btn_start_caps">START</button>
+                <button class="sys-btn am" onclick="voiceStop()" data-i18n="btn_stop_caps">STOP</button>
+                <button class="sys-btn" onclick="loadVoicePanel()" data-i18n="btn_refresh">REFRESH</button>
+              </div>
+              <div style="font-size:11px;color:var(--mu)">Status: <b id="voice-status" style="color:var(--tx)">—</b></div>
+            </div>
+          </div>
+
+          <div class="voice-card" id="voice-bt-box" data-bt-ui="5">
+            <div class="voice-card-head" data-i18n="sec_voice_bt">Bluetooth headset</div>
+            <div class="voice-card-body">
+              <div id="voice-bt-link" style="display:none;margin-bottom:12px;padding:12px;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(56,189,248,.08)">
+                <div style="font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.04em;margin-bottom:6px" id="voice-bt-link-state" data-i18n="txt_voice_bt_connected">CONNECTED</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                  <div style="min-width:0">
+                    <div id="voice-bt-link-name" style="font-size:15px;font-weight:700;color:var(--tx)">—</div>
+                    <div id="voice-bt-link-mac" style="font-size:11px;color:var(--mu);font-family:var(--fn);margin-top:2px"></div>
+                  </div>
+                  <button type="button" id="voice-bt-unpair-btn" class="sys-btn rd" onclick="voiceBtUnpair()" data-i18n="btn_bt_unpair">FORGET</button>
+                </div>
+                <div id="voice-audio-box" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(56,189,248,.25)">
+                  <div style="font-size:12px;font-weight:700;color:var(--tx);margin-bottom:8px" data-i18n="txt_voice_volume">Listen volume</div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <input type="range" id="voice-vol" min="0" max="150" value="100" style="flex:1;min-width:140px" oninput="voiceVolPreview(this.value)" onchange="voiceVolSet(this.value)">
+                    <b id="voice-vol-lbl" style="min-width:3.5em;font-variant-numeric:tabular-nums">100%</b>
+                    <button type="button" class="sys-btn" onclick="voiceVolSet(100)">100%</button>
+                    <button type="button" class="sys-btn" onclick="voiceVolSet(150)">150%</button>
+                  </div>
+                  <div id="voice-vol-sink" style="font-size:11px;color:var(--mu);margin-top:6px;word-break:break-all"></div>
+                </div>
+              </div>
+              <div style="font-size:12px;color:var(--mu);margin-bottom:12px;line-height:1.45" data-i18n="txt_voice_bt_simple">Put the headset in pairing mode (LED blinks), then find it and tap it.</div>
+              <button type="button" id="voice-bt-scan-btn" class="sys-btn teal" style="width:100%;max-width:280px;margin-bottom:12px" onclick="voiceBtScan()" data-i18n="btn_bt_find">FIND HEADSET</button>
+              <div id="voice-bt-picks" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
+              <div id="voice-bt-msg" style="font-size:12px;color:var(--mu);min-height:1.2em"></div>
+              <input id="voice-bt-mac" type="hidden" value="">
+              <details style="margin-top:10px">
+                <summary style="font-size:11px;color:var(--mu);cursor:pointer" data-i18n="txt_voice_bt_log">Details</summary>
+                <pre id="voice-bt-out" style="margin-top:8px;font-size:10px;color:var(--mu);white-space:pre-wrap;max-height:160px;overflow:auto"></pre>
+              </details>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2340,6 +2381,9 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx);cursor:pointer">
             <input type="checkbox" id="tg-notify-chat" checked> <span data-i18n="txt_tg_chat_msgs">Chat messages</span>
           </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx);cursor:pointer">
+            <input type="checkbox" id="tg-notify-voice" checked> <span data-i18n="txt_tg_voice_calls">Voice calls</span>
+          </label>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
           <button class="sys-btn teal" onclick="saveTgSettings()" data-i18n="btn_save">Save</button>
@@ -2584,6 +2628,9 @@ const I18N = {
         nav_voice: "Voice", sec_voice: "Voice", sec_voice_rooms: "Rooms", sec_voice_bt: "Bluetooth headset",
     txt_voice_hint: "You host a voice server. Share your hash. Guests connect to you.",
     sec_voice_host: "1. Your server (people join you)",
+    sec_voice_main: "Main",
+    sec_voice_settings: "Settings",
+    sec_voice_service: "Service",
     txt_voice_host_how: "You host. Copy this hash and send it to others. Then open a room with Talk Here and speak on the headset.",
     txt_voice_bt_hint: "Put the headset in pairing mode, then find it.",
     txt_voice_bt_simple: "Put the headset in pairing mode (LED blinks), then find it and tap it.",
@@ -2611,7 +2658,7 @@ const I18N = {
     ph_voice_remote_hash: "Their hash (not yours)",
     ph_voice_remote_room: "Room (Talk)", ph_voice_remote_pass: "Password (optional)",
     btn_voice_remote_connect: "CONNECT",
-    txt_voice_create: "Create room", txt_voice_rooms_hint: "Talk Here = you enter that room on YOUR server with the headset.", txt_voice_ptt: "Push to talk",
+    txt_voice_create: "Create room", txt_voice_rooms_hint: "Talk Here = you enter that room on YOUR server with the headset.", txt_voice_volume: "Listen volume (USB/BT)", txt_voice_ptt: "Push to talk",
     btn_voice_copy_join: "COPY", btn_voice_local_talk: "TALK HERE", btn_voice_local_stop: "HANG UP",
     txt_voice_local_on: "IN A ROOM",
     txt_voice_local_remote: "ON SOMEONE ELSE’S SERVER",
@@ -2883,7 +2930,7 @@ const I18N = {
     th_component: "Component", th_installed: "Installed", th_latest: "Latest",
     txt_allowed_lxmf: "Allowed LXMF addresses", ph_hex_lxmf: "hex LXMF address",
     txt_bot_token: "Bot Token", txt_chat_id: "Chat ID",
-    txt_tg_bridge_msgs: "LXMF Bridge messages", txt_tg_chat_msgs: "Chat messages",
+    txt_tg_bridge_msgs: "LXMF Bridge messages", txt_tg_chat_msgs: "Chat messages", txt_tg_voice_calls: "Voice calls",
     btn_test: "Test", txt_enabled: "Enabled",
     txt_notif_sound: "Notification sound", txt_volume: "Volume", txt_sound_phone: "Plays from the phone speaker when a chat message arrives.", btn_add_lc: "Add",
     txt_hop: "hop", txt_hops: "hops", txt_hops_away: "away", txt_path_searching: "Looking for path…",
@@ -2906,6 +2953,9 @@ const I18N = {
         nav_voice: "Голос", sec_voice: "Голос", sec_voice_rooms: "Комнаты", sec_voice_bt: "Bluetooth-гарнитура",
     txt_voice_hint: "Ты хост голосового сервера. Отдай свой хэш — гости подключаются к тебе.",
     sec_voice_host: "1. Твой сервер (к тебе заходят)",
+    sec_voice_main: "Основное",
+    sec_voice_settings: "Настройки",
+    sec_voice_service: "Служба",
     txt_voice_host_how: "Ты хост. Скопируй хэш и отправь людям. Потом «Говорить здесь» у комнаты — и говори в гарнитуру.",
     txt_voice_bt_hint: "Режим сопряжения, затем найти гарнитуру.",
     txt_voice_bt_simple: "Включите режим сопряжения гарнитуры (мигает LED), нажмите «Найти» и выберите её в списке.",
@@ -2933,7 +2983,7 @@ const I18N = {
     ph_voice_remote_hash: "Их хэш (не свой)",
     ph_voice_remote_room: "Комната (Talk)", ph_voice_remote_pass: "Пароль (необязательно)",
     btn_voice_remote_connect: "ПОДКЛЮЧИТЬ",
-    txt_voice_create: "Создать комнату", txt_voice_rooms_hint: "«Говорить здесь» = ты входишь в эту комнату НА СВОЁМ сервере с гарнитурой.", txt_voice_ptt: "Рация (PTT)",
+    txt_voice_create: "Создать комнату", txt_voice_rooms_hint: "«Говорить здесь» = ты входишь в эту комнату НА СВОЁМ сервере с гарнитурой.", txt_voice_volume: "Громкость слуха (USB/BT)", txt_voice_ptt: "Рация (PTT)",
     btn_voice_copy_join: "КОПИРОВАТЬ", btn_voice_local_talk: "ГОВОРИТЬ ЗДЕСЬ", btn_voice_local_stop: "СБРОС",
     txt_voice_local_on: "В КОМНАТЕ",
     txt_voice_local_remote: "НА ЧУЖОМ СЕРВЕРЕ",
@@ -3203,7 +3253,7 @@ const I18N = {
     th_component: "Компонент", th_installed: "Установлено", th_latest: "Последняя",
     txt_allowed_lxmf: "Разрешённые LXMF-адреса", ph_hex_lxmf: "hex LXMF адрес",
     txt_bot_token: "Bot Token", txt_chat_id: "Chat ID",
-    txt_tg_bridge_msgs: "Сообщения LXMF Bridge", txt_tg_chat_msgs: "Сообщения чата",
+    txt_tg_bridge_msgs: "Сообщения LXMF Bridge", txt_tg_chat_msgs: "Сообщения чата", txt_tg_voice_calls: "Голосовой вызов",
     btn_test: "Тест", txt_enabled: "Включено",
     txt_notif_sound: "Звук уведомления", txt_volume: "Громкость", txt_sound_phone: "Играет из динамика телефона, когда в чат приходит сообщение.", btn_add_lc: "Добавить",
     txt_hop: "хоп", txt_hops: "хопов", txt_hops_away: "отсюда", txt_path_searching: "Ищем путь…",
@@ -4846,6 +4896,7 @@ async function loadTgSettings(){
     if(d.chat_id)   document.getElementById("tg-chatid").value = d.chat_id;
     if(document.getElementById("tg-notify-bridge")) document.getElementById("tg-notify-bridge").checked = d.notify_bridge !== false;
     if(document.getElementById("tg-notify-chat"))   document.getElementById("tg-notify-chat").checked   = d.notify_chat   !== false;
+    if(document.getElementById("tg-notify-voice"))  document.getElementById("tg-notify-voice").checked  = d.notify_voice  !== false;
     const st = document.getElementById("tg-status");
     if(d.enabled){ st.textContent="✓ "+t("txt_enabled"); st.style.display="inline"; }
   }catch(e){}
@@ -4890,7 +4941,8 @@ async function saveTgSettings(){
   try{
     const notify_bridge = document.getElementById("tg-notify-bridge")?.checked ?? true;
     const notify_chat   = document.getElementById("tg-notify-chat")?.checked ?? true;
-    const r = await fetch(API+"/api/telegram/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bot_token:token,chat_id:chatid,notify_bridge,notify_chat})});
+    const notify_voice  = document.getElementById("tg-notify-voice")?.checked ?? true;
+    const r = await fetch(API+"/api/telegram/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bot_token:token,chat_id:chatid,notify_bridge,notify_chat,notify_voice})});
     const d = await r.json();
     if(d.ok){ st.textContent="✓ Saved"; st.style.color="var(--teal)"; }
     else { st.textContent="✕ Error"; st.style.color="var(--rd)"; }
@@ -9421,6 +9473,7 @@ async function loadVoicePanel(){
     voiceRenderLocal(d.local || null);
     voiceRenderDialin(d.dialin_call || null);
     voiceRenderRooms(d.rooms || []);
+    voiceVolLoad();
     voiceBtRefresh();
     try{ if(window.Notification && Notification.permission === "default") Notification.requestPermission(); }catch(e){}
   }catch(e){
@@ -9456,8 +9509,10 @@ function voiceCallKey(d){
 function voiceCallWaitText(d){
   const room = (d && d.room) || "Talk";
   if(d && d.kind === "gateway"){
-    const who = (d.peers && d.peers.length && (d.peers[d.peers.length-1].label || d.peers[d.peers.length-1].caller)) || "";
-    return t("txt_voice_call_waiting_gw").replace("{room}", room) + (who ? (" · "+String(who).slice(0,16)) : "");
+    let who = (d.peers && d.peers.length && (d.peers[d.peers.length-1].label || d.peers[d.peers.length-1].name || d.peers[d.peers.length-1].caller)) || "";
+    who = String(who).replace(/^\[[0-9:\-\s.,]+\]\s*/g, "").trim();
+    if(/^gateway$/i.test(who) || !who) who = "";
+    return t("txt_voice_call_waiting_gw").replace("{room}", room) + (who ? (" · "+who.slice(0,16)) : "");
   }
   return t("txt_voice_call_waiting").replace("{room}", room)
     + (d && d.pending && d.pending.length ? (" · "+String(d.pending[d.pending.length-1]).slice(0,12)) : "");
@@ -9481,24 +9536,54 @@ function voiceNotifyCall(d){
     }catch(e){}
     try{ if(navigator.vibrate) navigator.vibrate([300,120,300,120,300]); }catch(e){}
   }
-  // Browser beep (also while banner stays up)
+  // Browser beep only while unanswered
+  if(!d.alerting || d.active) return;
   const now = Date.now();
-  if(d.alerting && (!window._voiceCallBeepAt || now - window._voiceCallBeepAt > 4000)){
+  if(!window._voiceCallBeepAt || now - window._voiceCallBeepAt > 4000){
     window._voiceCallBeepAt = now;
-    try{ if(typeof chatPlaySound === "function") chatPlaySound(); }catch(e){}
-  }else if(isNew){
     try{ if(typeof chatPlaySound === "function") chatPlaySound(); }catch(e){}
   }
 }
 function voiceRenderDialin(d){
+  // Server says ringing again → drop local "answered" latch (else no banner until F5)
+  if(d && d.alerting && !d.active){
+    window._voiceAnsweredUntil = 0;
+    window._voiceAnsweredCaller = "";
+    if(window._voiceCallNotified === "answered" || window._voiceCallNotified === "rejected"){
+      window._voiceCallNotified = "";
+    }
+    window._voiceCallBeepAt = 0;
+  }else if(d && window._voiceAnsweredUntil && Date.now() < window._voiceAnsweredUntil){
+    // After Answer — force silent UI only while server is NOT alerting a new ring
+    const ac = String(window._voiceAnsweredCaller || "");
+    d = Object.assign({}, d, {
+      alerting: false,
+      active: d.active || {caller: ac, label: ac || "phone", kind: "phone"},
+      pending: [],
+    });
+  }
+  // Call ended — drop local answered latch
+  if(d && !d.alerting && !d.active && !(d.pending&&d.pending.length) && !(d.peers&&d.peers.length)){
+    window._voiceAnsweredUntil = 0;
+    window._voiceAnsweredCaller = "";
+    if(window._voiceCallNotified === "answered" || window._voiceCallNotified === "rejected"){
+      window._voiceCallNotified = "";
+    }
+  }
   window._voiceDialinCall = d || null;
   const box = document.getElementById("voice-call-box");
   const title = document.getElementById("voice-call-title");
   const detail = document.getElementById("voice-call-detail");
   if(!box) return;
-  const show = !!(d && (d.alerting || d.active));
+  // After Reject — ignore server lag that re-shows the same ring
+  if(window._voiceCallSuppressUntil && Date.now() < window._voiceCallSuppressUntil){
+    box.style.display = "none";
+    return;
+  }
+  // Ring UI only while unanswered — hide as soon as we're in the call
+  const show = !!(d && d.alerting && !d.active);
   box.style.display = show ? "block" : "none";
-  if(!show){ window._voiceCallNotified = ""; return; }
+  if(!show){ window._voiceDialinCall = d || null; return; }
   const room = d.room || "Talk";
   if(title) title.textContent = (d.alerting || !d.active) ? t("txt_voice_call_in") : t("txt_voice_call_active");
   if(detail){
@@ -9510,6 +9595,11 @@ function voiceRenderDialin(d){
 }
 async function voiceDialinPoll(){
   try{
+    if(window._voiceCallSuppressUntil && Date.now() < window._voiceCallSuppressUntil){
+      const box = document.getElementById("voice-call-box");
+      if(box) box.style.display = "none";
+      return;
+    }
     const d = await fetch(API+"/api/voice/dialin").then(r=>r.json());
     voiceRenderDialin(d);
   }catch(e){}
@@ -9525,6 +9615,15 @@ function voiceCallCallerId(){
   return "";
 }
 async function voiceDialinAnswer(){
+  // Hide ring UI immediately — backend latch may lag one poll
+  try{
+    const box = document.getElementById("voice-call-box");
+    if(box) box.style.display = "none";
+    window._voiceCallNotified = "answered";
+    window._voiceCallBeepAt = Date.now() + 600000;
+    window._voiceAnsweredUntil = Date.now() + 180000; // 3 min max — new ring from server clears sooner
+    window._voiceAnsweredCaller = voiceCallCallerId();
+  }catch(e){}
   try{
     const caller = voiceCallCallerId();
     const r = await fetch(API+"/api/voice/dialin/answer",{
@@ -9534,33 +9633,81 @@ async function voiceDialinAnswer(){
     const d = await r.json().catch(()=>({}));
     if(!r.ok || !d.ok){ toast((d && d.error) || ("HTTP "+r.status), false); return; }
     toast(t("toast_voice_call_answered"));
+    voiceRenderDialin({alerting:false, active:d.dialin&&d.dialin.active||{caller}, pending:[], peers:[], kind:"phone"});
     loadVoicePanel();
   }catch(e){ toast(String(e.message||e), false); }
 }
 async function voiceDialinReject(){
-  // Hide immediately — journal can lag and re-show the same peer
+  // Hide immediately and keep hidden — journal/server lag must not re-open banner
   try{
     const box = document.getElementById("voice-call-box");
     if(box) box.style.display = "none";
-    window._voiceCallNotified = "";
+    window._voiceCallNotified = "rejected";
+    window._voiceCallBeepAt = Date.now() + 600000;
+    window._voiceCallSuppressUntil = Date.now() + 120000;
     window._voiceDialinCall = null;
   }catch(e){}
   try{
     const caller = voiceCallCallerId();
-    const r = await fetch(API+"/api/voice/dialin/reject",{
+    let r = await fetch(API+"/api/voice/dialin/reject",{
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({caller})
     });
-    const d = await r.json().catch(()=>({}));
-    if(!r.ok || !d.ok){ toast((d && d.error) || ("HTTP "+r.status), false); return; }
-    toast(t("toast_voice_call_rejected"));
-    voiceRenderDialin(d.dialin || {alerting:false, active:null});
+    let d = await r.json().catch(()=>({}));
+    try{
+      await fetch(API+"/api/voice/dialin/clear",{
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({caller})
+      });
+    }catch(e2){}
+    if(!r.ok || !d.ok){ toast((d && d.error) || ("HTTP "+r.status), false); }
+    else toast(t("toast_voice_call_rejected"));
+    voiceRenderDialin({alerting:false, active:null, pending:[], peers:[], kind:"none"});
   }catch(e){ toast(String(e.message||e), false); }
 }
 if(!window._voiceDialinTimer){
   // Poll even outside Voice tab so browser notification can fire
   window._voiceDialinTimer = setInterval(voiceDialinPoll, 3000);
   setTimeout(voiceDialinPoll, 1500);
+}
+function voiceVolPreview(v){
+  const lbl = document.getElementById("voice-vol-lbl");
+  if(lbl) lbl.textContent = String(v)+"%" ;
+}
+async function voiceVolLoad(){
+  try{
+    const d = await fetch(API+"/api/voice/audio").then(r=>r.json());
+    const sl = document.getElementById("voice-vol");
+    const lbl = document.getElementById("voice-vol-lbl");
+    const sink = document.getElementById("voice-vol-sink");
+    const vol = Math.max(0, Math.min(150, parseInt(d.volume||0,10)||0));
+    if(sl) sl.value = String(vol);
+    if(lbl) lbl.textContent = vol+"%";
+    if(sink){
+      const name = (d.sink||"").replace(/^bluez_output\./, "BT ").replace(/^alsa_output\./, "").replace(/_/g, ":");
+      sink.textContent = name ? ((d.muted?"MUTE · ":"")+name) : "";
+    }
+  }catch(e){}
+}
+async function voiceVolSet(v){
+  const vol = Math.max(0, Math.min(150, parseInt(v,10)||0));
+  voiceVolPreview(vol);
+  try{
+    const d = await fetch(API+"/api/voice/audio",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({volume: vol, mute: false})
+    }).then(r=>r.json());
+    const sl = document.getElementById("voice-vol");
+    const lbl = document.getElementById("voice-vol-lbl");
+    const sink = document.getElementById("voice-vol-sink");
+    const got = Math.max(0, Math.min(150, parseInt(d.volume||vol,10)||vol));
+    if(sl) sl.value = String(got);
+    if(lbl) lbl.textContent = got+"%";
+    if(sink){
+      const name = (d.sink||"").replace(/^bluez_output\./, "BT ").replace(/^alsa_output\./, "").replace(/_/g, ":");
+      sink.textContent = name ? ((d.muted?"MUTE · ":"")+name) : "";
+    }
+  }catch(e){ toast(String(e.message||e), false); }
 }
 function voiceRenderRooms(rooms){
   const box = document.getElementById("voice-rooms-list");
@@ -9828,8 +9975,10 @@ async function voiceBtRefresh(){
   try{
     const d=await fetch(API+"/api/voice/bt/status").then(r=>r.json());
     voiceBtApplyResult(d);
-    if(d.connected||(d.paired&&d.paired.length)) voiceBtRenderLink(d);
-    else{
+    if(d.connected||(d.paired&&d.paired.length)){
+      voiceBtRenderLink(d);
+      if(d.connected) voiceVolLoad();
+    }else{
       const box=document.getElementById("voice-bt-link");
       if(box) box.style.display="none";
       window._voiceBtLink=null;

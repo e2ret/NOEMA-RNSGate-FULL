@@ -52,10 +52,65 @@ for d in "${DIRS[@]}"; do
   [ -f "$HERE/dashboard/patch_voice_ui.py" ] && cp -f "$HERE/dashboard/patch_voice_ui.py" "$d/patch_voice_ui.py" || true
 done
 
+echo "→ patch noema-voice (stdout dial-in lines + hangup on /reject)"
+VOICE_SRC="$HERE/noema-voice/noema_voice"
+if [ -d "$VOICE_SRC" ]; then
+  for site in \
+    /root/NOEMA-RNSGate-FULL/.venv/lib/python*/site-packages/noema_voice \
+    /root/NOEMA-RNSGate/.venv/lib/python*/site-packages/noema_voice \
+    "${HOME}/NOEMA-RNSGate-FULL/.venv/lib/python*/site-packages/noema_voice"
+  do
+    for d in $site; do
+      [ -d "$d" ] || continue
+      echo "   $d"
+      cp -f "$VOICE_SRC/dialin.py" "$d/dialin.py"
+      cp -f "$VOICE_SRC/server.py" "$d/server.py"
+    done
+  done
+  systemctl restart noema-voice 2>/dev/null || true
+fi
+
 echo "→ ensure Bluetooth audio stack"
 /usr/local/bin/noema-bt-headset.sh fix-audio || true
 
 echo "→ restart dashboard"
+# Clear sticky call-mute so new calls alert again after deploy
+python3 - <<'PYCLR' || true
+import json, os
+candidates = [
+    os.path.expanduser("~/dashboard/noema-voice-state/dialin-ui.json"),
+    "/root/dashboard/noema-voice-state/dialin-ui.json",
+]
+for path in candidates:
+    if not os.path.isfile(path):
+        continue
+    try:
+        d = json.load(open(path))
+    except Exception:
+        d = {}
+    d.pop("suppress_until", None)
+    # Hard reset — no leftover mute / snooze / answered latch
+    json.dump({
+        "dismissed": {},
+        "muted": {},
+        "notified_key": "",
+        "notified_caller": "",
+        "notified_ts": 0,
+        "answered_caller": "",
+        "answered_ts": 0,
+        "beep_count": 0,
+        "snooze_caller": "",
+        "snooze_ts": 0,
+        "ring_caller": "",
+        "ring_since": 0,
+        "force_alert": "",
+        "force_alert_ts": 0,
+        "suppressed": {},
+        "call_ev": {},
+    }, open(path, "w"))
+    print("wiped dialin-ui state:", path)
+PYCLR
+
 systemctl restart dashboard 2>/dev/null || systemctl restart noema-dashboard 2>/dev/null || true
 sleep 1
 
