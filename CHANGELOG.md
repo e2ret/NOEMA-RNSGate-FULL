@@ -8,6 +8,7 @@
 ### Fixed (upgrade path)
 - **Update NOEMA** installs Radio deps (`lxst`, `ffmpeg`), writes `noema-radio.service`, seeds settings — same as Voice/wardrive via `post-update.sh`.
 - Boot heal runs `post-update.sh` if `radio-lxst` is present but the unit is missing.
+- **Voice on phone.** Room rows no longer squeeze the join hash into one character per line; buttons stack under the room on narrow screens.
 
 ### Notes
 - First ON AIR can take several minutes (RNS stamps, CPU high once); later starts are fast.

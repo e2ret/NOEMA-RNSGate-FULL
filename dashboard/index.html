@@ -470,9 +470,26 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
 .voice-card{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;flex-direction:column;box-sizing:border-box;min-width:0;overflow:hidden}
 .voice-col > .voice-card:last-child{flex:1 1 auto}
 .voice-card-head{font-size:12px;font-weight:700;color:var(--tx);margin:0 0 10px;letter-spacing:.02em}
-.voice-card-body{min-width:0}
+.voice-card-body{min-width:0;overflow:hidden}
+.voice-room-row{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap;min-width:0
+}
+.voice-room-meta{min-width:0;flex:1 1 140px;overflow:hidden}
+.voice-room-meta .voice-room-join{
+  font-size:11px;color:var(--teal);margin-top:4px;font-family:var(--mono);
+  word-break:break-all;overflow-wrap:anywhere;line-height:1.35
+}
+.voice-room-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 @media(max-width:900px){
   .voice-cols{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .voice-room-row{flex-direction:column;align-items:stretch}
+  .voice-room-meta{flex:1 1 auto;width:100%}
+  .voice-room-actions{justify-content:flex-start;width:100%}
+  #panel-voice .voice-card{padding:12px}
+  #voice-addr,#voice-dialin,#radio-call-id{display:block;max-width:100%}
 }
 .chat-set-sub{font-size:12px;font-weight:700;color:var(--tx);margin:0 0 12px;letter-spacing:.02em}
 .chat-set-block{margin-bottom:14px}
@@ -9810,21 +9827,22 @@ function voiceRenderRooms(rooms){
     if(r.password) bits.push(t("txt_voice_locked"));
     if(r.ptt) bits.push("PTT");
     bits.push((r.max_members != null ? r.max_members : "—") + " " + t("txt_voice_seats"));
-    const desc = r.description ? `<div style="font-size:11px;color:var(--mu);margin-top:2px">${esc(r.description)}</div>` : "";
+    const desc = r.description ? `<div style="font-size:11px;color:var(--mu);margin-top:2px;word-break:break-word">${esc(r.description)}</div>` : "";
+    // Hash already shown above (Hash to share); keep a short join hint without squeezing the row
     const joinLine = addr
-      ? `<div style="font-size:11px;color:var(--teal);margin-top:4px;font-family:var(--mono);word-break:break-all">${esc(addr)} → ${esc(name)}</div>`
+      ? `<div class="voice-room-join">${esc(addr.slice(0, 8))}… → ${esc(name)}</div>`
       : "";
     const talking = localRoom && localRoom.toLowerCase() === String(name).toLowerCase();
     const talkBtn = talking
       ? `<button type="button" class="sys-btn rd" onclick="voiceLocalStop()">${esc(t("btn_voice_local_stop"))}</button>`
       : `<button type="button" class="sys-btn teal" data-voice-room="${esc(name)}" onclick="voiceLocalStart(this.getAttribute('data-voice-room'))">${esc(t("btn_voice_local_talk"))}</button>`;
-    return `<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)">
-      <div style="min-width:0">
-        <div style="font-size:13px;font-weight:600;color:var(--tx)">${esc(name)}${talking ? ' · <span style="color:var(--teal)">ON</span>' : ""}</div>
-        <div style="font-size:11px;color:var(--mu);margin-top:2px">${esc(bits.join(" · "))}</div>
+    return `<div class="voice-room-row">
+      <div class="voice-room-meta">
+        <div style="font-size:13px;font-weight:600;color:var(--tx);word-break:break-word">${esc(name)}${talking ? ' · <span style="color:var(--teal)">ON</span>' : ""}</div>
+        <div style="font-size:11px;color:var(--mu);margin-top:2px;word-break:break-word">${esc(bits.join(" · "))}</div>
         ${desc}${joinLine}
       </div>
-      <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end">
+      <div class="voice-room-actions">
         ${talkBtn}
         <button type="button" class="sys-btn" data-voice-room="${esc(name)}" onclick="voiceCopyJoin(this.getAttribute('data-voice-room'))">${esc(t("btn_voice_copy_join"))}</button>
         <button type="button" class="sys-btn rd" data-voice-room="${esc(name)}" onclick="voiceDeleteRoom(this.getAttribute('data-voice-room'))" title="${esc(t("btn_delete"))}"><span class="b-i">×</span><span class="b-t"> ${esc(t("btn_delete"))}</span></button>
