@@ -995,6 +995,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           line#mg-l-mqtt.off ~ .mg-wave-mqtt,
           line#mg-l-i2p.off ~ .mg-wave-i2p,
           line#mg-l-voice.off ~ .mg-wave-voice,
+          line#mg-l-radio.off ~ .mg-wave-radio,
           line#mg-l-rb.off ~ .mg-wave-rb,
           line#mg-l-nn.off ~ .mg-wave-nn,
           line#mg-l-rns.off ~ .mg-wave-rns { opacity: 0; }
@@ -1042,6 +1043,16 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               <stop offset="-0.15" stop-color="var(--teal)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
             </linearGradient>
+            <linearGradient id="mg-wg-radio" gradientUnits="userSpaceOnUse" x1="376.0" y1="261.9" x2="461.8" y2="333.8">
+              <stop offset="-0.35" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--pink)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
+            </linearGradient>
+            <linearGradient id="mg-wg-radio-r" gradientUnits="userSpaceOnUse" x1="461.8" y1="333.8" x2="376.0" y2="261.9">
+              <stop offset="-0.35" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--pink)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
+            </linearGradient>
             <linearGradient id="mg-wg-rb" gradientUnits="userSpaceOnUse" x1="335.2" y1="270.6" x2="286.7" y2="371.5">
               <stop offset="-0.35" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--sky)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
@@ -1079,6 +1090,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           <line id="mg-l-mqtt" x1="376.6" y1="218.8" x2="464.1" y2="149.0" class="mg-flow" stroke="var(--purple)" stroke-width="1.5"/>
           <line id="mg-l-i2p" x1="383.1" y1="247.6" x2="492.3" y2="272.5" class="mg-flow" stroke="var(--gr)" stroke-width="1.5"/>
           <line id="mg-l-voice" x1="364.8" y1="270.6" x2="413.3" y2="371.5" class="mg-flow" stroke="var(--teal)" stroke-width="1.5"/>
+          <line id="mg-l-radio" x1="376.0" y1="261.9" x2="461.8" y2="333.8" class="mg-flow" stroke="var(--pink)" stroke-width="1.5"/>
           <line id="mg-l-rb" x1="335.2" y1="270.6" x2="286.7" y2="371.5" class="mg-flow" stroke="var(--sky)" stroke-width="1.5"/>
           <line id="mg-l-nn" x1="316.9" y1="247.6" x2="207.7" y2="272.5" class="mg-flow" stroke="var(--indigo)" stroke-width="1.5"/>
           <line id="mg-l-rns" x1="323.4" y1="218.8" x2="235.9" y2="149.0" class="mg-flow" stroke="var(--bl)" stroke-width="1.5"/>
@@ -1092,6 +1104,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           <line class="mg-wave mg-wave-i2p" x1="383.1" y1="247.6" x2="492.3" y2="272.5" stroke="url(#mg-wg-i2p-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
           <line class="mg-wave mg-wave-voice" x1="364.8" y1="270.6" x2="413.3" y2="371.5" stroke="url(#mg-wg-voice)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
           <line class="mg-wave mg-wave-voice" x1="364.8" y1="270.6" x2="413.3" y2="371.5" stroke="url(#mg-wg-voice-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
+          <line class="mg-wave mg-wave-radio" x1="376.0" y1="261.9" x2="461.8" y2="333.8" stroke="url(#mg-wg-radio)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
+          <line class="mg-wave mg-wave-radio" x1="376.0" y1="261.9" x2="461.8" y2="333.8" stroke="url(#mg-wg-radio-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
           <line class="mg-wave mg-wave-rb" x1="335.2" y1="270.6" x2="286.7" y2="371.5" stroke="url(#mg-wg-rb)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
           <line class="mg-wave mg-wave-rb" x1="335.2" y1="270.6" x2="286.7" y2="371.5" stroke="url(#mg-wg-rb-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
           <line class="mg-wave mg-wave-nn" x1="316.9" y1="247.6" x2="207.7" y2="272.5" stroke="url(#mg-wg-nn)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
@@ -1103,6 +1117,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           <text x="364.0" y="150.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--am)" text-anchor="middle">LoRa</text>
           <text x="429.1" y="194.8" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--purple)" text-anchor="middle">MQTT</text>
           <text x="434.6" y="273.7" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--gr)" text-anchor="middle">I2P</text>
+          <text x="426.9" y="301.9" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--pink)" text-anchor="middle">Radio</text>
           <text x="376.4" y="327.2" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--teal)" text-anchor="middle">Voice</text>
           <text x="298.3" y="315.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--sky)" text-anchor="middle">Browser</text>
           <text x="259.1" y="246.4" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--indigo)" text-anchor="middle">Nomadnet</text>
@@ -1144,6 +1159,13 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
             <text x="422.9" y="396.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--teal)" text-anchor="middle">VO</text>
             <text x="422.9" y="429.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">Voice</text>
             <text x="422.9" y="443.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--teal)" text-anchor="middle" id="mg-voice-status">noema-voice · —</text>
+          </g>
+          <g class="mg-nc" id="mg-n-radio">
+            <circle cx="478.7" cy="348.0" r="26" fill="none" stroke="var(--pink)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.65s"/>
+            <circle cx="478.7" cy="348.0" r="22" fill="var(--s3)" stroke="var(--pink)" stroke-width="2"/>
+            <text x="478.7" y="353.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--pink)" text-anchor="middle">RD</text>
+            <text x="506.7" y="342.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">Radio</text>
+            <text x="506.7" y="358.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--pink)" text-anchor="start" id="mg-radio-status">noema-radio · —</text>
           </g>
           <g class="mg-nc" id="mg-n-rb">
             <circle cx="277.1" cy="391.4" r="26" fill="none" stroke="var(--sky)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.8s"/>
@@ -1486,6 +1508,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               <option value="wardrive_bot">wardrive_bot</option>
               <option value="wardrive_map">wardrive_map</option>
               <option value="noema-voice">noema-voice</option>
+              <option value="noema-radio">noema-radio</option>
             </select>
             <button class="sys-btn" onclick="loadLogs()" data-i18n="btn_log_refresh">↻ Refresh</button>
             <label style="font-size:11px;color:var(--mu);display:flex;align-items:center;gap:4px">
@@ -1589,6 +1612,33 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
                   <button type="button" class="sys-btn rd" onclick="voiceLocalStop()" data-i18n="btn_voice_local_stop">HANG UP</button>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div class="voice-card" id="voice-radio-box">
+            <div class="voice-card-head" data-i18n="sec_voice_radio">3. Radio (LXST station)</div>
+            <div class="voice-card-body">
+              <div style="font-size:13px;color:var(--tx);margin-bottom:10px;line-height:1.45" data-i18n="txt_voice_radio_hint">Broadcast a stream URL as an LXST call. Listeners dial the Call ID from Sideband / rnphone (SHQ, half duplex) or radio-lxst player.</div>
+              <div style="display:grid;gap:8px;margin-bottom:10px">
+                <input id="radio-name" class="voice-field" data-i18n-placeholder="ph_radio_name" placeholder="Station name" autocomplete="off">
+                <input id="radio-url" class="voice-field" data-i18n-placeholder="ph_radio_url" placeholder="https://…/stream.mp3" autocomplete="off" spellcheck="false">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <label style="font-size:11px;color:var(--mu)" data-i18n="txt_radio_slots">Slots</label>
+                  <input id="radio-slots" class="voice-field" type="number" min="0" max="32" value="4" style="width:72px">
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_radio_call_id">Call ID</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+                <b id="radio-call-id" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="radioCopyCall()">—</b>
+                <button type="button" class="sys-btn" onclick="radioCopyCall()" data-i18n="btn_copy">COPY</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <button type="button" class="sys-btn teal" onclick="radioStart()" data-i18n="btn_radio_start">ON AIR</button>
+                <button type="button" class="sys-btn rd" onclick="radioStop()" data-i18n="btn_radio_stop">OFF AIR</button>
+                <button type="button" class="sys-btn" onclick="loadRadioPanel()" data-i18n="btn_refresh">REFRESH</button>
+              </div>
+              <div style="font-size:11px;color:var(--mu)">Status: <b id="radio-status" style="color:var(--tx)">—</b> · ffmpeg: <b id="radio-ffmpeg" style="color:var(--tx)">—</b></div>
+              <div id="radio-msg" style="font-size:12px;color:var(--mu);margin-top:6px;min-height:1.2em"></div>
             </div>
           </div>
         </div>
@@ -2594,7 +2644,7 @@ function nav(id,el){
   if(id==="home"){ netmapOpen("home"); loadAddressesPanel(); } else netmapClose();
   if(id==="system") nmSettingsOpen();
   if(id==="i2p") loadI2pStatus();
-  if(id==="voice") loadVoicePanel();
+  if(id==="voice"){ loadVoicePanel(); loadRadioPanel(); }
   if(id==="system"){ loadSystem(); loadSystemFiles(); loadTgSettings(); loadCronRnsd(); loadCronWatchdog(); loadAccessSettings(); loadChatAccessSettings(); loadRoomSettings(); _loadChatDisplayName(); _loadChatPropagationNode(); _initSysPanel(); const pm=document.getElementById("polling-mode"); if(pm) pm.value = localStorage.getItem("noema_polling_mode") || "fast"; }
 }
 
@@ -2626,6 +2676,13 @@ const I18N = {
     nav_services: "Services", nav_configs: "Configs", nav_addresses: "Addresses",                                  
     nav_monitor: "Monitor", nav_rnode: "RNode", nav_sdr: "SDR", nav_nodes: "Nodes", nav_i2p: "I2P", nav_nomadnet: "Nomadnet",
         nav_voice: "Voice", sec_voice: "Voice", sec_voice_rooms: "Rooms", sec_voice_bt: "Bluetooth headset",
+    sec_voice_radio: "3. Radio (LXST station)",
+    txt_voice_radio_hint: "Broadcast a stream URL as an LXST call. Listeners dial the Call ID from Sideband / rnphone (SHQ, half duplex) or radio-lxst player.",
+    ph_radio_name: "Station name", ph_radio_url: "https://…/stream.mp3",
+    txt_radio_slots: "Slots", txt_radio_call_id: "Call ID",
+    btn_radio_start: "ON AIR", btn_radio_stop: "OFF AIR",
+    toast_radio_on: "Radio on air", toast_radio_off: "Radio off air",
+    txt_radio_need_url: "Paste a stream URL first",
     txt_voice_hint: "You host a voice server. Share your hash. Guests connect to you.",
     sec_voice_host: "1. Your server (people join you)",
     sec_voice_main: "Main",
@@ -2951,6 +3008,13 @@ const I18N = {
     nav_group_network: "Сеть", nav_group_monitoring: "Мониторинг",
     nav_group_apps: "Приложения", nav_group_settings: "Настройка",
         nav_voice: "Голос", sec_voice: "Голос", sec_voice_rooms: "Комнаты", sec_voice_bt: "Bluetooth-гарнитура",
+    sec_voice_radio: "3. Радио (станция LXST)",
+    txt_voice_radio_hint: "Вещай URL-поток как LXST-вызов. Слушатели набирают Call ID в Sideband / rnphone (SHQ, half duplex) или в плеере radio-lxst.",
+    ph_radio_name: "Имя станции", ph_radio_url: "https://…/stream.mp3",
+    txt_radio_slots: "Слоты", txt_radio_call_id: "Call ID",
+    btn_radio_start: "В ЭФИР", btn_radio_stop: "СНЯТЬ",
+    toast_radio_on: "Радио в эфире", toast_radio_off: "Радио снято с эфира",
+    txt_radio_need_url: "Сначала вставь URL потока",
     txt_voice_hint: "Ты хост голосового сервера. Отдай свой хэш — гости подключаются к тебе.",
     sec_voice_host: "1. Твой сервер (к тебе заходят)",
     sec_voice_main: "Основное",
@@ -3882,6 +3946,27 @@ async function updateTopology(){
       document.getElementById("mg-l-voice")?.classList.toggle("off",!voiceOn);
       const vs=document.getElementById("mg-voice-status");
       if(vs) vs.textContent="noema-voice · "+(voiceOn?"active":"stopped");
+    }catch(e){}
+    try{
+      const radioSvc=sv.find(s=>s.name==="noema-radio");
+      let radioOn=!!(radioSvc&&radioSvc.status==="active");
+      let radioLbl="stopped";
+      try{
+        const rs=await fetch(API+"/api/radio/status").then(r=>r.json());
+        if(rs && rs.available===false){
+          radioOn=false; radioLbl="n/a";
+        }else if(rs && rs.active){
+          radioOn=true; radioLbl="on air";
+        }else{
+          radioOn=false; radioLbl="idle";
+        }
+      }catch(_e){
+        radioLbl=radioOn?"active":"idle";
+      }
+      document.getElementById("mg-n-radio")?.classList.toggle("dim",!radioOn);
+      document.getElementById("mg-l-radio")?.classList.toggle("off",!radioOn);
+      const rsEl=document.getElementById("mg-radio-status");
+      if(rsEl) rsEl.textContent="noema-radio · "+radioLbl;
     }catch(e){}
   }catch(e){}
 }
@@ -9475,6 +9560,7 @@ async function loadVoicePanel(){
     voiceRenderRooms(d.rooms || []);
     voiceVolLoad();
     voiceBtRefresh();
+    loadRadioPanel();
     try{ if(window.Notification && Notification.permission === "default") Notification.requestPermission(); }catch(e){}
   }catch(e){
     const st = document.getElementById("voice-status");
@@ -9794,6 +9880,75 @@ async function voiceStart(){
   loadVoicePanel();
 }
 async function voiceStop(){ await fetch(API+"/api/voice/stop",{method:"POST"}); loadVoicePanel(); }
+
+/* === NOEMA Radio (radio-lxst) === */
+async function loadRadioPanel(){
+  try{
+    const d = await fetch(API+"/api/radio/status").then(r=>r.json());
+    const box = document.getElementById("voice-radio-box");
+    if(box) box.style.display = (d && d.available===false) ? "none" : "";
+    const nameEl = document.getElementById("radio-name");
+    const urlEl = document.getElementById("radio-url");
+    const slotsEl = document.getElementById("radio-slots");
+    if(nameEl && document.activeElement !== nameEl) nameEl.value = (d && d.name) || "NOEMA Radio";
+    if(urlEl && document.activeElement !== urlEl) urlEl.value = (d && d.url) || "";
+    if(slotsEl && document.activeElement !== slotsEl) slotsEl.value = (d && d.slots != null) ? d.slots : 4;
+    const call = (d && d.call_id) || "";
+    window._radioCallId = call;
+    const callEl = document.getElementById("radio-call-id");
+    if(callEl) callEl.textContent = call || "—";
+    const st = document.getElementById("radio-status");
+    if(st){
+      st.textContent = (d && d.active) ? "on air" : "off air";
+      st.style.color = (d && d.active) ? "var(--teal)" : "var(--mu)";
+    }
+    const ff = document.getElementById("radio-ffmpeg");
+    if(ff) ff.textContent = (d && d.ffmpeg) ? "ok" : "missing";
+    const msg = document.getElementById("radio-msg");
+    if(msg && !(d && d.active)) msg.textContent = "";
+  }catch(e){}
+}
+function radioCopyCall(){
+  const a = window._radioCallId || (document.getElementById("radio-call-id")||{}).textContent || "";
+  if(!a || a==="—") return;
+  navigator.clipboard.writeText(a).then(()=>toast(t("toast_copied"))).catch(()=>{});
+}
+function radioBody(){
+  const name = ((document.getElementById("radio-name")||{}).value || "").trim() || "NOEMA Radio";
+  const url = ((document.getElementById("radio-url")||{}).value || "").trim();
+  let slots = parseInt((document.getElementById("radio-slots")||{}).value, 10);
+  if(!Number.isFinite(slots)) slots = 4;
+  return {name, url, slots, mode:"url"};
+}
+async function radioStart(){
+  const body = radioBody();
+  if(!body.url){ toast(t("txt_radio_need_url"), false); return; }
+  const msg = document.getElementById("radio-msg");
+  if(msg) msg.textContent = "…";
+  try{
+    const r = await fetch(API+"/api/radio/start",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(body)
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || d.ok===false){
+      toast((d && d.error) || ("HTTP "+r.status), false);
+      if(msg) msg.textContent = (d && d.error) || "";
+      return;
+    }
+    toast(t("toast_radio_on"));
+    setTimeout(loadRadioPanel, 2500);
+    loadRadioPanel();
+  }catch(e){ toast(String(e.message||e), false); }
+}
+async function radioStop(){
+  try{
+    await fetch(API+"/api/radio/stop",{method:"POST"});
+    toast(t("toast_radio_off"));
+  }catch(e){}
+  loadRadioPanel();
+}
+
 function voiceCopyAddr(){
   const a = window._voiceAddr || (document.getElementById("voice-addr")||{}).textContent || "";
   if(!a || a==="—") return;

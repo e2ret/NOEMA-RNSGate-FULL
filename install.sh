@@ -1,5 +1,5 @@
 #!/bin/bash
-# NOEMA RNSGate FULL install script — 1.2.0
+# NOEMA RNSGate FULL install script — 1.2.1
 # Supports: Debian / Ubuntu / Armbian
 
 set -e
@@ -15,7 +15,7 @@ CURRENT_USER="${SUDO_USER:-$USER}"
 CURRENT_HOME=$(eval echo "~$CURRENT_USER")
 
 echo "========================================"
-echo "  NOEMA RNSGate FULL 1.2.0"
+echo "  NOEMA RNSGate FULL 1.2.1"
 echo "========================================"
 echo ""
 
@@ -82,6 +82,7 @@ sudo apt-get install -y \
     python3-gi \
     iputils-ping \
     libportaudio2 \
+    ffmpeg \
     pipewire \
     pipewire-audio \
     pipewire-pulse \
@@ -89,7 +90,7 @@ sudo apt-get install -y \
     || sudo apt-get install -y \
         python3 python3-pip python3-venv git curl gcc python3-dev \
         libffi-dev python3-cffi python3-cryptography bluez rfkill \
-        python3-dbus python3-gi iputils-ping libportaudio2
+        python3-dbus python3-gi iputils-ping libportaudio2 ffmpeg
 
 # --- BLE (RNode over Bluetooth) setup ---
 echo "[1b/7] Enabling BlueZ experimental mode (needed for BLE RNode support)..."
@@ -465,6 +466,14 @@ if [ -d "$INSTALL_DIR/noema-voice/noema_voice" ] || [ -f "$INSTALL_DIR/noema-voi
     "$INSTALL_DIR/.venv/bin/noema-voice-server" --version || true
 else
     echo "      [WARN] noema-voice/ missing — Voice will not be installed."
+fi
+
+# NOEMA Radio (radio-lxst) — stream station over LXST (1.2.1+)
+if [ -f "$INSTALL_DIR/radio-lxst/radio_lxst.py" ]; then
+    echo "      Installing NOEMA Radio (radio-lxst) deps..."
+    pip install "lxst>=0.6.1" numpy psutil cbor2 -q || true
+else
+    echo "      [WARN] radio-lxst/ missing — Radio will not be installed."
 fi
 
 echo "      Python dependencies installed."
@@ -891,8 +900,37 @@ else
     echo "      [WARN] noema-voice-server not in venv — skipping Voice service."
 fi
 
+# --- NOEMA Radio (LXST station; idle until started from dashboard) ----------
+echo "[7e] Setting up NOEMA Radio..."
+RADIO_STATE="$CURRENT_HOME/dashboard/noema-radio"
+mkdir -p "$RADIO_STATE"
+if [ ! -f "$RADIO_STATE/settings.json" ] && [ -f "$INSTALL_DIR/config/noema-radio-settings.json" ]; then
+    cp "$INSTALL_DIR/config/noema-radio-settings.json" "$RADIO_STATE/settings.json"
+    echo "      wrote $RADIO_STATE/settings.json"
+fi
+if [ -f "$INSTALL_DIR/dashboard/radio.py" ] && [ "$INSTALL_DIR/dashboard" != "$VOICE_DASH" ]; then
+    cp -f "$INSTALL_DIR/dashboard/radio.py" "$VOICE_DASH/radio.py" 2>/dev/null || true
+fi
+if [ -f "$INSTALL_DIR/radio-lxst/radio_lxst.py" ] && [ -f "$INSTALL_DIR/systemd/noema-radio.service" ]; then
+    RADIO_PY="$INSTALL_DIR/.venv/bin/python3"
+    [ ! -x "$RADIO_PY" ] && RADIO_PY="$INSTALL_DIR/.venv/bin/python"
+    sed -e "s|/root/NOEMA-RNSGate-FULL/.venv/bin/python3|$RADIO_PY|g" \
+        -e "s|/root/NOEMA-RNSGate-FULL|$INSTALL_DIR|g" \
+        -e "s|/root/dashboard/noema-radio|$RADIO_STATE|g" \
+        -e "s|/root/.reticulum|$RNS_CONFIG_DIR|g" \
+        -e "s|Environment=HOME=/root|Environment=HOME=$CURRENT_HOME|g" \
+        "$INSTALL_DIR/systemd/noema-radio.service" > /etc/systemd/system/noema-radio.service
+    echo "      noema-radio.service prepared (not started — set URL in Voice → Radio)."
+else
+    echo "      [WARN] radio-lxst missing — skipping Radio service."
+fi
+
 sudo systemctl daemon-reload
 sudo systemctl enable $SERVICES_LIST
+# Radio unit is enabled separately but left stopped until a stream URL is set
+if [ -f /etc/systemd/system/noema-radio.service ]; then
+    sudo systemctl enable noema-radio 2>/dev/null || true
+fi
 echo "      Services enabled."
 echo "      Starting services..."
 sudo systemctl start $SERVICES_LIST

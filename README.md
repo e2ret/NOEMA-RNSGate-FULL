@@ -91,7 +91,7 @@ After installation, open `http://<your-ip>:8081`
 
 In the dashboard: **System → Update NOEMA**. Wait until it finishes (can take several minutes — pip + Voice). Then hard-refresh the browser.
 
-That runs `git reset` to `main` and `scripts/post-update.sh` (Python deps including `maxminddb`, `noema-voice.service`, wardrive enable). No hand `pip` / `systemctl` needed.
+That runs `git reset` to `main` and `scripts/post-update.sh` (Python deps including `maxminddb`, `noema-voice.service`, Radio deps, wardrive enable). No hand `pip` / `systemctl` needed.
 
 ### Services
 
@@ -101,6 +101,7 @@ That runs `git reset` to `main` and `scripts/post-update.sh` (Python deps includ
 | `noema_lxmf_bridge` | LXMF ↔ MQTT bridge |
 | `nomadnet` | Nomadnet node daemon |
 | `noema-voice` | Voice room server (1.2.0+) |
+| `noema-radio` | LXST radio station / radio-lxst (1.2.1+; start from Voice → Radio) |
 | `wardrive_bot` / `wardrive_map` | Coverage map |
 | `rbrowser` | rBrowser web UI (port 5000) |
 | `i2pd` | I2P daemon |

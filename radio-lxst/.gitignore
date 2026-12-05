@@ -1,0 +1,7 @@
+storage/
+settings.json
+client_settings.json
+remote_settings.json
+__pycache__/
+*.wav
+*.log

@@ -1,0 +1,18 @@
+{
+  "name": "NOEMA Radio",
+  "mode": "url",
+  "url": "",
+  "folder": "",
+  "slots": 4,
+  "frame_ms": 60,
+  "announce_on_start": true,
+  "announce_every_min": 120,
+  "announce_120": true,
+  "lxmf_on": true,
+  "phone_60": true,
+  "gain_db": 0,
+  "limiter_on": true,
+  "limiter_ceiling_db": -2,
+  "identity": "",
+  "rnsconfig": ""
+}

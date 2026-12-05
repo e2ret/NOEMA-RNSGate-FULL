@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs after git reset on "Update NOEMA". Keeps pip deps + wardrive + Voice
+# Runs after git reset on "Update NOEMA". Keeps pip deps + wardrive + Voice + Radio
 # alive without asking the operator to type anything.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,6 +24,36 @@ echo "post-update: ensuring Python deps in $ROOT/.venv"
 if [ -d "$ROOT/noema-voice/noema_voice" ] || [ -f "$ROOT/noema-voice/pyproject.toml" ]; then
   "$VENV_PIP" install --force-reinstall --no-deps "$ROOT/noema-voice" -q || true
   "$VENV_PIP" install "lxst>0.5" numpy -q || "$VENV_PIP" install numpy -q || true
+fi
+
+# Radio (radio-lxst) deps — station stays off until started from Voice → Radio
+if [ -f "$ROOT/radio-lxst/radio_lxst.py" ]; then
+  "$VENV_PIP" install "lxst>=0.6.1" numpy psutil cbor2 -q || true
+  if ! command -v ffmpeg >/dev/null 2>&1; then
+    apt-get update -qq 2>/dev/null || true
+    apt-get install -y ffmpeg 2>/dev/null || true
+  fi
+  mkdir -p "$HOME_DIR/dashboard/noema-radio"
+  if [ ! -f "$HOME_DIR/dashboard/noema-radio/settings.json" ] && [ -f "$ROOT/config/noema-radio-settings.json" ]; then
+    cp "$ROOT/config/noema-radio-settings.json" "$HOME_DIR/dashboard/noema-radio/settings.json"
+  fi
+  if [ -f "$ROOT/dashboard/radio.py" ]; then
+    cp -f "$ROOT/dashboard/radio.py" "$HOME_DIR/dashboard/radio.py" 2>/dev/null || true
+  fi
+  if [ -f "$ROOT/systemd/noema-radio.service" ]; then
+    RADIO_PY="$VENV_PY"
+    [ ! -x "$RADIO_PY" ] && RADIO_PY="$ROOT/.venv/bin/python"
+    sed -e "s|/root/NOEMA-RNSGate-FULL/.venv/bin/python3|$RADIO_PY|g" \
+        -e "s|/root/NOEMA-RNSGate-FULL|$ROOT|g" \
+        -e "s|/root/dashboard/noema-radio|$HOME_DIR/dashboard/noema-radio|g" \
+        -e "s|/root/.reticulum|$HOME_DIR/.reticulum|g" \
+        -e "s|Environment=HOME=/root|Environment=HOME=$HOME_DIR|g" \
+        "$ROOT/systemd/noema-radio.service" > /etc/systemd/system/noema-radio.service
+    systemctl daemon-reload
+    systemctl enable noema-radio 2>/dev/null || true
+    # Do not start without a stream URL — operator presses Start in the dashboard
+    echo "post-update: noema-radio.service installed (idle until started)"
+  fi
 fi
 
 "$VENV_PY" -c "import maxminddb; print('post-update: maxminddb OK')" || {

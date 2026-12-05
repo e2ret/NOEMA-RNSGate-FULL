@@ -1,0 +1,20 @@
+[Unit]
+Description=NOEMA Radio (radio-lxst station over LXST)
+After=network-online.target dashboard.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Environment=HOME=/root
+Environment=PATH=/root/NOEMA-RNSGate-FULL/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=/root/NOEMA-RNSGate-FULL/radio-lxst
+ExecStartPre=/bin/bash -c 'for i in $(seq 1 45); do curl -sf http://127.0.0.1:8081/api/version >/dev/null 2>&1 && exit 0; sleep 1; done; echo "dashboard not ready"; exit 1'
+ExecStart=/root/NOEMA-RNSGate-FULL/.venv/bin/python3 /root/NOEMA-RNSGate-FULL/radio-lxst/radio_lxst.py --settings /root/dashboard/noema-radio/settings.json --rnsconfig /root/.reticulum
+Restart=on-failure
+RestartSec=8
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

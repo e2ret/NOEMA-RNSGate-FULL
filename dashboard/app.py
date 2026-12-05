@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -279,7 +279,7 @@ def _rnstatus_stdout(force=False):
                 return _rnstatus_cache["stdout"]
             return ""
 
-SERVICES = ["dashboard", "noema_lxmf_bridge", "i2pd", "nomadnet", "rbrowser", "wardrive_bot", "wardrive_map", "noema-voice"]
+SERVICES = ["dashboard", "noema_lxmf_bridge", "i2pd", "nomadnet", "rbrowser", "wardrive_bot", "wardrive_map", "noema-voice", "noema-radio"]
 
 NOMADNET_PAGE = f"{_HOME}/.nomadnetwork/storage/pages/index.mu"
 NOMADNET_PAGES_DIR = f"{_HOME}/.nomadnetwork/storage/pages"
@@ -342,11 +342,16 @@ def _heal_runtime_deps():
     root = f"{_HOME}/NOEMA-RNSGate-FULL"
     post = f"{root}/scripts/post-update.sh"
     voice_unit = "/etc/systemd/system/noema-voice.service"
+    radio_unit = "/etc/systemd/system/noema-radio.service"
     wd_unit = "/etc/systemd/system/wardrive_map.service"
     need_post = os.path.isfile(post) and (
         not os.path.isfile(voice_unit)
         or not os.path.isfile(f"{root}/.venv/bin/noema-voice-server")
         or not os.path.isfile(wd_unit)
+        or (
+            os.path.isfile(f"{root}/radio-lxst/radio_lxst.py")
+            and not os.path.isfile(radio_unit)
+        )
     )
     py = _venv_python()
     installed = False
@@ -2497,6 +2502,7 @@ def get_log(name):
         "wardrive_bot": "wardrive_bot",
         "wardrive_map": "wardrive_map",
         "noema-voice": "noema-voice",
+        "noema-radio": "noema-radio",
     }
     if name not in allowed:
         return jsonify({"error": "unknown"}), 400
@@ -4788,6 +4794,7 @@ def run_command():
             f"cd {_HOME}/NOEMA-RNSGate-FULL && git fetch origin 2>&1 && git reset --hard origin/main 2>&1 && "
             f"bash {_HOME}/NOEMA-RNSGate-FULL/scripts/post-update.sh 2>&1 && "
             "sudo systemctl restart dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map noema-voice 2>/dev/null; "
+            "sudo systemctl try-restart noema-radio 2>/dev/null; "
             "sleep 3 && systemctl is-active dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map"
         ),
         "log_cleanup":     (
@@ -5643,6 +5650,14 @@ try:
     print("[Voice] routes registered")
 except Exception as _voice_err:
     print(f"[Voice] unavailable: {_voice_err}")
+
+# --- NOEMA Radio (radio-lxst station) ---------------------------------------
+try:
+    import radio as _radio_mod
+    _radio_mod.register_routes(app)
+    print("[Radio] routes registered")
+except Exception as _radio_err:
+    print(f"[Radio] unavailable: {_radio_err}")
 
 @app.route("/<path:filename>")
 def static_files(filename):

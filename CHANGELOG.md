@@ -1,3 +1,18 @@
+## 1.2.1
+
+### Added
+- **NOEMA Radio (radio-lxst).** Stream a URL as an LXST “call” station. Voice panel → Radio: name, stream URL, slots, Start/Stop, Call ID for Sideband / rnphone / radio-lxst player.
+- Vendored `radio-lxst/` + `noema-radio.service`. Station stays off until you start it (needs `ffmpeg`).
+- **Architecture diagram.** Radio node on the home hub (live on air / idle).
+
+### Fixed (upgrade path)
+- **Update NOEMA** installs Radio deps (`lxst`, `ffmpeg`), writes `noema-radio.service`, seeds settings — same as Voice/wardrive via `post-update.sh`.
+- Boot heal runs `post-update.sh` if `radio-lxst` is present but the unit is missing.
+
+### Notes
+- First ON AIR can take several minutes (RNS stamps, CPU high once); later starts are fast.
+- Dial with the Call ID (Sideband: SHQ / half duplex).
+
 ## 1.2.0
 
 ### Added
