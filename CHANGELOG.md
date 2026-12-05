@@ -1,23 +1,23 @@
 ## 1.2.0
 
 ### Added
-- **Voice on the gateway.** Dashboard **Voice** tab: start/stop the room server, copy your room-server hash and dial-in number, create/delete rooms (password, seats, codec profile).
-- **Talk Here.** Local `noema-voice-client` on the gateway — join your own Talk room with a BT headset (no separate PC app).
-- **Join another gateway.** Paste their 32-hex room-server hash → connect to their Talk (gateway ↔ gateway).
-- **Bluetooth headset from the UI.** Find → tap → pair/connect; connected state and Forget. PipeWire audio path for HFP talk.
-- **Phone dial-in.** rnphone / Sideband dial-in number lands callers in Talk; Answer / Reject from the dashboard.
-- **Incoming call alerts.** Banner + browser notification when a phone rings dial-in **or** another gateway joins your room server.
-- **Telegram + speaker ring.** Dashboard watcher sends a Telegram message (same bot as chat) and plays a ring on the gateway speaker/headset — dashboard tab does not need to be open.
-- **NOEMA Voice 1.2.0** room server packaged for gateway install (`noema-voice` service).
+- **Voice on the gateway.** Two-column Voice UI: host rooms, join remote hash, Bluetooth headset card, Talk Here / Hang up.
+- **Talk Here.** Local `noema-voice-client` on the gateway with BT headset (HFP); Pulse defaults forced to bluez when buds are up.
+- **Join another gateway.** Paste their 32-hex room-server hash → Connect.
+- **Phone dial-in.** rnphone / Sideband number lands in Talk; Answer / Reject from the dashboard (+ Telegram / speaker ring).
+- **NOEMA Voice package** in-tree (`noema-voice` service, config, BT helper scripts).
 
-### Fixed
-- **Sticky call banner / Reject.** Reject always clears the banner (no more `no caller id`). Hang up (Сброс) also drops a leftover alert when the journal lags.
-- **BT pair reliability.** Scan-during-pair, single agent session, Forget before re-pair for asleep buds.
-- **Update leaves wardrive/map broken.** `noema_update` now installs `maxminddb` (and the other install.sh Python deps) and `enable --now` for `wardrive_bot` / `wardrive_map`. Dashboard also self-heals missing `maxminddb` and disabled wardrive units on boot after a partial overlay update.
+### Fixed (upgrade path — one Update, no hand commands)
+- **`scripts/post-update.sh`.** After `git reset`, installs Python deps (`maxminddb` included), installs/enables `noema-voice.service`, starts Voice, enables wardrive units.
+- **Update timeout.** `noema_update` waits up to 15 minutes so pip is not killed at 60s.
+- **Boot heal.** If Voice unit or `maxminddb` is missing after a partial upgrade, dashboard runs `post-update.sh` once and restarts.
+- **Start Voice on bare upgrades.** **ЗАПУСК** creates the systemd unit + venv package if git Update landed code without `install.sh`.
+- **Globe / map.** Self-installs `maxminddb` when the Globe panel loads; no manual `pip`.
 
 ### Notes
-- Gateway → phone outbound dial is not supported; join Talk when the phone calls in.
-- Sideband remains a phone client option; gateway ↔ gateway uses room-server hashes, not Sideband.
+- From 1.1.x: **Система → Обновить NOEMA** once, wait until it finishes, hard-refresh. Do not re-run full `install.sh` unless the tree was never a git clone.
+- Gateway → phone outbound dial is not supported.
+- Sideband remains a phone client; gateway ↔ gateway uses room-server hashes.
 
 
 ## 1.1.30

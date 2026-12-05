@@ -77,8 +77,9 @@ StandardError=journal
 WantedBy=multi-user.target
 VOICEEOF
   systemctl daemon-reload
-  systemctl enable noema-voice 2>/dev/null || true
-  echo "post-update: noema-voice.service installed"
+  systemctl enable --now noema-voice 2>/dev/null || systemctl enable noema-voice 2>/dev/null || true
+  systemctl restart noema-voice 2>/dev/null || systemctl start noema-voice 2>/dev/null || true
+  echo "post-update: noema-voice.service installed and started"
 else
   echo "post-update: noema-voice-server missing in venv" >&2
 fi

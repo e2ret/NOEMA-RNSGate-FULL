@@ -335,10 +335,17 @@ def _venv_python():
     return "python3"
 
 def _heal_runtime_deps():
-    """Ensure map/wardrive deps after update — never ask the user to pip by hand."""
+    """After git Update onto an older install: install missing packages/units once."""
     import sys as _sys
     import time as _ht
     _ht.sleep(2)
+    root = f"{_HOME}/NOEMA-RNSGate-FULL"
+    post = f"{root}/scripts/post-update.sh"
+    voice_unit = "/etc/systemd/system/noema-voice.service"
+    need_post = os.path.isfile(post) and (
+        not os.path.isfile(voice_unit)
+        or not os.path.isfile(f"{root}/.venv/bin/noema-voice-server")
+    )
     py = _venv_python()
     installed = False
     ok = False
@@ -358,6 +365,7 @@ def _heal_runtime_deps():
         if chk.returncode == 0:
             ok = True
             break
+        need_post = True
         try:
             inst = subprocess.run(
                 [candidate, "-m", "pip", "install", "-q", "maxminddb"],
@@ -371,6 +379,10 @@ def _heal_runtime_deps():
             installed = True
             ok = True
             break
+    if need_post and os.path.isfile(post):
+        out, rc = sh(f"bash {post} 2>&1", timeout=900)
+        print(f"[heal] post-update.sh rc={rc} {out[-400:]}")
+        installed = True
     out, _ = sh("systemctl list-unit-files wardrive_bot.service wardrive_map.service 2>/dev/null | grep -c wardrive || true")
     try:
         n = int((out or "0").strip().splitlines()[-1])
@@ -380,8 +392,7 @@ def _heal_runtime_deps():
         sh("systemctl enable --now wardrive_bot wardrive_map 2>&1 || true", timeout=120)
         print("[heal] wardrive_bot / wardrive_map enable --now")
     if installed:
-        # Restart once so netmap's import-at-load sees the new package
-        print("[heal] restarting dashboard after maxminddb install")
+        print("[heal] restarting dashboard after runtime heal")
         subprocess.Popen("sleep 2 && systemctl restart dashboard", shell=True)
     elif not ok:
         print("[heal] maxminddb still missing after pip attempts")
