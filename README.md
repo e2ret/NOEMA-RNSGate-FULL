@@ -117,9 +117,24 @@ That runs `git reset` to `main` and `scripts/post-update.sh` (Python deps includ
 | `GET /api/nodes` | Node tracker — all heard announces |
 | `GET /api/nodes/debug` | Announce handler state |
 
+### Credits / third-party
+
+Vendored or integrated projects keep their own licenses and authors. Notable pieces:
+
+| Component | Author / project | Links |
+|-----------|------------------|--------|
+| **radio-lxst** (NOEMA Radio) | **fr33n0w** | [GitHub](https://github.com/fr33n0w/radio-lxst) · [LICENSE](radio-lxst/LICENSE) (Reticulum License) |
+| **Reticulum / LXMF / LXST** | Mark Qvist | [reticulum.network](https://reticulum.network) · [Reticulum](https://github.com/markqvist/Reticulum) · [LXST](https://pypi.org/project/lxst/) |
+| **NOEMA Voice** | bundled under `noema-voice/` | [LICENSE](noema-voice/LICENSE) |
+| **rBrowser** | upstream in-tree | [LICENSE](rBrowser/LICENSE) |
+
+Broadcast content on a Radio station is the operator’s responsibility (see radio-lxst LICENSE note).
+
 ### License
 
-MIT
+NOEMA RNSGate FULL (dashboard, install, integration): **MIT**.
+
+Bundled components (radio-lxst, Voice, rBrowser, map vendors, etc.) retain **their own** licenses — see the paths above. Do not strip copyright notices from those trees.
 
 ---
 
