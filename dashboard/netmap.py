@@ -23,6 +23,7 @@ import re
 import shutil
 import socket
 import struct
+import subprocess
 import sys
 import threading
 import time
@@ -36,6 +37,34 @@ except Exception as _e:  # not installed -> map still lists links, just without 
     DEPS_ERROR = str(_e)
 else:
     DEPS_ERROR = None
+
+def ensure_maxminddb():
+    """Install maxminddb into this interpreter if missing — no manual pip."""
+    global maxminddb, DEPS_ERROR
+    if maxminddb is not None:
+        return True
+    try:
+        import importlib
+        maxminddb = importlib.import_module("maxminddb")
+        DEPS_ERROR = None
+        return True
+    except Exception:
+        pass
+    try:
+        r = subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-q", "maxminddb"],
+            capture_output=True, text=True, timeout=300,
+        )
+        if r.returncode != 0:
+            DEPS_ERROR = (r.stderr or r.stdout or "pip install maxminddb failed").strip()[:300]
+            return False
+        import importlib
+        maxminddb = importlib.import_module("maxminddb")
+        DEPS_ERROR = None
+        return True
+    except Exception as e:
+        DEPS_ERROR = str(e)
+        return False
 
 DB_NAME = "dbip-city-lite.mmdb"
 NS_NAME = "ipcity.bin"          # compact format shipped with Noema Snitch (also DB-IP City Lite)
@@ -445,6 +474,7 @@ class NetMap:
                     pass
 
     def db_status(self):
+        ensure_maxminddb()
         fmt = self.geo.format()
         path = self.geo.ns_path if fmt == "ipcity" else self.geo.db_path
         st = {"present": fmt is not None, "format": fmt, "lib": fmt == "ipcity" or maxminddb is not None,

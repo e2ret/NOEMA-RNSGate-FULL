@@ -314,51 +314,77 @@ _cpu_th.Thread(target=_cpu_monitor,daemon=True).start()
 
 traffic_history = deque(maxlen=60)
 
-def sh(cmd):
-    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=60)
-    out = (r.stdout + r.stderr).strip()
-    return out, r.returncode
+def sh(cmd, timeout=60):
+    try:
+        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+        out = (r.stdout + r.stderr).strip()
+        return out, r.returncode
+    except subprocess.TimeoutExpired as e:
+        out = ((e.stdout or b"") + (e.stderr or b"")).decode("utf-8", "replace") if isinstance(e.stdout, (bytes, bytearray)) else str(e)
+        return (out or "timeout").strip(), 124
 
-def _venv_pip():
+def _venv_python():
     for p in (
-        f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/pip",
-        f"{_RNS_BIN}/pip",
-        f"{_HOME}/MeshGate/.venv/bin/pip",
+        f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/python3",
+        f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/python",
+        f"{_RNS_BIN}/python3",
+        f"{_HOME}/MeshGate/.venv/bin/python3",
     ):
         if os.path.isfile(p):
             return p
-    return f"{_RNS_BIN}/pip"
+    return "python3"
 
 def _heal_runtime_deps():
-    """Partial updates used to skip pip deps / wardrive enable — fix on boot."""
+    """Ensure map/wardrive deps after update — never ask the user to pip by hand."""
+    import sys as _sys
     import time as _ht
-    _ht.sleep(3)
-    pip = _venv_pip()
-    # Install critical map deps if missing (maxminddb was dropped from noema_update)
-    need = []
-    for mod in ("maxminddb",):
+    _ht.sleep(2)
+    py = _venv_python()
+    installed = False
+    ok = False
+    seen = set()
+    for candidate in (_sys.executable, py):
+        if not candidate or candidate in seen:
+            continue
+        seen.add(candidate)
         try:
-            __import__(mod)
-        except Exception:
-            need.append(mod)
-    restarted = False
-    if need:
-        pkgs = " ".join(need)
-        out, rc = sh(f"{pip} install -q {pkgs} 2>&1")
-        print(f"[heal] pip install {pkgs}: rc={rc} {out[:200]}")
-        if rc == 0:
-            restarted = True
+            chk = subprocess.run(
+                [candidate, "-c", "import maxminddb"],
+                capture_output=True, text=True, timeout=30,
+            )
+        except Exception as e:
+            print(f"[heal] check failed {candidate}: {e}")
+            continue
+        if chk.returncode == 0:
+            ok = True
+            break
+        try:
+            inst = subprocess.run(
+                [candidate, "-m", "pip", "install", "-q", "maxminddb"],
+                capture_output=True, text=True, timeout=300,
+            )
+        except Exception as e:
+            print(f"[heal] pip failed {candidate}: {e}")
+            continue
+        print(f"[heal] {candidate} -m pip install maxminddb: rc={inst.returncode} {(inst.stdout or '')[:120]}{(inst.stderr or '')[:120]}")
+        if inst.returncode == 0:
+            installed = True
+            ok = True
+            break
     out, _ = sh("systemctl list-unit-files wardrive_bot.service wardrive_map.service 2>/dev/null | grep -c wardrive || true")
     try:
         n = int((out or "0").strip().splitlines()[-1])
     except Exception:
         n = 0
     if n > 0:
-        sh("systemctl enable --now wardrive_bot wardrive_map 2>&1 || true")
+        sh("systemctl enable --now wardrive_bot wardrive_map 2>&1 || true", timeout=120)
         print("[heal] wardrive_bot / wardrive_map enable --now")
-    if restarted:
-        print("[heal] restarting dashboard to load new packages")
+    if installed:
+        # Restart once so netmap's import-at-load sees the new package
+        print("[heal] restarting dashboard after maxminddb install")
         subprocess.Popen("sleep 2 && systemctl restart dashboard", shell=True)
+    elif not ok:
+        print("[heal] maxminddb still missing after pip attempts")
 
 threading.Thread(target=_heal_runtime_deps, daemon=True).start()
 
@@ -4747,10 +4773,8 @@ def run_command():
         "rns_update":      f"{_RNS_BIN}/pip install --upgrade rns && echo OK",
         "noema_update":    (
             f"cd {_HOME}/NOEMA-RNSGate-FULL && git fetch origin 2>&1 && git reset --hard origin/main 2>&1 && "
-            f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/pip install --upgrade "
-            f"rns lxmf lxmfy flask paho-mqtt nomadnet pytz requests geopy bleak pexpect maxminddb -q 2>&1 && "
-            "sudo systemctl enable --now wardrive_bot wardrive_map 2>/dev/null || true; "
-            "sudo systemctl restart dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map && "
+            f"bash {_HOME}/NOEMA-RNSGate-FULL/scripts/post-update.sh 2>&1 && "
+            "sudo systemctl restart dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map noema-voice 2>/dev/null; "
             "sleep 3 && systemctl is-active dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map"
         ),
         "log_cleanup":     (
@@ -4774,7 +4798,9 @@ def run_command():
     if cmd_id == "restart_dash":
         subprocess.Popen("sleep 2 && systemctl restart dashboard", shell=True)
         return jsonify({"output": "Restarting...", "rc": 0})
-    out, rc = sh(allowed[cmd_id])
+    # Update pulls + pip can exceed the default 60s and used to kill mid-install
+    # (maxminddb never landed; map stayed broken after "successful" update).
+    out, rc = sh(allowed[cmd_id], timeout=900 if cmd_id == "noema_update" else 60)
     return jsonify({"output": out, "rc": rc})
 
 
