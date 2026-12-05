@@ -8,7 +8,7 @@
 - **NOEMA Voice package** in-tree (`noema-voice` service, config, BT helper scripts).
 
 ### Fixed (upgrade path — one Update, no hand commands)
-- **`scripts/post-update.sh`.** After `git reset`, installs Python deps (`maxminddb` included), installs/enables `noema-voice.service`, starts Voice, enables wardrive units.
+- **`scripts/post-update.sh`.** After `git reset`, installs Python deps (`maxminddb` included), installs/enables `noema-voice.service`, **creates and starts** `wardrive_bot` / `wardrive_map` (not just enable on missing units).
 - **Update timeout.** `noema_update` waits up to 15 minutes so pip is not killed at 60s.
 - **Boot heal.** If Voice unit or `maxminddb` is missing after a partial upgrade, dashboard runs `post-update.sh` once and restarts.
 - **Start Voice on bare upgrades.** **ЗАПУСК** creates the systemd unit + venv package if git Update landed code without `install.sh`.

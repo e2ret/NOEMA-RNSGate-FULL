@@ -342,9 +342,11 @@ def _heal_runtime_deps():
     root = f"{_HOME}/NOEMA-RNSGate-FULL"
     post = f"{root}/scripts/post-update.sh"
     voice_unit = "/etc/systemd/system/noema-voice.service"
+    wd_unit = "/etc/systemd/system/wardrive_map.service"
     need_post = os.path.isfile(post) and (
         not os.path.isfile(voice_unit)
         or not os.path.isfile(f"{root}/.venv/bin/noema-voice-server")
+        or not os.path.isfile(wd_unit)
     )
     py = _venv_python()
     installed = False

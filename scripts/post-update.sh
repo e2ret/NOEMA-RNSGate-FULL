@@ -84,8 +84,58 @@ else
   echo "post-update: noema-voice-server missing in venv" >&2
 fi
 
-if systemctl list-unit-files wardrive_bot.service >/dev/null 2>&1; then
+# --- Wardrive map (always reinstall units — enable-only left upgraded hosts empty) ---
+WARDRIVE_DIR="$ROOT/wardrive"
+PYTHON="$VENV_PY"
+if [ -f "$WARDRIVE_DIR/bot/wardrive_bot.py" ] && [ -f "$WARDRIVE_DIR/map/map_server.py" ]; then
+  mkdir -p /etc/reticulum
+  if [ ! -f /etc/reticulum/wardrive_bot.json ]; then
+    cp "$WARDRIVE_DIR/config/wardrive_bot.json" /etc/reticulum/wardrive_bot.json
+  fi
+  if [ ! -f /etc/reticulum/wardrive_map.json ]; then
+    sed "s|/root/.reticulum/storage|$RNS_CONFIG_DIR/storage|g" \
+      "$WARDRIVE_DIR/config/wardrive_map.json" > /etc/reticulum/wardrive_map.json
+  fi
+  write_wd_unit() {
+    local name="$1" desc="$2" exec="$3" workdir="$4" after="$5"
+    cat > "/etc/systemd/system/${name}.service" << WDEOF
+[Unit]
+Description=${desc}
+After=${after}
+
+[Service]
+User=root
+WorkingDirectory=${workdir}
+Environment=HOME=${HOME_DIR}
+Environment=PATH=${ROOT}/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStartPre=/bin/bash -c 'for i in \$(seq 1 30); do curl -sf http://127.0.0.1:8081/api/version >/dev/null 2>&1 && exit 0; sleep 1; done; echo "dashboard not ready"; exit 1'
+ExecStart=${exec}
+StandardOutput=journal
+StandardError=journal
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+WDEOF
+  }
+  write_wd_unit "wardrive_bot" \
+    "NOEMA Wardrive Collector" \
+    "$PYTHON -u $WARDRIVE_DIR/bot/wardrive_bot.py" \
+    "$WARDRIVE_DIR/bot" \
+    "network.target dashboard.service"
+  write_wd_unit "wardrive_map" \
+    "NOEMA Wardrive Coverage Map" \
+    "$PYTHON $WARDRIVE_DIR/map/map_server.py" \
+    "$WARDRIVE_DIR/map" \
+    "network.target wardrive_bot.service"
+  systemctl daemon-reload
   systemctl enable --now wardrive_bot wardrive_map 2>/dev/null || true
+  systemctl restart wardrive_bot wardrive_map 2>/dev/null || true
+  sleep 1
+  echo "post-update: wardrive_bot=$(systemctl is-active wardrive_bot 2>/dev/null || true) wardrive_map=$(systemctl is-active wardrive_map 2>/dev/null || true)"
+else
+  echo "post-update: wardrive/ sources missing — skip map services" >&2
 fi
 
 echo "post-update: done"
