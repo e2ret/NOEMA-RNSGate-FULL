@@ -9783,7 +9783,16 @@ async function voiceLocalStop(){
     loadVoicePanel();
   }catch(e){ toast(String(e.message||e), false); }
 }
-async function voiceStart(){ await fetch(API+"/api/voice/start",{method:"POST"}); loadVoicePanel(); }
+async function voiceStart(){
+  try{
+    const r = await fetch(API+"/api/voice/start",{method:"POST"});
+    const d = await r.json();
+    if(d && d.ok===false && d.output){
+      try{ toast(d.output); }catch(e){ alert(d.output); }
+    }
+  }catch(e){}
+  loadVoicePanel();
+}
 async function voiceStop(){ await fetch(API+"/api/voice/stop",{method:"POST"}); loadVoicePanel(); }
 function voiceCopyAddr(){
   const a = window._voiceAddr || (document.getElementById("voice-addr")||{}).textContent || "";

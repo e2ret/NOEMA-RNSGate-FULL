@@ -1473,9 +1473,81 @@ def status():
     }
 
 
+def _ensure_voice_unit():
+    """Create config + systemd unit on gateways that only git-updated into 1.2.0."""
+    os.makedirs(STATE, exist_ok=True)
+    root = os.path.join(HOME, "NOEMA-RNSGate-FULL")
+    venv_server = os.path.join(root, ".venv", "bin", "noema-voice-server")
+    if not os.path.isfile(CFG):
+        for src in (
+            os.path.join(root, "config", "noema-voice-server.json"),
+            os.path.join(root, "noema-voice", "server.noema.json"),
+        ):
+            if os.path.isfile(src):
+                try:
+                    import shutil
+                    shutil.copy(src, CFG)
+                except Exception:
+                    pass
+                break
+    unit_path = f"/etc/systemd/system/{UNIT}.service"
+    if os.path.isfile(unit_path) and os.path.isfile(venv_server):
+        return True
+    if not os.path.isfile(venv_server):
+        # Package may be present in tree but not installed into venv yet
+        pip = os.path.join(root, ".venv", "bin", "pip")
+        pkg = os.path.join(root, "noema-voice")
+        if os.path.isfile(pip) and os.path.isdir(pkg):
+            _run([pip, "install", "--force-reinstall", "--no-deps", pkg], timeout=300)
+            _run([pip, "install", "lxst>0.5", "numpy"], timeout=300)
+    if not os.path.isfile(venv_server):
+        return False
+    body = f"""[Unit]
+Description=NOEMA Voice server (live rooms)
+After=network-online.target dashboard.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Environment=HOME={HOME}
+Environment=PATH={root}/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory={HOME}
+ExecStartPre=/bin/bash -c 'for i in $(seq 1 45); do curl -sf http://127.0.0.1:8081/api/version >/dev/null 2>&1 && exit 0; sleep 1; done; echo "dashboard not ready"; exit 1'
+ExecStart={venv_server} --config {CFG} --configdir {HOME}/.reticulum --statedir {STATE}
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+"""
+    try:
+        with open(unit_path, "w") as f:
+            f.write(body)
+    except Exception:
+        return False
+    _run(["systemctl", "daemon-reload"])
+    _run(["systemctl", "enable", UNIT])
+    return os.path.isfile(venv_server)
+
+
 def start():
+    if not _ensure_voice_unit():
+        return {
+            "ok": False,
+            "output": "noema-voice-server not installed — run Update NOEMA once",
+            "active": False,
+        }
     code, out = _run(["systemctl", "start", UNIT])
-    return {"ok": code == 0, "output": out.strip(), "active": service_active()}
+    # ExecStartPre waits for dashboard; give it a moment then re-check
+    if code != 0 or not service_active():
+        time.sleep(2)
+        code2, out2 = _run(["systemctl", "start", UNIT])
+        if code2 == 0:
+            code, out = code2, out2
+    return {"ok": code == 0 and service_active(), "output": out.strip(), "active": service_active()}
 
 
 def stop():
