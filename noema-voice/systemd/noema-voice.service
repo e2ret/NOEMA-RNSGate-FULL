@@ -1,0 +1,15 @@
+[Unit]
+Description=NOEMA Voice server
+After=network-online.target dashboard.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root
+ExecStart=/root/NOEMA-RNSGate-FULL/.venv/bin/noema-voice-server --config /root/dashboard/noema-voice-server.json
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

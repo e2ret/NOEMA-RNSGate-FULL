@@ -1,5 +1,5 @@
 #!/bin/bash
-# NOEMA RNSGate FULL install script — 1.1.20
+# NOEMA RNSGate FULL install script — 1.2.0
 # Supports: Debian / Ubuntu / Armbian
 
 set -e
@@ -15,7 +15,7 @@ CURRENT_USER="${SUDO_USER:-$USER}"
 CURRENT_HOME=$(eval echo "~$CURRENT_USER")
 
 echo "========================================"
-echo "  NOEMA RNSGate FULL 1.1.20"
+echo "  NOEMA RNSGate FULL 1.2.0"
 echo "========================================"
 echo ""
 
@@ -80,7 +80,16 @@ sudo apt-get install -y \
     rfkill \
     python3-dbus \
     python3-gi \
-    iputils-ping
+    iputils-ping \
+    libportaudio2 \
+    pipewire \
+    pipewire-audio \
+    pipewire-pulse \
+    wireplumber \
+    || sudo apt-get install -y \
+        python3 python3-pip python3-venv git curl gcc python3-dev \
+        libffi-dev python3-cffi python3-cryptography bluez rfkill \
+        python3-dbus python3-gi iputils-ping libportaudio2
 
 # --- BLE (RNode over Bluetooth) setup ---
 echo "[1b/7] Enabling BlueZ experimental mode (needed for BLE RNode support)..."
@@ -447,6 +456,16 @@ pip install \
 # Force reinstall rns to ensure the RNS library is properly linked in the venv
 # (dashboard.py imports it directly now — there's no separate rnsd process)
 pip install --force-reinstall rns -q
+
+# NOEMA Voice (room server + client) — bundled in this repo since 1.2.0
+if [ -d "$INSTALL_DIR/noema-voice/noema_voice" ] || [ -f "$INSTALL_DIR/noema-voice/pyproject.toml" ]; then
+    echo "      Installing NOEMA Voice into venv..."
+    pip install --force-reinstall --no-deps "$INSTALL_DIR/noema-voice" -q
+    pip install "lxst>0.5" numpy -q || pip install numpy -q || true
+    "$INSTALL_DIR/.venv/bin/noema-voice-server" --version || true
+else
+    echo "      [WARN] noema-voice/ missing — Voice will not be installed."
+fi
 
 echo "      Python dependencies installed."
 
@@ -818,11 +837,87 @@ sudo sed -i "/ExecStart=.*/a ExecStartPost=/bin/bash -c 'sleep 10 && $PYTHON $IN
 
 SERVICES_LIST="$SERVICES_LIST nomadnet"
 
+# --- NOEMA Voice (live rooms) -----------------------------------------------
+echo "[7d] Setting up NOEMA Voice..."
+VOICE_DASH="$CURRENT_HOME/dashboard"
+mkdir -p "$VOICE_DASH/noema-voice-state"
+if [ ! -f "$VOICE_DASH/noema-voice-server.json" ]; then
+    if [ -f "$INSTALL_DIR/config/noema-voice-server.json" ]; then
+        cp "$INSTALL_DIR/config/noema-voice-server.json" "$VOICE_DASH/noema-voice-server.json"
+    elif [ -f "$INSTALL_DIR/noema-voice/server.noema.json" ]; then
+        cp "$INSTALL_DIR/noema-voice/server.noema.json" "$VOICE_DASH/noema-voice-server.json"
+    fi
+    echo "      wrote $VOICE_DASH/noema-voice-server.json"
+else
+    echo "      keep existing $VOICE_DASH/noema-voice-server.json"
+fi
+# Helpers on PATH
+if [ -f "$INSTALL_DIR/scripts/noema-bt-headset.sh" ]; then
+    install -m 755 "$INSTALL_DIR/scripts/noema-bt-headset.sh" /usr/local/bin/noema-bt-headset.sh
+fi
+if [ -f "$INSTALL_DIR/scripts/noema-voice-status.sh" ]; then
+    install -m 755 "$INSTALL_DIR/scripts/noema-voice-status.sh" /usr/local/bin/noema-voice-status.sh
+fi
+# voice.py lives in INSTALL_DIR/dashboard (dashboard WorkingDirectory)
+if [ -f "$INSTALL_DIR/dashboard/voice.py" ] && [ "$INSTALL_DIR/dashboard" != "$VOICE_DASH" ]; then
+    cp -f "$INSTALL_DIR/dashboard/voice.py" "$VOICE_DASH/voice.py" 2>/dev/null || true
+fi
+if [ -x "$INSTALL_DIR/.venv/bin/noema-voice-server" ]; then
+    cat > /etc/systemd/system/noema-voice.service << VOICEEOF
+[Unit]
+Description=NOEMA Voice server (live rooms)
+After=network-online.target dashboard.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Environment=HOME=$CURRENT_HOME
+Environment=PATH=$INSTALL_DIR/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=$CURRENT_HOME
+ExecStartPre=/bin/bash -c 'for i in \$(seq 1 45); do curl -sf http://127.0.0.1:8081/api/version >/dev/null 2>&1 && exit 0; sleep 1; done; echo "dashboard not ready"; exit 1'
+ExecStart=$INSTALL_DIR/.venv/bin/noema-voice-server --config $VOICE_DASH/noema-voice-server.json --configdir $RNS_CONFIG_DIR --statedir $VOICE_DASH/noema-voice-state
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+VOICEEOF
+    SERVICES_LIST="$SERVICES_LIST noema-voice"
+    echo "      noema-voice.service prepared."
+else
+    echo "      [WARN] noema-voice-server not in venv — skipping Voice service."
+fi
+
 sudo systemctl daemon-reload
 sudo systemctl enable $SERVICES_LIST
 echo "      Services enabled."
 echo "      Starting services..."
 sudo systemctl start $SERVICES_LIST
+
+# Seed Voice addresses.json from journal (best-effort)
+if systemctl is-active --quiet noema-voice 2>/dev/null; then
+    sleep 2
+    python3 - <<'PY' || true
+import json, os, re, subprocess
+home = os.path.expanduser("~")
+state = os.path.join(home, "dashboard", "noema-voice-state")
+os.makedirs(state, exist_ok=True)
+path = os.path.join(state, "addresses.json")
+out = subprocess.run(["journalctl","-u","noema-voice","-n","120","--no-pager"], capture_output=True, text=True).stdout or ""
+room = None; dial = None
+for m in re.finditer(r"Room destination:\s*([0-9a-f]{32})", out, re.I):
+    room = m.group(1).lower()
+for m in re.finditer(r"Dial-in number for rnphone:\s*([0-9a-f]{32})", out, re.I):
+    dial = m.group(1).lower()
+if room:
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"room_destination": room, "dialin": dial, "dialin_room": "Talk", "name": "NOEMA Voice"}, f)
+    print(f"      Voice addresses: room={room} dialin={dial}")
+PY
+fi
 
 # --- Install rBrowser (optional extra) ---
 # rBrowser ships inside this repository (rBrowser/): the upstream project's GitHub repo was removed.
@@ -894,19 +989,31 @@ echo "========================================"
 echo "  Installation complete!"
 echo "========================================"
 echo ""
+VOICE_ROOM=$(python3 -c "import json;print(json.load(open('$CURRENT_HOME/dashboard/noema-voice-state/addresses.json')).get('room_destination',''))" 2>/dev/null || true)
+VOICE_DIAL=$(python3 -c "import json;print(json.load(open('$CURRENT_HOME/dashboard/noema-voice-state/addresses.json')).get('dialin','') or '')" 2>/dev/null || true)
+
 echo "  Dashboard          : http://${IP}:8081"
 echo "  LXMF Bridge address: $LXMF_ADDR"
 echo "  Nomadnet address   : $NN_ADDR"
+if [ -n "$VOICE_ROOM" ]; then
+echo "  Voice room hash    : $VOICE_ROOM"
+fi
+if [ -n "$VOICE_DIAL" ]; then
+echo "  Voice dial-in      : $VOICE_DIAL"
+fi
 echo ""
 echo "  NOEMA RNSGate dir  : $INSTALL_DIR"
 echo "  lxmf-tools         : $LXMF_TOOLS_DIR"
 echo "  Reticulum config   : $RNS_CONFIG_DIR/config"
 echo "  LXMF Bridge config : /etc/noema/bridge.cfg"
 echo "  Python venv        : $INSTALL_DIR/.venv"
+echo "  Voice config       : $CURRENT_HOME/dashboard/noema-voice-server.json"
 echo ""
 echo "  Edit Reticulum config:"
 echo "    nano $RNS_CONFIG_DIR/config"
 echo ""
 echo "  Check status:"
 echo "    systemctl status $SERVICES_LIST"
+echo "  Voice BT headset:"
+echo "    noema-bt-headset.sh scan"
 echo ""

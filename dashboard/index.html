@@ -513,6 +513,25 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   display:block;max-width:min(880px,92vw);max-height:min(78vh,820px);
   width:auto;height:auto;border-radius:12px;object-fit:contain
 }
+.voice-field{
+  width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);
+  border-radius:8px;color:var(--tx);font:12px var(--fn);padding:8px 10px
+}
+.voice-profile-list{
+  display:flex;flex-direction:column;gap:4px;max-height:168px;overflow:auto;
+  padding:4px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)
+}
+.voice-profile-item{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;
+  border:0;background:transparent;color:var(--tx);font:12px var(--fn);
+  padding:8px 10px;border-radius:7px;cursor:pointer;text-align:left
+}
+.voice-profile-item:hover{background:rgba(56,189,248,.10)}
+.voice-profile-item.active{background:rgba(56,189,248,.16);color:var(--teal)}
+.voice-profile-item .vp-title{font-weight:600}
+.voice-profile-item .vp-code{font-size:10px;color:var(--mu);font-family:var(--mono);flex-shrink:0}
+.voice-profile-item.active .vp-code{color:rgba(56,189,248,.75)}
+#voice-create-modal .ui-modal-card{overflow:visible}
 </style>
 
 <style>
@@ -897,6 +916,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
     <div class="hub-pill" onclick="nav('sdr',this)"><div class="hub-pill-ic" style="color:var(--sky)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l4-6 4 3 4-8 4 5"/><path d="M3 20h18"/></svg></div><span data-i18n="nav_sdr">SDR</span></div>
     <div class="sb-sec" data-i18n="sec_messaging">Messaging</div>
     <div class="hub-pill" onclick="nav('chat',this);loadChatPanel();" id="chat-pill"><div class="hub-pill-ic" style="color:var(--pink)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><span data-i18n="nav_chat">Chat</span></div>
+    <div class="hub-pill" onclick="nav('voice',this);loadVoicePanel();" id="voice-pill"><div class="hub-pill-ic" style="color:var(--teal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg></div><span data-i18n="nav_voice">Voice</span></div>
     <div class="hub-pill" onclick="nav('nomadnet',this);loadNomadnet();"><div class="hub-pill-ic" style="color:var(--sky)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 6-6 2 2-6 6-2Z"/></svg></div><span data-i18n="nav_nomadnet">Nomadnet</span></div>
     <div class="sb-sec" data-i18n="sec_system">System</div>
     <div class="hub-pill" onclick="nav('configs',this)"><div class="hub-pill-ic" style="color:var(--bl)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="4" x2="5" y2="20"/><circle cx="5" cy="10" r="2.2"/><line x1="12" y1="4" x2="12" y2="20"/><circle cx="12" cy="16" r="2.2"/><line x1="19" y1="4" x2="19" y2="20"/><circle cx="19" cy="7" r="2.2"/></svg></div><span data-i18n="nav_configs">Configs</span></div>
@@ -963,161 +983,179 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           .mg-ring { animation: mg-ring 2.4s ease-out infinite; }
           .mg-wave { fill: none; stroke-linecap: round; transition: opacity .3s; }
           line#mg-l-rnode.off ~ .mg-wave-rnode,
-          line#mg-l-rns.off ~ .mg-wave-rns, line#mg-l-mqtt.off ~ .mg-wave-mqtt,
-          line#mg-l-i2p.off ~ .mg-wave-i2p, line#mg-l-nn.off ~ .mg-wave-nn,
-          line#mg-l-rb.off ~ .mg-wave-rb { opacity: 0; }
+          line#mg-l-mqtt.off ~ .mg-wave-mqtt,
+          line#mg-l-i2p.off ~ .mg-wave-i2p,
+          line#mg-l-voice.off ~ .mg-wave-voice,
+          line#mg-l-rb.off ~ .mg-wave-rb,
+          line#mg-l-nn.off ~ .mg-wave-nn,
+          line#mg-l-rns.off ~ .mg-wave-rns { opacity: 0; }
           @media (prefers-reduced-motion: reduce) { .mg-wave { display: none; } }
         </style>
-        <svg viewBox="146 12 397 457" style="display:block;width:100%;height:auto;max-height:460px">
+        <svg viewBox="120 8 460 470" style="display:block;width:100%;height:auto;max-height:500px">
           <defs>
-            <linearGradient id="mg-wg-rnode" gradientUnits="userSpaceOnUse" x1="350" y1="202" x2="350" y2="101">
-              <stop offset="-0.35" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--am)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-rnode" gradientUnits="userSpaceOnUse" x1="350.0" y1="206.0" x2="350.0" y2="94.0">
+              <stop offset="-0.35" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--am)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rns" gradientUnits="userSpaceOnUse" x1="317.1" y1="221" x2="229.5" y2="171">
-              <stop offset="-0.35" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin=".2s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--bl)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin=".2s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin=".2s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-rnode-r" gradientUnits="userSpaceOnUse" x1="350.0" y1="94.0" x2="350.0" y2="206.0">
+              <stop offset="-0.35" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--am)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-mqtt" gradientUnits="userSpaceOnUse" x1="382.9" y1="221" x2="470.5" y2="171">
-              <stop offset="-0.35" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin=".4s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--purple)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin=".4s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin=".4s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-mqtt" gradientUnits="userSpaceOnUse" x1="376.6" y1="218.8" x2="464.1" y2="149.0">
+              <stop offset="-0.35" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.15s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--purple)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.15s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.15s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-i2p" gradientUnits="userSpaceOnUse" x1="382.9" y1="259" x2="470.5" y2="310">
-              <stop offset="-0.35" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin=".6s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--gr)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin=".6s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin=".6s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-mqtt-r" gradientUnits="userSpaceOnUse" x1="464.1" y1="149.0" x2="376.6" y2="218.8">
+              <stop offset="-0.35" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.25s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--purple)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.25s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.25s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-nn" gradientUnits="userSpaceOnUse" x1="317.1" y1="259" x2="229.5" y2="310">
-              <stop offset="-0.35" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin=".8s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--indigo)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin=".8s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin=".8s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-i2p" gradientUnits="userSpaceOnUse" x1="383.1" y1="247.6" x2="492.3" y2="272.5">
+              <stop offset="-0.35" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.30s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--gr)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.30s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.30s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rb" gradientUnits="userSpaceOnUse" x1="350" y1="278" x2="350" y2="379">
-              <stop offset="-0.35" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--sky)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-i2p-r" gradientUnits="userSpaceOnUse" x1="492.3" y1="272.5" x2="383.1" y2="247.6">
+              <stop offset="-0.35" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.40s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--gr)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.40s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.40s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rns-r" gradientUnits="userSpaceOnUse" x1="229.5" y1="171" x2="317.1" y2="221">
-              <stop offset="-0.35" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.1s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--bl)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.1s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.1s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-voice" gradientUnits="userSpaceOnUse" x1="364.8" y1="270.6" x2="413.3" y2="371.5">
+              <stop offset="-0.35" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--teal)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-mqtt-r" gradientUnits="userSpaceOnUse" x1="470.5" y1="171" x2="382.9" y2="221">
-              <stop offset="-0.35" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.3s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--purple)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.3s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.3s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-voice-r" gradientUnits="userSpaceOnUse" x1="413.3" y1="371.5" x2="364.8" y2="270.6">
+              <stop offset="-0.35" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--teal)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-i2p-r" gradientUnits="userSpaceOnUse" x1="470.5" y1="310" x2="382.9" y2="259">
-              <stop offset="-0.35" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.5s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--gr)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.5s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.5s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-rb" gradientUnits="userSpaceOnUse" x1="335.2" y1="270.6" x2="286.7" y2="371.5">
+              <stop offset="-0.35" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--sky)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-nn-r" gradientUnits="userSpaceOnUse" x1="229.5" y1="310" x2="317.1" y2="259">
-              <stop offset="-0.35" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.7s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--indigo)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.7s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.7s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-rb-r" gradientUnits="userSpaceOnUse" x1="286.7" y1="371.5" x2="335.2" y2="270.6">
+              <stop offset="-0.35" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.70s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--sky)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.70s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.70s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rb-r" gradientUnits="userSpaceOnUse" x1="350" y1="379" x2="350" y2="278">
-              <stop offset="-0.35" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.9s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--sky)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.9s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.9s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-nn" gradientUnits="userSpaceOnUse" x1="316.9" y1="247.6" x2="207.7" y2="272.5">
+              <stop offset="-0.35" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.75s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--indigo)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.75s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.75s" repeatCount="indefinite"/></stop>
+            </linearGradient>
+            <linearGradient id="mg-wg-nn-r" gradientUnits="userSpaceOnUse" x1="207.7" y1="272.5" x2="316.9" y2="247.6">
+              <stop offset="-0.35" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.85s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--indigo)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.85s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.85s" repeatCount="indefinite"/></stop>
+            </linearGradient>
+            <linearGradient id="mg-wg-rns" gradientUnits="userSpaceOnUse" x1="323.4" y1="218.8" x2="235.9" y2="149.0">
+              <stop offset="-0.35" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.90s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--bl)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.90s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.90s" repeatCount="indefinite"/></stop>
+            </linearGradient>
+            <linearGradient id="mg-wg-rns-r" gradientUnits="userSpaceOnUse" x1="235.9" y1="149.0" x2="323.4" y2="218.8">
+              <stop offset="-0.35" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="2.00s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--bl)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="2.00s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="2.00s" repeatCount="indefinite"/></stop>
             </linearGradient>
           </defs>
 
-          <!-- Spokes: hub to each service -->
-          <line id="mg-l-rnode" x1="350" y1="202" x2="350" y2="101" class="mg-flow" stroke="var(--am)" stroke-width="1.5"/>
-          <line id="mg-l-rns"   x1="317.1" y1="221" x2="229.5" y2="171" class="mg-flow" stroke="var(--bl)" stroke-width="1.5"/>
-          <line id="mg-l-mqtt"  x1="382.9" y1="221" x2="470.5" y2="171" class="mg-flow" stroke="var(--purple)" stroke-width="1.5"/>
-          <line id="mg-l-i2p"   x1="382.9" y1="259" x2="470.5" y2="310" class="mg-flow" stroke="var(--gr)" stroke-width="1.5"/>
-          <line id="mg-l-nn"    x1="317.1" y1="259" x2="229.5" y2="310" class="mg-flow" stroke="var(--indigo)" stroke-width="1.5"/>
-          <line id="mg-l-rb"    x1="350" y1="278" x2="350" y2="379" class="mg-flow" stroke="var(--sky)" stroke-width="1.5"/>
+          <!-- Spokes -->
+          <line id="mg-l-rnode" x1="350.0" y1="206.0" x2="350.0" y2="94.0" class="mg-flow" stroke="var(--am)" stroke-width="1.5"/>
+          <line id="mg-l-mqtt" x1="376.6" y1="218.8" x2="464.1" y2="149.0" class="mg-flow" stroke="var(--purple)" stroke-width="1.5"/>
+          <line id="mg-l-i2p" x1="383.1" y1="247.6" x2="492.3" y2="272.5" class="mg-flow" stroke="var(--gr)" stroke-width="1.5"/>
+          <line id="mg-l-voice" x1="364.8" y1="270.6" x2="413.3" y2="371.5" class="mg-flow" stroke="var(--teal)" stroke-width="1.5"/>
+          <line id="mg-l-rb" x1="335.2" y1="270.6" x2="286.7" y2="371.5" class="mg-flow" stroke="var(--sky)" stroke-width="1.5"/>
+          <line id="mg-l-nn" x1="316.9" y1="247.6" x2="207.7" y2="272.5" class="mg-flow" stroke="var(--indigo)" stroke-width="1.5"/>
+          <line id="mg-l-rns" x1="323.4" y1="218.8" x2="235.9" y2="149.0" class="mg-flow" stroke="var(--bl)" stroke-width="1.5"/>
 
-          <!-- Traveling waves -->
-          <line class="mg-wave mg-wave-rnode" x1="350" y1="202" x2="350" y2="101" stroke="url(#mg-wg-rnode)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
-          <line class="mg-wave mg-wave-rns"   x1="317.1" y1="221" x2="229.5" y2="171" stroke="url(#mg-wg-rns)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
-          <line class="mg-wave mg-wave-rns"   x1="317.1" y1="221" x2="229.5" y2="171" stroke="url(#mg-wg-rns-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
-          <line class="mg-wave mg-wave-mqtt"  x1="382.9" y1="221" x2="470.5" y2="171" stroke="url(#mg-wg-mqtt)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
-          <line class="mg-wave mg-wave-mqtt"  x1="382.9" y1="221" x2="470.5" y2="171" stroke="url(#mg-wg-mqtt-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
-          <line class="mg-wave mg-wave-i2p"   x1="382.9" y1="259" x2="470.5" y2="310" stroke="url(#mg-wg-i2p)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
-          <line class="mg-wave mg-wave-i2p"   x1="382.9" y1="259" x2="470.5" y2="310" stroke="url(#mg-wg-i2p-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
-          <line class="mg-wave mg-wave-nn"    x1="317.1" y1="259" x2="229.5" y2="310" stroke="url(#mg-wg-nn)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
-          <line class="mg-wave mg-wave-nn"    x1="317.1" y1="259" x2="229.5" y2="310" stroke="url(#mg-wg-nn-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
-          <line class="mg-wave mg-wave-rb"    x1="350" y1="278" x2="350" y2="379" stroke="url(#mg-wg-rb)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
-          <line class="mg-wave mg-wave-rb"    x1="350" y1="278" x2="350" y2="379" stroke="url(#mg-wg-rb-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
+          <!-- Waves -->
+          <line class="mg-wave mg-wave-rnode" x1="350.0" y1="206.0" x2="350.0" y2="94.0" stroke="url(#mg-wg-rnode)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
+          <line class="mg-wave mg-wave-rnode" x1="350.0" y1="206.0" x2="350.0" y2="94.0" stroke="url(#mg-wg-rnode-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
+          <line class="mg-wave mg-wave-mqtt" x1="376.6" y1="218.8" x2="464.1" y2="149.0" stroke="url(#mg-wg-mqtt)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
+          <line class="mg-wave mg-wave-mqtt" x1="376.6" y1="218.8" x2="464.1" y2="149.0" stroke="url(#mg-wg-mqtt-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
+          <line class="mg-wave mg-wave-i2p" x1="383.1" y1="247.6" x2="492.3" y2="272.5" stroke="url(#mg-wg-i2p)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
+          <line class="mg-wave mg-wave-i2p" x1="383.1" y1="247.6" x2="492.3" y2="272.5" stroke="url(#mg-wg-i2p-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
+          <line class="mg-wave mg-wave-voice" x1="364.8" y1="270.6" x2="413.3" y2="371.5" stroke="url(#mg-wg-voice)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
+          <line class="mg-wave mg-wave-voice" x1="364.8" y1="270.6" x2="413.3" y2="371.5" stroke="url(#mg-wg-voice-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
+          <line class="mg-wave mg-wave-rb" x1="335.2" y1="270.6" x2="286.7" y2="371.5" stroke="url(#mg-wg-rb)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
+          <line class="mg-wave mg-wave-rb" x1="335.2" y1="270.6" x2="286.7" y2="371.5" stroke="url(#mg-wg-rb-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
+          <line class="mg-wave mg-wave-nn" x1="316.9" y1="247.6" x2="207.7" y2="272.5" stroke="url(#mg-wg-nn)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
+          <line class="mg-wave mg-wave-nn" x1="316.9" y1="247.6" x2="207.7" y2="272.5" stroke="url(#mg-wg-nn-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
+          <line class="mg-wave mg-wave-rns" x1="323.4" y1="218.8" x2="235.9" y2="149.0" stroke="url(#mg-wg-rns)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
+          <line class="mg-wave mg-wave-rns" x1="323.4" y1="218.8" x2="235.9" y2="149.0" stroke="url(#mg-wg-rns-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
 
-          <!-- Line labels -->
-          <text x="366" y="150" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--am)" text-anchor="middle">LoRa</text>
-          <text x="243" y="200" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--bl)" text-anchor="middle">TCP</text>
-          <text x="457" y="200" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--purple)" text-anchor="middle">MQTT</text>
-          <text x="457" y="292" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--gr)" text-anchor="middle">I2P</text>
-          <text x="243" y="292" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--indigo)" text-anchor="middle">Nomadnet</text>
-          <text x="366" y="335" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--sky)" text-anchor="middle">Browser</text>
+          <!-- Protocol labels -->
+          <text x="364.0" y="150.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--am)" text-anchor="middle">LoRa</text>
+          <text x="429.1" y="194.8" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--purple)" text-anchor="middle">MQTT</text>
+          <text x="434.6" y="273.7" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--gr)" text-anchor="middle">I2P</text>
+          <text x="376.4" y="327.2" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--teal)" text-anchor="middle">Voice</text>
+          <text x="298.3" y="315.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--sky)" text-anchor="middle">Browser</text>
+          <text x="259.1" y="246.4" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--indigo)" text-anchor="middle">Nomadnet</text>
+          <text x="288.4" y="172.9" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--bl)" text-anchor="middle">TCP</text>
 
-          <!-- Node: RNode (top) -->
-          <g class="mg-nc" id="mg-n-rnode">
-            <circle cx="350" cy="75" r="26" fill="none" stroke="var(--am)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.6s"/>
-            <circle cx="350" cy="75" r="22" fill="var(--s3)" stroke="var(--am)" stroke-width="2"/>
-            <text x="350" y="80" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--am)" text-anchor="middle">RN</text>
-            <text x="350" y="33" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">RNode</text>
-            <text x="350" y="47" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--am)" text-anchor="middle">LoRa 869 MHz</text>
-          </g>
-
-          <!-- Node: TCP Internet (upper-left) -->
-          <g class="mg-nc" id="mg-n-rns">
-            <circle cx="207" cy="158" r="26" fill="none" stroke="var(--bl)" stroke-width="0.5" class="mg-ring"/>
-            <circle cx="207" cy="158" r="22" fill="var(--s3)" stroke="var(--bl)" stroke-width="2"/>
-            <text x="207" y="163" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--bl)" text-anchor="middle">NET</text>
-            <text x="207" y="116" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">Internet</text>
-            <text x="207" y="130" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--bl)" text-anchor="middle" id="mg-rns-status">TCP · prop nodes</text>
-          </g>
-
-          <!-- Node: NOEMA hub (center) -->
           <g class="mg-nc" id="mg-n-hub">
             <circle cx="350" cy="240" r="40" fill="none" stroke="var(--teal)" stroke-width="0.5" style="animation:mg-ring-hub 2s ease-out infinite"/>
             <circle cx="350" cy="240" r="34" fill="var(--s3)" stroke="var(--teal)" stroke-width="2.5"/>
-            <text x="350" y="245" font-family="'JetBrains Mono',monospace" font-size="15" font-weight="700" fill="var(--teal)" text-anchor="middle">GW</text>
-            <text x="350" y="292" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">NOEMA RNSGate</text>
-            <text x="350" y="306" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--mu)" text-anchor="middle">noema_lxmf_bridge</text>
-            <text x="350" y="320" font-family="'JetBrains Mono',monospace" font-size="9.5" font-weight="700" fill="var(--teal)" text-anchor="middle" id="mg-hub-status">● active</text>
+            <text x="350" y="236" font-family="'JetBrains Mono',monospace" font-size="15" font-weight="700" fill="var(--teal)" text-anchor="middle">GW</text>
+            <text x="350" y="252" font-family="'JetBrains Mono',monospace" font-size="8.5" fill="var(--mu)" text-anchor="middle">NOEMA</text>
+            <text x="350" y="198" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--tx)" text-anchor="middle">RNSGate</text>
+            <text x="350" y="278" font-family="'JetBrains Mono',monospace" font-size="9.5" font-weight="700" fill="var(--teal)" text-anchor="middle" id="mg-hub-status">● active</text>
           </g>
 
-          <!-- Node: MQTT Broker (upper-right) -->
+          <g class="mg-nc" id="mg-n-rnode">
+            <circle cx="350.0" cy="72.0" r="26" fill="none" stroke="var(--am)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.4s"/>
+            <circle cx="350.0" cy="72.0" r="22" fill="var(--s3)" stroke="var(--am)" stroke-width="2"/>
+            <text x="350.0" y="77.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--am)" text-anchor="middle">RN</text>
+            <text x="350.0" y="30.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">RNode</text>
+            <text x="350.0" y="44.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--am)" text-anchor="middle" id="mg-rnode-sub">LoRa 869 MHz</text>
+          </g>
           <g class="mg-nc" id="mg-n-mqtt">
-            <circle cx="493" cy="158" r="26" fill="none" stroke="var(--purple)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.4s"/>
-            <circle cx="493" cy="158" r="22" fill="var(--s3)" stroke="var(--purple)" stroke-width="2"/>
-            <text x="493" y="163" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--purple)" text-anchor="middle">MQ</text>
-            <text x="493" y="116" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">MQTT</text>
-            <text x="493" y="130" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--purple)" text-anchor="middle" id="mg-mqtt-status">broker · —</text>
+            <circle cx="481.3" cy="135.3" r="26" fill="none" stroke="var(--purple)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
+            <circle cx="481.3" cy="135.3" r="22" fill="var(--s3)" stroke="var(--purple)" stroke-width="2"/>
+            <text x="481.3" y="140.3" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--purple)" text-anchor="middle">MQ</text>
+            <text x="481.3" y="93.3" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">MQTT</text>
+            <text x="481.3" y="107.3" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--purple)" text-anchor="middle" id="mg-mqtt-status">broker · —</text>
           </g>
-
-          <!-- Node: I2P (lower-right) -->
           <g class="mg-nc" id="mg-n-i2p">
-            <circle cx="493" cy="323" r="26" fill="none" stroke="var(--gr)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.8s"/>
-            <circle cx="493" cy="323" r="22" fill="var(--s3)" stroke="var(--gr)" stroke-width="2"/>
-            <text x="493" y="328" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--gr)" text-anchor="middle">I2P</text>
-            <text x="493" y="361" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">I2P</text>
-            <text x="493" y="375" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--gr)" text-anchor="middle" id="mg-i2p-status">i2pd · —</text>
+            <circle cx="513.8" cy="277.4" r="26" fill="none" stroke="var(--gr)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.6s"/>
+            <circle cx="513.8" cy="277.4" r="22" fill="var(--s3)" stroke="var(--gr)" stroke-width="2"/>
+            <text x="513.8" y="282.4" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--gr)" text-anchor="middle">I2P</text>
+            <text x="545.0" y="271.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">I2P</text>
+            <text x="545.0" y="287.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--gr)" text-anchor="start" id="mg-i2p-status">i2pd · —</text>
           </g>
-
-          <!-- Node: Nomadnet (lower-left) -->
-          <g class="mg-nc" id="mg-n-nn">
-            <circle cx="207" cy="323" r="26" fill="none" stroke="var(--indigo)" stroke-width="0.5" class="mg-ring" style="animation-duration:3s"/>
-            <circle cx="207" cy="323" r="22" fill="var(--s3)" stroke="var(--indigo)" stroke-width="2"/>
-            <text x="207" y="328" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--indigo)" text-anchor="middle">NN</text>
-            <text x="207" y="361" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">Nomadnet</text>
-            <text x="207" y="375" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--indigo)" text-anchor="middle" id="mg-nn-status">nomadnet · —</text>
+          <g class="mg-nc" id="mg-n-voice">
+            <circle cx="422.9" cy="391.4" r="26" fill="none" stroke="var(--teal)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.7s"/>
+            <circle cx="422.9" cy="391.4" r="22" fill="var(--s3)" stroke="var(--teal)" stroke-width="2"/>
+            <text x="422.9" y="396.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--teal)" text-anchor="middle">VO</text>
+            <text x="422.9" y="429.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">Voice</text>
+            <text x="422.9" y="443.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--teal)" text-anchor="middle" id="mg-voice-status">noema-voice · —</text>
           </g>
-
-          <!-- Node: rBrowser (bottom) -->
           <g class="mg-nc" id="mg-n-rb">
-            <circle cx="350" cy="405" r="26" fill="none" stroke="var(--sky)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
-            <circle cx="350" cy="405" r="22" fill="var(--s3)" stroke="var(--sky)" stroke-width="2"/>
-            <text x="350" y="410" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--sky)" text-anchor="middle">RB</text>
-            <text x="350" y="443" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">rBrowser</text>
-            <text x="350" y="457" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--sky)" text-anchor="middle" id="mg-rb-status">rbrowser · —</text>
+            <circle cx="277.1" cy="391.4" r="26" fill="none" stroke="var(--sky)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.8s"/>
+            <circle cx="277.1" cy="391.4" r="22" fill="var(--s3)" stroke="var(--sky)" stroke-width="2"/>
+            <text x="277.1" y="396.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--sky)" text-anchor="middle">RB</text>
+            <text x="277.1" y="429.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">rBrowser</text>
+            <text x="277.1" y="443.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--sky)" text-anchor="middle" id="mg-rb-status">rbrowser · —</text>
+          </g>
+          <g class="mg-nc" id="mg-n-nn">
+            <circle cx="186.2" cy="277.4" r="26" fill="none" stroke="var(--indigo)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.4s"/>
+            <circle cx="186.2" cy="277.4" r="22" fill="var(--s3)" stroke="var(--indigo)" stroke-width="2"/>
+            <text x="186.2" y="282.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--indigo)" text-anchor="middle">NN</text>
+            <text x="155.0" y="271.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">Nomadnet</text>
+            <text x="155.0" y="287.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--indigo)" text-anchor="end" id="mg-nn-status">nomadnet · —</text>
+          </g>
+          <g class="mg-nc" id="mg-n-rns">
+            <circle cx="218.7" cy="135.3" r="26" fill="none" stroke="var(--bl)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
+            <circle cx="218.7" cy="135.3" r="22" fill="var(--s3)" stroke="var(--bl)" stroke-width="2"/>
+            <text x="218.7" y="140.3" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--bl)" text-anchor="middle">NET</text>
+            <text x="218.7" y="93.3" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">Internet</text>
+            <text x="218.7" y="107.3" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--bl)" text-anchor="middle" id="mg-rns-status">TCP · prop nodes</text>
           </g>
         </svg>
         </div>
@@ -1438,6 +1476,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               <option value="rbrowser">rbrowser</option>
               <option value="wardrive_bot">wardrive_bot</option>
               <option value="wardrive_map">wardrive_map</option>
+              <option value="noema-voice">noema-voice</option>
             </select>
             <button class="sys-btn" onclick="loadLogs()" data-i18n="btn_log_refresh">↻ Refresh</button>
             <label style="font-size:11px;color:var(--mu);display:flex;align-items:center;gap:4px">
@@ -1470,6 +1509,103 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
     </div>
 
     <!-- CONFIGS -->
+    <div class="panel" id="panel-voice">
+      <div class="section-lbl" data-i18n="sec_voice">Voice</div>
+      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="sys-btn teal" onclick="voiceStart()" data-i18n="btn_start_caps">START</button>
+          <button class="sys-btn am" onclick="voiceStop()" data-i18n="btn_stop_caps">STOP</button>
+          <button class="sys-btn" onclick="loadVoicePanel()" data-i18n="btn_refresh">REFRESH</button>
+        </div>
+        <div style="font-size:11px;color:var(--mu)">Status: <b id="voice-status" style="color:var(--tx)">—</b></div>
+        <div id="voice-call-box" style="display:none;margin-top:12px;padding:12px;border:1px solid rgba(251,146,60,.55);border-radius:10px;background:rgba(251,146,60,.12)">
+          <div style="font-size:12px;font-weight:700;color:var(--am);letter-spacing:.04em;margin-bottom:6px" id="voice-call-title" data-i18n="txt_voice_call_in">INCOMING CALL</div>
+          <div style="font-size:13px;color:var(--tx);margin-bottom:10px" id="voice-call-detail">—</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="sys-btn teal" onclick="voiceDialinAnswer()" data-i18n="btn_voice_call_answer">ANSWER / JOIN TALK</button>
+            <button type="button" class="sys-btn rd" onclick="voiceDialinReject()" data-i18n="btn_voice_call_reject">REJECT</button>
+          </div>
+        </div>
+        <div id="voice-local-box" style="display:none;margin-top:12px;padding:10px 12px;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(56,189,248,.08)">
+          <div style="font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.04em;margin-bottom:4px" id="voice-local-title" data-i18n="txt_voice_local_on">IN A ROOM</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div style="min-width:0">
+              <div style="font-size:13px;color:var(--tx)" id="voice-local-room">—</div>
+              <div style="font-size:11px;color:var(--mu);font-family:var(--mono);margin-top:2px;word-break:break-all" id="voice-local-dest"></div>
+            </div>
+            <button type="button" class="sys-btn rd" onclick="voiceLocalStop()" data-i18n="btn_voice_local_stop">HANG UP</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-lbl" data-i18n="sec_voice_host">1. Your server (people join you)</div>
+      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
+        <div style="font-size:13px;color:var(--tx);margin-bottom:8px;line-height:1.45" data-i18n="txt_voice_host_how">You host. Copy this hash and send it to others. Then open a room with Talk Here and speak on the headset.</div>
+        <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_voice_room_addr">Hash to share</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+          <b id="voice-addr" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyAddr()">—</b>
+          <button type="button" class="sys-btn" onclick="voiceCopyAddr()" data-i18n="btn_voice_copy_join">COPY</button>
+        </div>
+        <div style="padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">
+          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <div style="font-size:13px;font-weight:700;color:var(--tx)">📞 <span data-i18n="txt_voice_dialin">Voice dial-in</span></div>
+            <div style="font-size:11px;color:var(--mu)" data-i18n="txt_addr_voice_dialin_desc">Phone / rnphone dial-in number. Callers land in the Talk room.</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <b id="voice-dialin" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyDialin()">—</b>
+            <button type="button" class="sys-btn" onclick="voiceCopyDialin()" data-i18n="btn_copy">COPY</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-lbl" data-i18n="sec_voice_rooms">Your rooms</div>
+      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+          <div style="font-size:12px;color:var(--mu)" data-i18n="txt_voice_rooms_hint">Talk Here = you enter that room on YOUR server with the headset.</div>
+          <button type="button" class="sys-btn teal" onclick="voiceOpenCreateModal()" data-i18n="btn_voice_create">CREATE ROOM</button>
+        </div>
+        <div id="voice-rooms-list"></div>
+      </div>
+
+      <div class="section-lbl" data-i18n="sec_voice_remote">2. Join someone else’s server</div>
+      <div style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
+        <div style="font-size:13px;color:var(--tx);margin-bottom:10px;line-height:1.45" data-i18n="txt_voice_remote_hint">Only when you visit another host. Paste THEIR hash (not yours), pick room, Connect.</div>
+        <div style="display:grid;gap:8px;max-width:520px">
+          <input id="voice-remote-hash" class="voice-field" data-i18n-placeholder="ph_voice_remote_hash" placeholder="Their hash (not yours)" autocomplete="off" spellcheck="false">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="voice-remote-room" class="voice-field" style="flex:1;min-width:120px" data-i18n-placeholder="ph_voice_remote_room" placeholder="Room (Talk)" value="Talk" autocomplete="off">
+            <input id="voice-remote-pass" class="voice-field" style="flex:1;min-width:120px" data-i18n-placeholder="ph_voice_remote_pass" placeholder="Password (optional)" autocomplete="off">
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="sys-btn teal" onclick="voiceRemoteConnect()" data-i18n="btn_voice_remote_connect">CONNECT</button>
+            <button type="button" class="sys-btn rd" onclick="voiceLocalStop()" data-i18n="btn_voice_local_stop">HANG UP</button>
+          </div>
+        </div>
+      </div>
+      <div class="section-lbl" data-i18n="sec_voice_bt">Bluetooth headset</div>
+      <div id="voice-bt-box" data-bt-ui="5" style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px">
+        <div id="voice-bt-link" style="display:none;margin-bottom:14px;padding:12px;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(56,189,248,.08)">
+          <div style="font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.04em;margin-bottom:6px" id="voice-bt-link-state" data-i18n="txt_voice_bt_connected">CONNECTED</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div style="min-width:0">
+              <div id="voice-bt-link-name" style="font-size:15px;font-weight:700;color:var(--tx)">—</div>
+              <div id="voice-bt-link-mac" style="font-size:11px;color:var(--mu);font-family:var(--fn);margin-top:2px"></div>
+            </div>
+            <button type="button" id="voice-bt-unpair-btn" class="sys-btn rd" onclick="voiceBtUnpair()" data-i18n="btn_bt_unpair">FORGET</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--mu);margin-bottom:12px;line-height:1.45" data-i18n="txt_voice_bt_simple">Put the headset in pairing mode (LED blinks), then find it and tap it.</div>
+        <button type="button" id="voice-bt-scan-btn" class="sys-btn teal" style="width:100%;max-width:280px;margin-bottom:12px" onclick="voiceBtScan()" data-i18n="btn_bt_find">FIND HEADSET</button>
+        <div id="voice-bt-picks" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
+        <div id="voice-bt-msg" style="font-size:12px;color:var(--mu);min-height:1.2em"></div>
+        <input id="voice-bt-mac" type="hidden" value="">
+        <details style="margin-top:10px">
+          <summary style="font-size:11px;color:var(--mu);cursor:pointer" data-i18n="txt_voice_bt_log">Details</summary>
+          <pre id="voice-bt-out" style="margin-top:8px;font-size:10px;color:var(--mu);white-space:pre-wrap;max-height:200px;overflow:auto"></pre>
+        </details>
+      </div>
+    </div>
+
     <div class="panel" id="panel-configs">
       <div id="cfg-main-grid" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;flex:1;min-height:0;overflow:hidden">
 
@@ -2300,6 +2436,37 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
   </div>
 </div>
 
+<!-- Voice: create room -->
+<div id="voice-create-modal" class="ui-modal" style="z-index:1050" onclick="if(event.target===this)voiceCloseCreateModal()">
+  <div class="ui-modal-card" onclick="event.stopPropagation()">
+    <button class="ui-modal-x" onclick="voiceCloseCreateModal()" aria-label="Close">✕</button>
+    <div class="ui-modal-title" data-i18n="txt_voice_create">Create room</div>
+    <div style="display:grid;gap:10px;margin:12px 0 18px">
+      <input id="voice-room-name" class="voice-field" data-i18n-placeholder="ph_voice_room_name" placeholder="Room name" autocomplete="off">
+      <input id="voice-room-pass" class="voice-field" data-i18n-placeholder="ph_voice_room_pass" placeholder="Password (optional)" autocomplete="off">
+      <input id="voice-room-desc" class="voice-field" data-i18n-placeholder="ph_voice_room_desc" placeholder="Description (optional)" autocomplete="off">
+      <div>
+        <div style="font-size:11px;color:var(--mu);margin-bottom:6px" data-i18n="txt_voice_profile">Codec / quality</div>
+        <input type="hidden" id="voice-room-profile" value="opus-med">
+        <div class="voice-profile-list" id="voice-profile-menu" role="listbox"></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);flex:1">
+          <input id="voice-room-ptt" type="checkbox"> <span data-i18n="txt_voice_ptt">Push to talk</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mu)">
+          <span data-i18n="txt_voice_seats_lbl">Seats</span>
+          <input id="voice-room-max" class="voice-field" type="number" min="1" max="64" value="2" title="Max members" style="width:64px;padding:6px 8px">
+        </label>
+      </div>
+    </div>
+    <div class="ui-modal-actions">
+      <button type="button" class="sys-btn" onclick="voiceCloseCreateModal()" data-i18n="btn_cancel_lc">Cancel</button>
+      <button type="button" class="sys-btn teal" onclick="voiceCreateRoom()" data-i18n="btn_voice_create">CREATE ROOM</button>
+    </div>
+  </div>
+</div>
+
 <!-- Generic confirm (replaces browser confirm()) -->
 <div id="ui-confirm-modal" class="ui-modal" style="z-index:1100" onclick="if(event.target===this)uiConfirmFinish(false)">
   <div class="ui-modal-card" id="ui-confirm-card" onclick="event.stopPropagation()">
@@ -2383,6 +2550,7 @@ function nav(id,el){
   if(id==="home"){ netmapOpen("home"); loadAddressesPanel(); } else netmapClose();
   if(id==="system") nmSettingsOpen();
   if(id==="i2p") loadI2pStatus();
+  if(id==="voice") loadVoicePanel();
   if(id==="system"){ loadSystem(); loadSystemFiles(); loadTgSettings(); loadCronRnsd(); loadCronWatchdog(); loadAccessSettings(); loadChatAccessSettings(); loadRoomSettings(); _loadChatDisplayName(); _loadChatPropagationNode(); _initSysPanel(); const pm=document.getElementById("polling-mode"); if(pm) pm.value = localStorage.getItem("noema_polling_mode") || "fast"; }
 }
 
@@ -2413,6 +2581,67 @@ const I18N = {
     sec_monitoring: "Monitoring", sec_network: "Network", sec_messaging: "Messaging", sec_system: "System",
     nav_services: "Services", nav_configs: "Configs", nav_addresses: "Addresses",                                  
     nav_monitor: "Monitor", nav_rnode: "RNode", nav_sdr: "SDR", nav_nodes: "Nodes", nav_i2p: "I2P", nav_nomadnet: "Nomadnet",
+        nav_voice: "Voice", sec_voice: "Voice", sec_voice_rooms: "Rooms", sec_voice_bt: "Bluetooth headset",
+    txt_voice_hint: "You host a voice server. Share your hash. Guests connect to you.",
+    sec_voice_host: "1. Your server (people join you)",
+    txt_voice_host_how: "You host. Copy this hash and send it to others. Then open a room with Talk Here and speak on the headset.",
+    txt_voice_bt_hint: "Put the headset in pairing mode, then find it.",
+    txt_voice_bt_simple: "Put the headset in pairing mode (LED blinks), then find it and tap it.",
+    txt_voice_bt_no_audio: "No headset found. Pairing mode, then Find again.",
+    txt_voice_bt_pick_one: "Tap a headset to connect.",
+    txt_voice_bt_headset: "Headset",
+    txt_voice_bt_use: "Connect",
+    txt_voice_bt_scanning: "Looking for headsets…",
+    txt_voice_bt_working: "Connecting {name}…",
+    txt_voice_bt_preparing: "Preparing audio…",
+    txt_voice_bt_fail: "Could not connect. Pairing mode and try again.",
+    txt_voice_bt_wake: "Headset did not answer. Open the case, pairing mode (LED blinks), Find → tap again.",
+    txt_voice_bt_log: "Details",
+    txt_voice_bt_connected: "CONNECTED",
+    txt_voice_bt_paired: "PAIRED",
+    txt_voice_bt_none: "No headset linked",
+    txt_voice_bt_unpairing: "Removing pairing…",
+    txt_voice_bt_unpair_confirm: "Forget headset “{name}” on this gateway?",
+    toast_voice_bt_ok: "Headset connected",
+    toast_voice_bt_unpaired: "Pairing removed",
+    txt_voice_room_addr: "Hash to share", txt_voice_dialin_addr: "Voice dial-in",
+    txt_voice_join_how: "Share your hash. Guests paste it and connect.",
+    sec_voice_remote: "2. Join someone else’s server",
+    txt_voice_remote_hint: "Only when you visit another host. Paste THEIR hash (not yours), pick room, Connect.",
+    ph_voice_remote_hash: "Their hash (not yours)",
+    ph_voice_remote_room: "Room (Talk)", ph_voice_remote_pass: "Password (optional)",
+    btn_voice_remote_connect: "CONNECT",
+    txt_voice_create: "Create room", txt_voice_rooms_hint: "Talk Here = you enter that room on YOUR server with the headset.", txt_voice_ptt: "Push to talk",
+    btn_voice_copy_join: "COPY", btn_voice_local_talk: "TALK HERE", btn_voice_local_stop: "HANG UP",
+    txt_voice_local_on: "IN A ROOM",
+    txt_voice_local_remote: "ON SOMEONE ELSE’S SERVER",
+    txt_voice_local_starting: "Connecting…",
+    txt_voice_local_need_pass: "This room needs a password",
+    txt_voice_remote_need_hash: "Paste THEIR hash (32 hex), not yours",
+    toast_voice_join_copied: "Hash copied — send this to guests",
+    toast_voice_local_on: "In the room — speak on the headset",
+    toast_voice_local_off: "Hung up",
+    txt_voice_need_addr: "Hash not ready — press START first",
+    txt_voice_remote_self: "That is YOUR hash. Guests connect to you — you use Talk Here on a room.",
+    txt_voice_call_in: "INCOMING CALL",
+    txt_voice_call_active: "CALLER IN ROOM",
+    txt_voice_call_waiting: "Phone is calling dial-in → {room}",
+    txt_voice_call_waiting_gw: "Another gateway joined → {room}",
+    txt_voice_call_connected: "Caller in {room}: {caller}",
+    btn_voice_call_answer: "ANSWER / JOIN TALK",
+    btn_voice_call_reject: "REJECT",
+    toast_voice_call_answered: "Joining Talk — put the headset on",
+    toast_voice_call_rejected: "Call rejected",
+    txt_voice_profile: "Codec / quality", txt_voice_seats_lbl: "Seats",
+    txt_voice_no_rooms: "No rooms yet", txt_voice_locked: "password", txt_voice_seats: "seats",
+    txt_voice_need_name: "Enter a room name", txt_voice_delete_confirm: "Delete room “{name}”?",
+    vp_opus_high: "Clear talk", vp_opus_med: "Normal talk", vp_opus_low: "Light talk",
+    vp_c2_3200: "Radio, strong link", vp_c2_2400: "Radio, OK link", vp_c2_1200: "Radio, weak link", vp_c2_700: "Radio, tiny link",
+    vp_music_low: "Music, low", vp_music_med: "Music, mid", vp_music_high: "Music, high",
+    ph_voice_room_name: "Room name", ph_voice_room_pass: "Password (optional)", ph_voice_room_desc: "Description (optional)",
+    btn_voice_create: "CREATE ROOM", btn_bt_find: "FIND HEADSET", btn_bt_scan: "FIND HEADSET", btn_bt_unpair: "FORGET",
+    toast_voice_room_created: "Room created — voice server restarted", toast_voice_room_deleted: "Room deleted",
+    toast_copied: "Copied",
     nav_chat: "Chat", nav_logs: "Logs", nav_system: "System", nav_wardrive: "Wardrive map", wardrive_map_hint: "coverage points received by this gateway", wardrive_beacon_label: "Beacon hash", wardrive_beacon_ph: "paste from the phone", wardrive_beacon_apply: "Show", wardrive_beacon_clear: "All",
     wardrive_db_clear: "Clear DB", wardrive_db_clear_confirm: "Delete all coverage points from the wardrive database on this gateway?", wardrive_db_clear_done: "Deleted {n} points",
     nav_group_network: "Network", nav_group_monitoring: "Monitoring",
@@ -2553,6 +2782,7 @@ const I18N = {
     sec_gateway_addresses: "Gateway Addresses",
     txt_lxmf_bridge: "LXMF Bridge", txt_i2p_address: "I2P Address (b32)",
     txt_nn_node: "Nomadnet Node", txt_nn_chat: "Nomadnet Chat", txt_noema_chat: "NOEMA Chat",
+    txt_voice_room: "NOEMA Voice", txt_voice_dialin: "Voice dial-in",
     txt_nn_display_name: "Node name", ph_nn_node_name: "NOEMA RNSGate",
     txt_nn_node_name_hint: "Visible to other peers in announces — helps tell multiple gateways apart",
     toast_nn_name_saved: "Node name saved", toast_nn_name_error: "Could not save node name",
@@ -2561,6 +2791,8 @@ const I18N = {
     txt_addr_nn_node_desc: "Gateway info page in the Reticulum network.",
     txt_addr_nn_chat_desc: "IRC-style chat in the Nomadnet network. Open in Nomadnet browser.",
     txt_addr_noema_chat_desc: "LXMF address of the gateway chat. Add as a contact in any LXMF client to message the gateway directly.",
+    txt_addr_voice_room_desc: "Live voice rooms on this gateway. Connect with a Reticulum voice client using this hash.",
+    txt_addr_voice_dialin_desc: "Phone / rnphone dial-in number. Callers land in the Talk room.",
     ifg_radio: "Radio", ifg_net: "Network", ifg_other: "Local", ifg_off: "Disabled ({n})",
     prof_title: "Interface profiles", prof_hint: "A profile is a set of interfaces that are on together. Applying it turns all other interfaces off. The configuration is backed up first; restart the dashboard afterwards.",
     prof_def_home: "Home", prof_def_hike: "Hike",
@@ -2671,6 +2903,67 @@ const I18N = {
     nav_monitor: "Монитор", nav_rnode: "RNode", nav_sdr: "SDR", nav_nodes: "Узлы", nav_i2p: "I2P", nav_nomadnet: "Nomadnet",
     nav_group_network: "Сеть", nav_group_monitoring: "Мониторинг",
     nav_group_apps: "Приложения", nav_group_settings: "Настройка",
+        nav_voice: "Голос", sec_voice: "Голос", sec_voice_rooms: "Комнаты", sec_voice_bt: "Bluetooth-гарнитура",
+    txt_voice_hint: "Ты хост голосового сервера. Отдай свой хэш — гости подключаются к тебе.",
+    sec_voice_host: "1. Твой сервер (к тебе заходят)",
+    txt_voice_host_how: "Ты хост. Скопируй хэш и отправь людям. Потом «Говорить здесь» у комнаты — и говори в гарнитуру.",
+    txt_voice_bt_hint: "Режим сопряжения, затем найти гарнитуру.",
+    txt_voice_bt_simple: "Включите режим сопряжения гарнитуры (мигает LED), нажмите «Найти» и выберите её в списке.",
+    txt_voice_bt_no_audio: "Гарнитура не найдена. Режим сопряжения и снова «Найти».",
+    txt_voice_bt_pick_one: "Нажмите на гарнитуру, чтобы подключить.",
+    txt_voice_bt_headset: "Гарнитура",
+    txt_voice_bt_use: "Подключить",
+    txt_voice_bt_scanning: "Ищем гарнитуры…",
+    txt_voice_bt_working: "Подключаем {name}…",
+    txt_voice_bt_preparing: "Готовим звук…",
+    txt_voice_bt_fail: "Не удалось подключить. Режим сопряжения и ещё раз.",
+    txt_voice_bt_wake: "Гарнитура не ответила. Откройте кейс, режим сопряжения (мигает LED), Найти → нажмите снова.",
+    txt_voice_bt_log: "Подробности",
+    txt_voice_bt_connected: "ПОДКЛЮЧЕНО",
+    txt_voice_bt_paired: "СПАРЕННО",
+    txt_voice_bt_none: "Гарнитура не привязана",
+    txt_voice_bt_unpairing: "Снимаем сопряжение…",
+    txt_voice_bt_unpair_confirm: "Забыть гарнитуру «{name}» на этом шлюзе?",
+    toast_voice_bt_ok: "Гарнитура подключена",
+    toast_voice_bt_unpaired: "Сопряжение удалено",
+    txt_voice_room_addr: "Хэш — отдай людям", txt_voice_dialin_addr: "Голос dial-in",
+    txt_voice_join_how: "Отдай свой хэш. Гости вставляют его и подключаются.",
+    sec_voice_remote: "2. Зайти на чужой сервер",
+    txt_voice_remote_hint: "Только если идёшь в гости. Вставь ИХ хэш (не свой), комнату, Подключить.",
+    ph_voice_remote_hash: "Их хэш (не свой)",
+    ph_voice_remote_room: "Комната (Talk)", ph_voice_remote_pass: "Пароль (необязательно)",
+    btn_voice_remote_connect: "ПОДКЛЮЧИТЬ",
+    txt_voice_create: "Создать комнату", txt_voice_rooms_hint: "«Говорить здесь» = ты входишь в эту комнату НА СВОЁМ сервере с гарнитурой.", txt_voice_ptt: "Рация (PTT)",
+    btn_voice_copy_join: "КОПИРОВАТЬ", btn_voice_local_talk: "ГОВОРИТЬ ЗДЕСЬ", btn_voice_local_stop: "СБРОС",
+    txt_voice_local_on: "В КОМНАТЕ",
+    txt_voice_local_remote: "НА ЧУЖОМ СЕРВЕРЕ",
+    txt_voice_local_starting: "Подключаемся…",
+    txt_voice_local_need_pass: "Нужен пароль комнаты",
+    txt_voice_remote_need_hash: "Вставь ИХ хэш (32 символа), не свой",
+    toast_voice_join_copied: "Хэш скопирован — отдай гостям",
+    toast_voice_local_on: "В комнате — говори в гарнитуру",
+    toast_voice_local_off: "Сброшено",
+    txt_voice_need_addr: "Хэш ещё не готов — нажми ЗАПУСК",
+    txt_voice_remote_self: "Это ТВОЙ хэш. Гости подключаются к тебе — тебе нужно «Говорить здесь» у комнаты.",
+    txt_voice_call_in: "ВХОДЯЩИЙ ЗВОНОК",
+    txt_voice_call_active: "АБОНЕНТ В КОМНАТЕ",
+    txt_voice_call_waiting: "Телефон звонит на dial-in → {room}",
+    txt_voice_call_waiting_gw: "Другой шлюз вошёл → {room}",
+    txt_voice_call_connected: "В комнате {room}: {caller}",
+    btn_voice_call_answer: "ОТВЕТИТЬ / ВОЙТИ В TALK",
+    btn_voice_call_reject: "ОТКЛОНИТЬ",
+    toast_voice_call_answered: "Входим в Talk — надень гарнитуру",
+    toast_voice_call_rejected: "Звонок отклонён",
+    txt_voice_profile: "Кодек / качество", txt_voice_seats_lbl: "Мест",
+    txt_voice_no_rooms: "Комнат пока нет", txt_voice_locked: "пароль", txt_voice_seats: "мест",
+    txt_voice_need_name: "Введите имя комнаты", txt_voice_delete_confirm: "Удалить комнату «{name}»?",
+    vp_opus_high: "Чёткий голос", vp_opus_med: "Обычный голос", vp_opus_low: "Лёгкий голос",
+    vp_c2_3200: "Рация, хороший линк", vp_c2_2400: "Рация, средний линк", vp_c2_1200: "Рация, слабый линк", vp_c2_700: "Рация, крошечный линк",
+    vp_music_low: "Музыка, низко", vp_music_med: "Музыка, средне", vp_music_high: "Музыка, высоко",
+    ph_voice_room_name: "Имя комнаты", ph_voice_room_pass: "Пароль (необязательно)", ph_voice_room_desc: "Описание (необязательно)",
+    btn_voice_create: "СОЗДАТЬ КОМНАТУ", btn_bt_find: "НАЙТИ ГАРНИТУРУ", btn_bt_scan: "НАЙТИ ГАРНИТУРУ", btn_bt_unpair: "ЗАБЫТЬ",
+    toast_voice_room_created: "Комната создана — голосовой сервер перезапущен", toast_voice_room_deleted: "Комната удалена",
+    toast_copied: "Скопировано",
     nav_chat: "Чат", nav_logs: "Логи", nav_system: "Система", nav_wardrive: "Карта wardrive", wardrive_map_hint: "точки покрытия, принятые этим шлюзом", wardrive_beacon_label: "Адрес маяка", wardrive_beacon_ph: "вставьте с телефона", wardrive_beacon_apply: "Показать", wardrive_beacon_clear: "Все",
     wardrive_db_clear: "Очистить БД", wardrive_db_clear_confirm: "Удалить все точки покрытия из базы wardrive на этом шлюзе?", wardrive_db_clear_done: "Удалено точек: {n}",
     sec_quick_commands: "Быстрые команды", sec_maintenance: "Обслуживание", sec_system: "Система",
@@ -2809,6 +3102,7 @@ const I18N = {
     sec_gateway_addresses: "Адреса шлюза",
     txt_lxmf_bridge: "LXMF Bridge", txt_i2p_address: "I2P адрес (b32)",
     txt_nn_node: "Nomadnet Node", txt_nn_chat: "Nomadnet Chat", txt_noema_chat: "NOEMA Chat",
+    txt_voice_room: "NOEMA Voice", txt_voice_dialin: "Голос dial-in",
     txt_nn_display_name: "Имя узла", ph_nn_node_name: "NOEMA RNSGate",
     txt_nn_node_name_hint: "Видно другим узлам в анонсах — помогает различать несколько шлюзов",
     toast_nn_name_saved: "Имя узла сохранено", toast_nn_name_error: "Не удалось сохранить имя узла",
@@ -2817,6 +3111,8 @@ const I18N = {
     txt_addr_nn_node_desc: "Информационная страница шлюза в сети Reticulum.",
     txt_addr_nn_chat_desc: "IRC-чат в сети Nomadnet. Откройте в браузере Nomadnet.",
     txt_addr_noema_chat_desc: "LXMF-адрес чата шлюза. Добавьте как контакт в любом LXMF-клиенте чтобы написать шлюзу напрямую.",
+    txt_addr_voice_room_desc: "Живые голосовые комнаты на этом шлюзе. Подключайтесь голосовым клиентом Reticulum по этому хешу.",
+    txt_addr_voice_dialin_desc: "Номер для звонка (rnphone). Звонящие попадают в комнату Talk.",
     ifg_radio: "Радио", ifg_net: "Сеть", ifg_other: "Локальные", ifg_off: "Отключённые ({n})",
     prof_title: "Профили интерфейсов", prof_hint: "Профиль это набор интерфейсов, которые включены вместе. При применении все остальные интерфейсы выключаются. Сначала делается резервная копия конфигурации; после этого перезапустите дашборд.",
     prof_def_home: "Дом", prof_def_hike: "Поход",
@@ -3017,10 +3313,11 @@ const SVC_ADDR = {
   dashboard: [["ap-chat-addr","txt_noema_chat"]],
   noema_lxmf_bridge: [["ap-lxmf-bridge","txt_lxmf_bridge"]],
   nomadnet: [["ap-nn-node","txt_nn_node"],["ap-nn-chat","txt_nn_chat"]],
-  i2pd: [["ap-i2p","txt_i2p_address"]]
+  i2pd: [["ap-i2p","txt_i2p_address"]],
+  "noema-voice": [["ap-voice-room","txt_voice_room"],["ap-voice-dialin","txt_voice_dialin"]]
 };
-const ADDR_DESC = {txt_noema_chat:"txt_addr_noema_chat_desc", txt_lxmf_bridge:"txt_addr_bridge_desc", txt_nn_node:"txt_addr_nn_node_desc", txt_nn_chat:"txt_addr_nn_chat_desc", txt_i2p_address:"txt_addr_i2p_desc"};
-const ADDR_ICON = {txt_noema_chat:"💬", txt_lxmf_bridge:"🔹", txt_nn_node:"🌐", txt_nn_chat:"💬", txt_i2p_address:"🔹"};
+const ADDR_DESC = {txt_noema_chat:"txt_addr_noema_chat_desc", txt_lxmf_bridge:"txt_addr_bridge_desc", txt_nn_node:"txt_addr_nn_node_desc", txt_nn_chat:"txt_addr_nn_chat_desc", txt_i2p_address:"txt_addr_i2p_desc", txt_voice_room:"txt_addr_voice_room_desc", txt_voice_dialin:"txt_addr_voice_dialin_desc"};
+const ADDR_ICON = {txt_noema_chat:"💬", txt_lxmf_bridge:"🔹", txt_nn_node:"🌐", txt_nn_chat:"💬", txt_i2p_address:"🔹", txt_voice_room:"🎙", txt_voice_dialin:"📞"};
 const AP = {};   // address texts by element id, so a re-rendered service list keeps them
 function apSet(id, val){ AP[id] = val; const e = document.getElementById(id); if(e){ e.textContent = val; e.title = val; } }
 
@@ -3527,6 +3824,14 @@ async function updateTopology(){
       document.getElementById("mg-l-rb")?.classList.toggle("off",!rbActive);
       const rs=document.getElementById("mg-rb-status");
       if(rs) rs.textContent="rbrowser · "+(rbActive?"active":"stopped");
+    }catch(e){}
+    try{
+      const voiceSvc=sv.find(s=>s.name==="noema-voice");
+      const voiceOn=!!(voiceSvc&&voiceSvc.status==="active");
+      document.getElementById("mg-n-voice")?.classList.toggle("dim",!voiceOn);
+      document.getElementById("mg-l-voice")?.classList.toggle("off",!voiceOn);
+      const vs=document.getElementById("mg-voice-status");
+      if(vs) vs.textContent="noema-voice · "+(voiceOn?"active":"stopped");
     }catch(e){}
   }catch(e){}
 }
@@ -7085,6 +7390,8 @@ async function loadAddressesPanel(){
   try{
     const d = await fetch(API+"/api/addresses").then(r=>r.json());
     if(d.lxmf_bridge) apSet("ap-lxmf-bridge", d.lxmf_bridge);
+    if(d.voice_room) apSet("ap-voice-room", d.voice_room);
+    if(d.voice_dialin) apSet("ap-voice-dialin", d.voice_dialin);
   }catch(e){}
   try{
     const d = await fetch(API+"/api/nomadnet/status").then(r=>r.json());
@@ -7101,6 +7408,13 @@ async function loadAddressesPanel(){
     const d = await fetch(API+"/api/chat/address").then(r=>r.json());
     if(d.address) apSet("ap-chat-addr", d.address);
   }catch(e){}
+  try{
+    const d = await fetch(API+"/api/voice/status").then(r=>r.json());
+    if(d.room_destination||d.address) apSet("ap-voice-room", d.room_destination||d.address);
+    if(d.dialin) apSet("ap-voice-dialin", d.dialin);
+  }catch(e){}
+  // Re-render service cards so voice hashes appear even if rows were built before AP was filled
+  try{ if(typeof loadServices==="function") loadServices(); }catch(e){}
 }
 
 function apCopy(id){
@@ -9048,6 +9362,571 @@ async function diagLoad(){
 }
 document.addEventListener("click", e => { const p = document.getElementById("diag-panel"); if(p && p.style.display !== "none" && !e.target.closest("#diag-panel") && !e.target.closest("#diag-btn")) p.style.display = "none"; });
 setTimeout(diagLoad, 3000); setInterval(diagLoad, 60000);
+
+/* === NOEMA Voice UI === */
+const VOICE_PROFILES_FALLBACK = ["opus-high","opus-med","opus-low","c2-3200","c2-2400","c2-1200","c2-700","music-low","music-med","music-high"];
+function voiceProfileLabel(p){
+  const key = "vp_" + String(p || "").replace(/-/g, "_");
+  const label = t(key);
+  return (label && label !== key) ? label : p;
+}
+function voiceFillProfiles(profiles){
+  const list = (Array.isArray(profiles) && profiles.length) ? profiles : VOICE_PROFILES_FALLBACK;
+  const hidden = document.getElementById("voice-room-profile");
+  const menu = document.getElementById("voice-profile-menu");
+  if(!hidden || !menu) return;
+  const cur = hidden.value || "opus-med";
+  menu.innerHTML = list.map(p=>{
+    const active = p === cur ? " active" : "";
+    return `<button type="button" class="voice-profile-item${active}" role="option" data-profile="${esc(p)}" onclick="voicePickProfile(this.getAttribute('data-profile'))"><span class="vp-title">${esc(voiceProfileLabel(p))}</span><span class="vp-code">${esc(p)}</span></button>`;
+  }).join("");
+  hidden.dataset.filled = "1";
+}
+function voicePickProfile(p){
+  const hidden = document.getElementById("voice-room-profile");
+  const menu = document.getElementById("voice-profile-menu");
+  if(hidden) hidden.value = p;
+  if(menu){
+    menu.querySelectorAll(".voice-profile-item").forEach(el=>{
+      el.classList.toggle("active", el.getAttribute("data-profile") === p);
+    });
+  }
+}
+function voiceOpenCreateModal(){
+  voiceFillProfiles(window._voiceProfiles || VOICE_PROFILES_FALLBACK);
+  const m = document.getElementById("voice-create-modal");
+  if(m) m.style.display = "flex";
+  const name = document.getElementById("voice-room-name");
+  if(name) setTimeout(()=>name.focus(), 30);
+}
+function voiceCloseCreateModal(){
+  closeModal("voice-create-modal");
+}
+async function loadVoicePanel(){
+  try{
+    const d = await fetch(API+"/api/voice/status").then(r=>r.json());
+    const st = document.getElementById("voice-status");
+    const ad = document.getElementById("voice-addr");
+    const di = document.getElementById("voice-dialin");
+    if(st) st.textContent = d.active ? "active" : "inactive";
+    const room = d.room_destination || d.address || "";
+    const dial = d.dialin || "";
+    window._voiceAddr = room;
+    window._voiceDialin = dial;
+    if(ad) ad.textContent = room || "—";
+    if(di) di.textContent = dial || "—";
+    if(Array.isArray(d.profiles) && d.profiles.length) window._voiceProfiles = d.profiles;
+    window._voiceRooms = d.rooms || [];
+    voiceFillProfiles(window._voiceProfiles || d.profiles);
+    voiceRenderLocal(d.local || null);
+    voiceRenderDialin(d.dialin_call || null);
+    voiceRenderRooms(d.rooms || []);
+    voiceBtRefresh();
+    try{ if(window.Notification && Notification.permission === "default") Notification.requestPermission(); }catch(e){}
+  }catch(e){
+    const st = document.getElementById("voice-status");
+    if(st) st.textContent = "error";
+  }
+}
+function voiceRenderLocal(local){
+  window._voiceLocal = local || null;
+  const box = document.getElementById("voice-local-box");
+  const roomEl = document.getElementById("voice-local-room");
+  const destEl = document.getElementById("voice-local-dest");
+  const titleEl = document.getElementById("voice-local-title");
+  if(!box) return;
+  if(local && local.running){
+    box.style.display = "block";
+    if(roomEl) roomEl.textContent = local.room || "—";
+    if(destEl) destEl.textContent = local.destination || "";
+    if(titleEl) titleEl.textContent = local.remote ? t("txt_voice_local_remote") : t("txt_voice_local_on");
+  }else{
+    box.style.display = "none";
+  }
+}
+function voiceCallKey(d){
+  if(!d) return "";
+  const kind = d.kind || "phone";
+  if(d.active && (d.active.caller || d.active.label)) return kind+":a:"+(d.active.caller||d.active.label);
+  if(d.peers && d.peers.length) return kind+":g:"+(d.peers[d.peers.length-1].caller||d.peers[d.peers.length-1].label||"");
+  if(d.pending && d.pending.length) return kind+":p:"+d.pending[d.pending.length-1];
+  if(d.alerting) return kind+":r";
+  return "";
+}
+function voiceCallWaitText(d){
+  const room = (d && d.room) || "Talk";
+  if(d && d.kind === "gateway"){
+    const who = (d.peers && d.peers.length && (d.peers[d.peers.length-1].label || d.peers[d.peers.length-1].caller)) || "";
+    return t("txt_voice_call_waiting_gw").replace("{room}", room) + (who ? (" · "+String(who).slice(0,16)) : "");
+  }
+  return t("txt_voice_call_waiting").replace("{room}", room)
+    + (d && d.pending && d.pending.length ? (" · "+String(d.pending[d.pending.length-1]).slice(0,12)) : "");
+}
+function voiceNotifyCall(d){
+  const key = voiceCallKey(d);
+  const isNew = key && key !== window._voiceCallNotified;
+  if(!key) return;
+  if(isNew) window._voiceCallNotified = key;
+  const room = d.room || "Talk";
+  const body = d.active && !d.alerting
+    ? t("txt_voice_call_connected").replace("{room}", room).replace("{caller}", d.active.caller || d.active.label || "?")
+    : voiceCallWaitText(d);
+  if(isNew){
+    try{
+      if(window.Notification && Notification.permission === "granted"){
+        new Notification(t("txt_voice_call_in"), {body, tag:"noema-voice-call", requireInteraction:true});
+      }else if(window.Notification && Notification.permission !== "denied"){
+        Notification.requestPermission();
+      }
+    }catch(e){}
+    try{ if(navigator.vibrate) navigator.vibrate([300,120,300,120,300]); }catch(e){}
+  }
+  // Browser beep (also while banner stays up)
+  const now = Date.now();
+  if(d.alerting && (!window._voiceCallBeepAt || now - window._voiceCallBeepAt > 4000)){
+    window._voiceCallBeepAt = now;
+    try{ if(typeof chatPlaySound === "function") chatPlaySound(); }catch(e){}
+  }else if(isNew){
+    try{ if(typeof chatPlaySound === "function") chatPlaySound(); }catch(e){}
+  }
+}
+function voiceRenderDialin(d){
+  window._voiceDialinCall = d || null;
+  const box = document.getElementById("voice-call-box");
+  const title = document.getElementById("voice-call-title");
+  const detail = document.getElementById("voice-call-detail");
+  if(!box) return;
+  const show = !!(d && (d.alerting || d.active));
+  box.style.display = show ? "block" : "none";
+  if(!show){ window._voiceCallNotified = ""; return; }
+  const room = d.room || "Talk";
+  if(title) title.textContent = (d.alerting || !d.active) ? t("txt_voice_call_in") : t("txt_voice_call_active");
+  if(detail){
+    detail.textContent = (!d.alerting && d.active)
+      ? t("txt_voice_call_connected").replace("{room}", room).replace("{caller}", d.active.caller || d.active.label || "?")
+      : voiceCallWaitText(d);
+  }
+  voiceNotifyCall(d);
+}
+async function voiceDialinPoll(){
+  try{
+    const d = await fetch(API+"/api/voice/dialin").then(r=>r.json());
+    voiceRenderDialin(d);
+  }catch(e){}
+}
+function voiceCallCallerId(){
+  const d = window._voiceDialinCall || {};
+  if(d.pending && d.pending.length) return String(d.pending[d.pending.length-1]);
+  if(d.peers && d.peers.length){
+    const p = d.peers[d.peers.length-1];
+    return String(p.caller || p.key || p.label || "");
+  }
+  if(d.active) return String(d.active.caller || d.active.key || d.active.label || "");
+  return "";
+}
+async function voiceDialinAnswer(){
+  try{
+    const caller = voiceCallCallerId();
+    const r = await fetch(API+"/api/voice/dialin/answer",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({caller, room: (window._voiceDialinCall&&window._voiceDialinCall.room)||"Talk"})
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.ok){ toast((d && d.error) || ("HTTP "+r.status), false); return; }
+    toast(t("toast_voice_call_answered"));
+    loadVoicePanel();
+  }catch(e){ toast(String(e.message||e), false); }
+}
+async function voiceDialinReject(){
+  // Hide immediately — journal can lag and re-show the same peer
+  try{
+    const box = document.getElementById("voice-call-box");
+    if(box) box.style.display = "none";
+    window._voiceCallNotified = "";
+    window._voiceDialinCall = null;
+  }catch(e){}
+  try{
+    const caller = voiceCallCallerId();
+    const r = await fetch(API+"/api/voice/dialin/reject",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({caller})
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.ok){ toast((d && d.error) || ("HTTP "+r.status), false); return; }
+    toast(t("toast_voice_call_rejected"));
+    voiceRenderDialin(d.dialin || {alerting:false, active:null});
+  }catch(e){ toast(String(e.message||e), false); }
+}
+if(!window._voiceDialinTimer){
+  // Poll even outside Voice tab so browser notification can fire
+  window._voiceDialinTimer = setInterval(voiceDialinPoll, 3000);
+  setTimeout(voiceDialinPoll, 1500);
+}
+function voiceRenderRooms(rooms){
+  const box = document.getElementById("voice-rooms-list");
+  if(!box) return;
+  if(!rooms.length){
+    box.innerHTML = `<div style="font-size:12px;color:var(--mu)">${esc(t("txt_voice_no_rooms"))}</div>`;
+    return;
+  }
+  const addr = window._voiceAddr || "";
+  const localRoom = (window._voiceLocal && window._voiceLocal.running && !window._voiceLocal.remote) ? (window._voiceLocal.room || "") : "";
+  box.innerHTML = rooms.map(r=>{
+    const name = r.name || "?";
+    const bits = [voiceProfileLabel(r.profile || "opus-med")];
+    if(r.password) bits.push(t("txt_voice_locked"));
+    if(r.ptt) bits.push("PTT");
+    bits.push((r.max_members != null ? r.max_members : "—") + " " + t("txt_voice_seats"));
+    const desc = r.description ? `<div style="font-size:11px;color:var(--mu);margin-top:2px">${esc(r.description)}</div>` : "";
+    const joinLine = addr
+      ? `<div style="font-size:11px;color:var(--teal);margin-top:4px;font-family:var(--mono);word-break:break-all">${esc(addr)} → ${esc(name)}</div>`
+      : "";
+    const talking = localRoom && localRoom.toLowerCase() === String(name).toLowerCase();
+    const talkBtn = talking
+      ? `<button type="button" class="sys-btn rd" onclick="voiceLocalStop()">${esc(t("btn_voice_local_stop"))}</button>`
+      : `<button type="button" class="sys-btn teal" data-voice-room="${esc(name)}" onclick="voiceLocalStart(this.getAttribute('data-voice-room'))">${esc(t("btn_voice_local_talk"))}</button>`;
+    return `<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)">
+      <div style="min-width:0">
+        <div style="font-size:13px;font-weight:600;color:var(--tx)">${esc(name)}${talking ? ' · <span style="color:var(--teal)">ON</span>' : ""}</div>
+        <div style="font-size:11px;color:var(--mu);margin-top:2px">${esc(bits.join(" · "))}</div>
+        ${desc}${joinLine}
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end">
+        ${talkBtn}
+        <button type="button" class="sys-btn" data-voice-room="${esc(name)}" onclick="voiceCopyJoin(this.getAttribute('data-voice-room'))">${esc(t("btn_voice_copy_join"))}</button>
+        <button type="button" class="sys-btn rd" data-voice-room="${esc(name)}" onclick="voiceDeleteRoom(this.getAttribute('data-voice-room'))" title="${esc(t("btn_delete"))}"><span class="b-i">×</span><span class="b-t"> ${esc(t("btn_delete"))}</span></button>
+      </div>
+    </div>`;
+  }).join("");
+}
+async function voiceLocalStart(name){
+  if(!name) return;
+  const rooms = window._voiceRooms || [];
+  const room = rooms.find(r => String((r && r.name) || "").toLowerCase() === String(name).toLowerCase());
+  let password = "";
+  if(room && room.password){
+    const entered = await uiPrompt({
+      title: t("txt_voice_local_need_pass"),
+      body: name,
+      okLabel: t("btn_voice_local_talk")
+    });
+    if(entered == null) return;
+    password = String(entered);
+  }
+  voiceBtMsg(t("txt_voice_local_starting"));
+  try{
+    const r = await fetch(API+"/api/voice/local/start",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({room:name, password, mode:"vox", display_name:"Gateway"})
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.ok){
+      toast((d && (d.error || d.output)) || ("HTTP "+r.status), false);
+      return;
+    }
+    toast(t("toast_voice_local_on"));
+    loadVoicePanel();
+  }catch(e){ toast(String(e.message||e), false); }
+}
+async function voiceLocalStop(){
+  try{
+    await fetch(API+"/api/voice/local/stop",{method:"POST"});
+    toast(t("toast_voice_local_off"));
+    loadVoicePanel();
+  }catch(e){ toast(String(e.message||e), false); }
+}
+async function voiceStart(){ await fetch(API+"/api/voice/start",{method:"POST"}); loadVoicePanel(); }
+async function voiceStop(){ await fetch(API+"/api/voice/stop",{method:"POST"}); loadVoicePanel(); }
+function voiceCopyAddr(){
+  const a = window._voiceAddr || (document.getElementById("voice-addr")||{}).textContent || "";
+  if(!a || a==="—") return;
+  navigator.clipboard.writeText(a).then(()=>toast(t("toast_copied"))).catch(()=>{});
+}
+function voiceCopyDialin(){
+  const a = window._voiceDialin || (document.getElementById("voice-dialin")||{}).textContent || "";
+  if(!a || a==="—") return;
+  navigator.clipboard.writeText(a).then(()=>toast(t("toast_copied"))).catch(()=>{});
+}
+function voiceCopyJoin(name){
+  const a = window._voiceAddr || "";
+  if(!a || a==="—"){ toast(t("txt_voice_need_addr"), false); return; }
+  navigator.clipboard.writeText(a).then(()=>toast(t("toast_voice_join_copied"))).catch(()=>{});
+}
+async function voiceRemoteConnect(){
+  const hashEl = document.getElementById("voice-remote-hash");
+  const roomEl = document.getElementById("voice-remote-room");
+  const passEl = document.getElementById("voice-remote-pass");
+  const hash = ((hashEl && hashEl.value) || "").replace(/[^0-9a-fA-F]/g,"").toLowerCase();
+  if(hash.length !== 32){ toast(t("txt_voice_remote_need_hash"), false); return; }
+  const mine = String(window._voiceAddr || "").replace(/[^0-9a-fA-F]/g,"").toLowerCase();
+  if(mine && hash === mine){ toast(t("txt_voice_remote_self"), false); return; }
+  const room = ((roomEl && roomEl.value) || "Talk").trim() || "Talk";
+  const password = (passEl && passEl.value) || "";
+  voiceBtMsg(t("txt_voice_local_starting"));
+  try{
+    const r = await fetch(API+"/api/voice/local/start",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({destination:hash, room, password, mode:"vox", display_name:"Gateway"})
+    });
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.ok){
+      toast((d && (d.error || d.output)) || ("HTTP "+r.status), false);
+      return;
+    }
+    toast(t("toast_voice_local_on"));
+    loadVoicePanel();
+  }catch(e){ toast(String(e.message||e), false); }
+}
+async function voiceCreateRoom(){
+  const name = (document.getElementById("voice-room-name")||{}).value || "";
+  const password = (document.getElementById("voice-room-pass")||{}).value || "";
+  const profile = (document.getElementById("voice-room-profile")||{}).value || "opus-med";
+  const max_members = parseInt((document.getElementById("voice-room-max")||{}).value || "2", 10);
+  const description = (document.getElementById("voice-room-desc")||{}).value || "";
+  const ptt = !!(document.getElementById("voice-room-ptt")||{}).checked;
+  if(!name.trim()){ toast(t("txt_voice_need_name"), false); return; }
+  try{
+    const r = await fetch(API+"/api/voice/rooms",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({name:name.trim(), password, profile, max_members, description, ptt})
+    });
+    const d = await r.json();
+    if(!d.ok){ toast(d.error || "error", false); return; }
+    toast(t("toast_voice_room_created"));
+    ["voice-room-name","voice-room-pass","voice-room-desc"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; });
+    const mx=document.getElementById("voice-room-max"); if(mx) mx.value="2";
+    const pt=document.getElementById("voice-room-ptt"); if(pt) pt.checked=false;
+    voicePickProfile("opus-med");
+    voiceCloseCreateModal();
+    loadVoicePanel();
+  }catch(e){ toast(String(e.message||e), false); }
+}
+async function voiceDeleteRoom(name){
+  if(!name) return;
+  const ok = await uiConfirm({
+    title: t("txt_confirm_title"),
+    body: t("txt_voice_delete_confirm").replace("{name}", name),
+    danger: true,
+    okLabel: t("btn_delete")
+  });
+  if(!ok) return;
+  try{
+    const r = await fetch(API+"/api/voice/rooms/"+encodeURIComponent(name),{method:"DELETE"});
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok || !d.ok){ toast(d.error || ("HTTP "+r.status), false); return; }
+    toast(t("toast_voice_room_deleted"));
+    loadVoicePanel();
+  }catch(e){ toast(String(e.message||e), false); }
+}
+function voiceBtParsePicks(text){
+  const picks=[];
+  const re=/\[\s*(AUDIO|RNODE|OTHER)\s*\]\s+([0-9A-Fa-f:]{11,17})\s+(.*)$/gm;
+  let m;
+  while((m=re.exec(String(text||"")))){
+    picks.push({kind:m[1].toUpperCase(), mac:m[2].toUpperCase(), name:(m[3]||"").trim()});
+  }
+  return picks;
+}
+function voiceBtBusy(on){
+  ["voice-bt-scan-btn","voice-bt-unpair-btn"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.disabled=!!on;
+  });
+  const box=document.getElementById("voice-bt-picks");
+  if(box) box.querySelectorAll("button").forEach(b=>b.disabled=!!on);
+}
+function voiceBtMsg(text, bad){
+  const el=document.getElementById("voice-bt-msg");
+  if(!el) return;
+  el.textContent=text||"";
+  el.style.color=bad?"var(--am)":"var(--mu)";
+}
+function voiceBtRenderLink(d){
+  const box=document.getElementById("voice-bt-link");
+  if(!box) return;
+  const link=(d&&d.connected)||((d&&d.paired)||[]).find(x=>x&&x.mac)||null;
+  if(!link||!link.mac){
+    box.style.display="none";
+    window._voiceBtLink=null;
+    return;
+  }
+  window._voiceBtLink=link;
+  const st=document.getElementById("voice-bt-link-state");
+  const nm=document.getElementById("voice-bt-link-name");
+  const mc=document.getElementById("voice-bt-link-mac");
+  if(st) st.textContent=link.connected?t("txt_voice_bt_connected"):t("txt_voice_bt_paired");
+  if(nm) nm.textContent=link.name||t("txt_voice_bt_headset");
+  if(mc) mc.textContent=link.mac;
+  const inp=document.getElementById("voice-bt-mac");
+  if(inp) inp.value=link.mac;
+  box.style.display="block";
+}
+function voiceBtIsHeadset(p){
+  const n=String((p&&p.name)||"");
+  if(/\[TV\]|\btv\b|television|samsung|kettle|rnode|\bx4\b/i.test(n)) return false;
+  return /buds|headset|headphone|airpods|freebuds|jabra|soundcore|redmi|xiaomi|sony.?wf|ear.?bud|qcy|haylou|enco|beats|bose|sennheiser/i.test(n)
+    || (p&&p.kind==="AUDIO");
+}
+function voiceBtRenderPicks(devicesOrText){
+  const box=document.getElementById("voice-bt-picks");
+  if(!box) return;
+  let picks=Array.isArray(devicesOrText)?devicesOrText.slice():voiceBtParsePicks(devicesOrText);
+  const show=picks.filter(p=>p && p.mac && (p.kind==="AUDIO" || voiceBtIsHeadset(p)));
+  if(!show.length){
+    box.innerHTML="";
+    voiceBtMsg(t("txt_voice_bt_no_audio"), true);
+    return;
+  }
+  voiceBtMsg("");
+  box.innerHTML=show.map(p=>{
+    const mac=esc(p.mac);
+    const name=esc(p.name||t("txt_voice_bt_headset"));
+    return `<button type="button" class="sys-btn teal" style="justify-content:space-between;text-align:left;width:100%;padding:12px 14px" data-mac="${mac}" data-name="${name}" onclick="voiceBtUse(this.getAttribute('data-mac'), this.getAttribute('data-name'))">
+      <span style="font-weight:700;font-size:14px">${name}</span>
+      <span style="font-weight:700">${esc(t("txt_voice_bt_use"))}</span>
+    </button>`;
+  }).join("");
+}
+function voiceBtApplyResult(d){
+  const out=document.getElementById("voice-bt-out");
+  const text=d && (d.text || d.error) ? (d.text || d.error) : JSON.stringify(d||{});
+  if(out) out.textContent=text;
+  if(d && (d.connected || (d.paired&&d.paired.length))) voiceBtRenderLink(d);
+  else if(d && d.ok===false && !(d.connected|| (d.paired&&d.paired.length))) {/* keep previous link unless explicit empty status */}
+  if(d && Array.isArray(d.devices) && d.devices.length) voiceBtRenderPicks(d.devices);
+  else if(text && /\[AUDIO\]/.test(text)) voiceBtRenderPicks(text);
+}
+async function voiceBtFixAudioSilent(){
+  voiceBtMsg(t("txt_voice_bt_preparing"));
+  const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),320000):null;
+  try{
+    const r=await fetch(API+"/api/voice/bt/fix-audio",{method:"POST",signal:ctrl?ctrl.signal:undefined});
+    if(timer) clearTimeout(timer);
+    return await r.json();
+  }catch(e){
+    if(timer) clearTimeout(timer);
+    return {ok:false, text:String(e.message||e), need_audio_stack:true};
+  }
+}
+async function voiceBtPairOnce(mac){
+  const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),100000):null;
+  const r=await fetch(API+"/api/voice/bt/pair",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({mac}),
+    signal:ctrl?ctrl.signal:undefined
+  });
+  if(timer) clearTimeout(timer);
+  return r.json();
+}
+async function voiceBtRefresh(){
+  try{
+    const d=await fetch(API+"/api/voice/bt/status").then(r=>r.json());
+    voiceBtApplyResult(d);
+    if(d.connected||(d.paired&&d.paired.length)) voiceBtRenderLink(d);
+    else{
+      const box=document.getElementById("voice-bt-link");
+      if(box) box.style.display="none";
+      window._voiceBtLink=null;
+    }
+  }catch(e){}
+}
+async function voiceBtUnpair(){
+  const link=window._voiceBtLink;
+  const mac=(link&&link.mac)||((document.getElementById("voice-bt-mac")||{}).value||"").trim();
+  if(!mac||mac.length<11){ toast(t("txt_voice_bt_none"), false); return; }
+  const name=(link&&link.name)||mac;
+  const ok=await uiConfirm({
+    title:t("txt_confirm_title"),
+    body:t("txt_voice_bt_unpair_confirm").replace("{name}", name),
+    danger:true,
+    okLabel:t("btn_bt_unpair")
+  });
+  if(!ok) return;
+  voiceBtMsg(t("txt_voice_bt_unpairing"));
+  voiceBtBusy(true);
+  try{
+    const d=await fetch(API+"/api/voice/bt/unpair",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({mac})
+    }).then(r=>r.json());
+    voiceBtApplyResult(d);
+    if(d.ok){
+      window._voiceBtLink=null;
+      const box=document.getElementById("voice-bt-link");
+      if(box) box.style.display="none";
+      voiceBtMsg(t("toast_voice_bt_unpaired"));
+      toast(t("toast_voice_bt_unpaired"));
+      await voiceBtRefresh();
+    }else{
+      voiceBtMsg(d.error||t("txt_voice_bt_fail"), true);
+      toast(d.error||t("txt_voice_bt_fail"), false);
+    }
+  }catch(e){
+    voiceBtMsg(String(e.message||e), true);
+  }finally{
+    voiceBtBusy(false);
+  }
+}
+async function voiceBtUse(mac, name){
+  const inp=document.getElementById("voice-bt-mac");
+  if(inp) inp.value=mac;
+  const label=name||mac;
+  voiceBtMsg(t("txt_voice_bt_working").replace("{name}", label));
+  voiceBtBusy(true);
+  try{
+    // Server pair/connect already prepares sound once if needed
+    const d=await voiceBtPairOnce(mac);
+    voiceBtApplyResult(d);
+    if(d.ok){
+      voiceBtMsg(t("toast_voice_bt_ok"));
+      toast(t("toast_voice_bt_ok"));
+      await voiceBtRefresh();
+    }else{
+      const tip=/asleep|in case|pairing|not available|не принял|кейсе/i.test(d.text||"")
+        ? t("txt_voice_bt_wake")
+        : t("txt_voice_bt_fail");
+      voiceBtMsg(tip, true);
+      toast(tip, false);
+    }
+  }catch(e){
+    voiceBtMsg(String(e.message||e), true);
+    const out=document.getElementById("voice-bt-out");
+    if(out) out.textContent=String(e.message||e);
+  }finally{
+    voiceBtBusy(false);
+  }
+}
+async function voiceBtScan(){
+  const picks=document.getElementById("voice-bt-picks");
+  if(picks) picks.innerHTML="";
+  voiceBtMsg(t("txt_voice_bt_scanning"));
+  voiceBtBusy(true);
+  try{
+    const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+    const timer=ctrl?setTimeout(()=>ctrl.abort(),130000):null;
+    const r=await fetch(API+"/api/voice/bt/scan",{method:"POST",signal:ctrl?ctrl.signal:undefined});
+    if(timer) clearTimeout(timer);
+    const d=await r.json();
+    voiceBtApplyResult(d);
+    await voiceBtRefresh();
+    const audio=(d.devices||[]).filter(p=>p && p.mac && (p.kind==="AUDIO" || voiceBtIsHeadset(p)));
+    if(!audio.length) voiceBtMsg(t("txt_voice_bt_no_audio"), true);
+    else voiceBtMsg(t("txt_voice_bt_pick_one"));
+  }catch(e){
+    voiceBtMsg(String(e.message||e), true);
+    const out=document.getElementById("voice-bt-out");
+    if(out) out.textContent=String(e.message||e);
+  }finally{
+    voiceBtBusy(false);
+  }
+}
 </script>
 </body>
 </html>

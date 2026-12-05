@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noema-voice"
+description = "Group voice rooms for NOEMA RNSGate"
+readme = "README.md"
+license = "Unlicense"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = [
+    "rns>=1.5",
+    "lxst>0.5",
+    "numpy",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Communications :: Conferencing",
+]
+
+[project.optional-dependencies]
+hotkeys = ["pynput"]
+
+[project.scripts]
+noema-voice = "noema_voice.gui:main"
+noema-voice-server = "noema_voice.server:main"
+noema-voice-client = "noema_voice.client:main"
+
+[project.urls]
+Homepage = "https://github.com/e2ret/NOEMA-RNSGate-FULL"
+
+[tool.setuptools]
+packages = ["noema_voice", "noema_voice.bots"]
+
+[tool.setuptools.package-dir]
+"noema_voice.bots" = "bots"
+
+[tool.setuptools.package-data]
+noema_voice = ["icons/*.png", "icons/LICENSE", "sounds/*.wav", "sounds/LICENSE", "noema-voice.png", "locale/*.pot", "locale/*.po", "locale/*/LC_MESSAGES/*.mo"]
+
+[tool.setuptools.dynamic]
+version = {attr = "noema_voice.common.APP_VERSION"}
+
+[tool.black]
+line-length = 120

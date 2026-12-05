@@ -1,0 +1,19 @@
+{
+  "name": "NOEMA Voice",
+  "motd": "Voice rooms on this NOEMA gateway.",
+  "profile": "opus-med",
+  "max_members": 16,
+  "require_identity": true,
+  "password": null,
+  "hidden": false,
+  "allow": [],
+  "ops": [],
+  "dialin": {"enabled": true, "room": "Talk", "name": "gateway", "allow": [], "gate_db": -50},
+  "rooms": [
+    {"name": "Talk", "profile": "opus-med", "description": "Normal talk when the link is good"},
+    {"name": "Radio", "profile": "c2-1200", "ptt": true, "description": "Slow-link push to talk"},
+    {"name": "Private 1", "profile": "opus-med", "password": "noema-p1", "max_members": 2, "description": "Private call for two people"},
+    {"name": "Private 2", "profile": "opus-med", "password": "noema-p2", "max_members": 2, "description": "Private call for two people"},
+    {"name": "Private 3", "profile": "opus-med", "password": "noema-p3", "max_members": 2, "description": "Private call for two people"}
+  ]
+}

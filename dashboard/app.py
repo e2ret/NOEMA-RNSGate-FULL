@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.1.30"
+__version__ = "1.2.0"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -279,7 +279,7 @@ def _rnstatus_stdout(force=False):
                 return _rnstatus_cache["stdout"]
             return ""
 
-SERVICES = ["dashboard", "noema_lxmf_bridge", "i2pd", "nomadnet", "rbrowser", "wardrive_bot", "wardrive_map"]
+SERVICES = ["dashboard", "noema_lxmf_bridge", "i2pd", "nomadnet", "rbrowser", "wardrive_bot", "wardrive_map", "noema-voice"]
 
 NOMADNET_PAGE = f"{_HOME}/.nomadnetwork/storage/pages/index.mu"
 NOMADNET_PAGES_DIR = f"{_HOME}/.nomadnetwork/storage/pages"
@@ -318,6 +318,49 @@ def sh(cmd):
     r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=60)
     out = (r.stdout + r.stderr).strip()
     return out, r.returncode
+
+def _venv_pip():
+    for p in (
+        f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/pip",
+        f"{_RNS_BIN}/pip",
+        f"{_HOME}/MeshGate/.venv/bin/pip",
+    ):
+        if os.path.isfile(p):
+            return p
+    return f"{_RNS_BIN}/pip"
+
+def _heal_runtime_deps():
+    """Partial updates used to skip pip deps / wardrive enable — fix on boot."""
+    import time as _ht
+    _ht.sleep(3)
+    pip = _venv_pip()
+    # Install critical map deps if missing (maxminddb was dropped from noema_update)
+    need = []
+    for mod in ("maxminddb",):
+        try:
+            __import__(mod)
+        except Exception:
+            need.append(mod)
+    restarted = False
+    if need:
+        pkgs = " ".join(need)
+        out, rc = sh(f"{pip} install -q {pkgs} 2>&1")
+        print(f"[heal] pip install {pkgs}: rc={rc} {out[:200]}")
+        if rc == 0:
+            restarted = True
+    out, _ = sh("systemctl list-unit-files wardrive_bot.service wardrive_map.service 2>/dev/null | grep -c wardrive || true")
+    try:
+        n = int((out or "0").strip().splitlines()[-1])
+    except Exception:
+        n = 0
+    if n > 0:
+        sh("systemctl enable --now wardrive_bot wardrive_map 2>&1 || true")
+        print("[heal] wardrive_bot / wardrive_map enable --now")
+    if restarted:
+        print("[heal] restarting dashboard to load new packages")
+        subprocess.Popen("sleep 2 && systemctl restart dashboard", shell=True)
+
+threading.Thread(target=_heal_runtime_deps, daemon=True).start()
 
 # RNode history for graphs
 from collections import deque as _dq
@@ -2295,6 +2338,34 @@ def addresses():
     try:
         addrs["lxmf_bridge"] = open("/root/lxmf-tools/lxmf_address").read().strip()
     except: pass
+    # NOEMA Voice room + dial-in (same home Addresses panel)
+    try:
+        import voice as _voice_addrs
+        va = _voice_addrs.read_addresses()
+        if va.get("room_destination"):
+            addrs["voice_room"] = va["room_destination"]
+        if va.get("dialin"):
+            addrs["voice_dialin"] = va["dialin"]
+    except Exception:
+        try:
+            import json as _json, re as _re, os as _os
+            _af = _os.path.expanduser("~/dashboard/noema-voice-state/addresses.json")
+            if _os.path.isfile(_af):
+                _d = _json.load(open(_af, encoding="utf-8"))
+                if _d.get("room_destination"):
+                    addrs["voice_room"] = _d["room_destination"]
+                if _d.get("dialin"):
+                    addrs["voice_dialin"] = _d["dialin"]
+            else:
+                _out, _ = sh("journalctl -u noema-voice -n 120 --no-pager")
+                _rm = _re.findall(r"Room destination:\s*([0-9a-f]{32})", _out, _re.I)
+                _di = _re.findall(r"Dial-in number for rnphone:\s*([0-9a-f]{32})", _out, _re.I)
+                if _rm:
+                    addrs["voice_room"] = _rm[-1].lower()
+                if _di:
+                    addrs["voice_dialin"] = _di[-1].lower()
+        except Exception:
+            pass
     return jsonify(addrs)
 
 @app.route("/api/lxmf/address")
@@ -2386,6 +2457,7 @@ def get_log(name):
         "rbrowser": "rbrowser",
         "wardrive_bot": "wardrive_bot",
         "wardrive_map": "wardrive_map",
+        "noema-voice": "noema-voice",
     }
     if name not in allowed:
         return jsonify({"error": "unknown"}), 400
@@ -4675,7 +4747,9 @@ def run_command():
         "rns_update":      f"{_RNS_BIN}/pip install --upgrade rns && echo OK",
         "noema_update":    (
             f"cd {_HOME}/NOEMA-RNSGate-FULL && git fetch origin 2>&1 && git reset --hard origin/main 2>&1 && "
-            f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/pip install --upgrade rns lxmf lxmfy flask paho-mqtt nomadnet -q 2>&1 && "
+            f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/pip install --upgrade "
+            f"rns lxmf lxmfy flask paho-mqtt nomadnet pytz requests geopy bleak pexpect maxminddb -q 2>&1 && "
+            "sudo systemctl enable --now wardrive_bot wardrive_map 2>/dev/null || true; "
             "sudo systemctl restart dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map && "
             "sleep 3 && systemctl is-active dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map"
         ),
@@ -5522,11 +5596,29 @@ try:
 except Exception as _serialports_err:
     print(f"[SerialPorts] unavailable: {_serialports_err}")
 
+
+# --- NOEMA Voice (live rooms) -----------------------------------------------
+try:
+    import voice as _voice_mod
+    _voice_mod.register_routes(app, notify_hook=_tg_send, beep_hook=_phone_beep)
+    print("[Voice] routes registered")
+except Exception as _voice_err:
+    print(f"[Voice] unavailable: {_voice_err}")
+
 @app.route("/<path:filename>")
-def static_files(filename): return send_from_directory(".", filename)
+def static_files(filename):
+    resp = send_from_directory(".", filename)
+    if filename == "index.html":
+        resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        resp.headers["Pragma"] = "no-cache"
+    return resp
 
 @app.route("/")
-def index(): return send_from_directory(".", "index.html")
+def index():
+    resp = send_from_directory(".", "index.html")
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    resp.headers["Pragma"] = "no-cache"
+    return resp
 
 if __name__ == "__main__":
     print("▶ http://0.0.0.0:8081")

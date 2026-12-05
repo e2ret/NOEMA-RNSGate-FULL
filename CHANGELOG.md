@@ -1,3 +1,25 @@
+## 1.2.0
+
+### Added
+- **Voice on the gateway.** Dashboard **Voice** tab: start/stop the room server, copy your room-server hash and dial-in number, create/delete rooms (password, seats, codec profile).
+- **Talk Here.** Local `noema-voice-client` on the gateway — join your own Talk room with a BT headset (no separate PC app).
+- **Join another gateway.** Paste their 32-hex room-server hash → connect to their Talk (gateway ↔ gateway).
+- **Bluetooth headset from the UI.** Find → tap → pair/connect; connected state and Forget. PipeWire audio path for HFP talk.
+- **Phone dial-in.** rnphone / Sideband dial-in number lands callers in Talk; Answer / Reject from the dashboard.
+- **Incoming call alerts.** Banner + browser notification when a phone rings dial-in **or** another gateway joins your room server.
+- **Telegram + speaker ring.** Dashboard watcher sends a Telegram message (same bot as chat) and plays a ring on the gateway speaker/headset — dashboard tab does not need to be open.
+- **NOEMA Voice 1.2.0** room server packaged for gateway install (`noema-voice` service).
+
+### Fixed
+- **Sticky call banner / Reject.** Reject always clears the banner (no more `no caller id`). Hang up (Сброс) also drops a leftover alert when the journal lags.
+- **BT pair reliability.** Scan-during-pair, single agent session, Forget before re-pair for asleep buds.
+- **Update leaves wardrive/map broken.** `noema_update` now installs `maxminddb` (and the other install.sh Python deps) and `enable --now` for `wardrive_bot` / `wardrive_map`. Dashboard also self-heals missing `maxminddb` and disabled wardrive units on boot after a partial overlay update.
+
+### Notes
+- Gateway → phone outbound dial is not supported; join Talk when the phone calls in.
+- Sideband remains a phone client option; gateway ↔ gateway uses room-server hashes, not Sideband.
+
+
 ## 1.1.30
 
 ### Added

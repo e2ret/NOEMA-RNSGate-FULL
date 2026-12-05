@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=NOEMA Voice
+Comment=Voice rooms for NOEMA gateway
+Exec=noema-voice
+Icon=noema-voice
+Terminal=false
+Type=Application
+Categories=Network;AudioVideo;
