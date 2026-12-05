@@ -119,22 +119,48 @@ That runs `git reset` to `main` and `scripts/post-update.sh` (Python deps includ
 
 ### Credits / third-party
 
-Vendored or integrated projects keep their own licenses and authors. Notable pieces:
+Authors and projects whose work is bundled, adapted, or clearly relied on in-tree. Their licenses stay with their files — do not strip copyright notices.
 
-| Component | Author / project | Links |
-|-----------|------------------|--------|
-| **radio-lxst** (NOEMA Radio) | **fr33n0w** | [GitHub](https://github.com/fr33n0w/radio-lxst) · [LICENSE](radio-lxst/LICENSE) (Reticulum License) |
-| **Reticulum / LXMF / LXST** | Mark Qvist | [reticulum.network](https://reticulum.network) · [Reticulum](https://github.com/markqvist/Reticulum) · [LXST](https://pypi.org/project/lxst/) |
-| **NOEMA Voice** | bundled under `noema-voice/` | [LICENSE](noema-voice/LICENSE) |
-| **rBrowser** | upstream in-tree | [LICENSE](rBrowser/LICENSE) |
+#### Network stack & clients (runtime / protocol)
+
+| Project | Author | Links |
+|---------|--------|--------|
+| **Reticulum**, **LXMF**, **LXST**, **Nomad Network**, **Sideband** | Mark Qvist | [reticulum.network](https://reticulum.network) · [Reticulum](https://github.com/markqvist/Reticulum) · [LXMF](https://github.com/markqvist/LXMF) · [LXST](https://pypi.org/project/lxst/) · [Sideband](https://github.com/markqvist/Sideband) |
+
+#### Bundled applications (in this repo)
+
+| Component | Author / upstream | Links |
+|-----------|-------------------|--------|
+| **radio-lxst** → NOEMA Radio | **fr33n0w** | [github.com/fr33n0w/radio-lxst](https://github.com/fr33n0w/radio-lxst) · [LICENSE](radio-lxst/LICENSE) (Reticulum License) |
+| **rBrowser** | **fr33n0w**, **neoemit** | [github.com/fr33n0w/rBrowser](https://github.com/fr33n0w/rBrowser) · [LICENSE](rBrowser/LICENSE) (MIT) |
+| **NOEMA Voice** | adapted for NOEMA from public-domain voice-room software (Unlicense); some modules note **rfnx** | [LICENSE](noema-voice/LICENSE) · [icons LICENSE](noema-voice/noema_voice/icons/LICENSE) |
+| **Wardrive** bot / map | **deuxyeux** — [rns-wardrive-tools](https://git.rns.moscow/deuxyeux/rns-wardrive-tools) (permission to ship in FULL; see [UPSTREAM.md](wardrive/UPSTREAM.md)) | [wardrive/](wardrive/) |
+| **i2pd** (optional packages) | PurpleI2P | [github.com/PurpleI2P/i2pd](https://github.com/PurpleI2P/i2pd) · debs under `packages/` |
+
+#### Map / geo assets
+
+| Component | Author / upstream | Links |
+|-----------|-------------------|--------|
+| **MapLibre GL JS** | MapLibre contributors (and included notices) | [maplibre.org](https://maplibre.org) · [LICENSE](wardrive/map/vendor/LICENSE.maplibre-gl.txt) |
+| **PMTiles** | Protomaps LLC | [protomaps.com](https://protomaps.com) · [LICENSE](wardrive/map/vendor/LICENSE.pmtiles.txt) |
+| **OpenMapTiles** styles (e.g. dark-matter / positron used by the map stack) | OpenMapTiles | [github.com/openmaptiles](https://github.com/openmaptiles) |
+| **DB-IP City Lite** (Globe / IP geo) | DB-IP.com | [db-ip.com](https://db-ip.com) — **CC BY 4.0** (credit in the UI) |
+| **Natural Earth** (globe base) | Natural Earth | [naturalearthdata.com](https://www.naturalearthdata.com) |
+
+#### UI assets
+
+| Component | Author / upstream | Links |
+|-----------|-------------------|--------|
+| **Tabler Icons** (NOEMA Voice icons) | Paweł Kuna | [tabler.io/icons](https://tabler.io/icons) · [icons LICENSE](noema-voice/noema_voice/icons/LICENSE) |
+| **Inter** / **JetBrains Mono** (dashboard fonts) | rsms / JetBrains | [rsms.me/inter](https://rsms.me/inter/) · [jetbrains.com/mono](https://www.jetbrains.com/lp/mono/) |
 
 Broadcast content on a Radio station is the operator’s responsibility (see radio-lxst LICENSE note).
 
 ### License
 
-NOEMA RNSGate FULL (dashboard, install, integration): **MIT**.
+NOEMA RNSGate FULL (dashboard, install, integration glue): **MIT**.
 
-Bundled components (radio-lxst, Voice, rBrowser, map vendors, etc.) retain **their own** licenses — see the paths above. Do not strip copyright notices from those trees.
+Bundled trees above keep **their own** licenses. When in doubt, open the linked LICENSE / UPSTREAM file next to that component.
 
 ---
 
