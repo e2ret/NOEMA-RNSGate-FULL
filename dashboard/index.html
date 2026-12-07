@@ -16,36 +16,41 @@
 
 :root{
   color-scheme:dark;
-  --bg:#060a1a;
-  --bg-wash:repeating-linear-gradient(0deg,rgba(56,189,248,.025) 0px,rgba(56,189,248,.025) 1px,transparent 1px,transparent 3px),radial-gradient(ellipse 1100px 650px at 50% -12%,rgba(56,189,248,.09),transparent 60%);
-  --s1:rgba(56,189,248,.035);
-  --s2:rgba(56,189,248,.06);
-  --s3:#0c101e;
-  --bd:rgba(56,189,248,.16);
-  --bd-hi:rgba(56,189,248,.5);
-  --tx:#cfe8f5;
-  --mu:#4e7988;
-  --gr:#38bdf8;
-  --am:#a9dcf0;
-  --rd:#ffffff;
-  --bl:#00aeff;
-  --teal:#5ccbfa;
-  --purple:#6fb4e0;
-  --indigo:#7d93b3;
-  --sky:#78cce2;
-  --pink:#eaf9ff;
-  --slate:#658ca8;
-  --slate2:#b7cddd;
-  --i2ptl:#78cce2;
-  --off:#2d4a5e;
-  --chart-grid:rgba(56,189,248,.12);
+  /* Terminal palette: bg #070911, foreground #3daddc */
+  --bg:#070911;
+  --bg-wash:
+    repeating-linear-gradient(0deg,rgba(61,173,220,.025) 0px,rgba(61,173,220,.025) 1px,transparent 1px,transparent 3px),
+    radial-gradient(ellipse 1100px 650px at 50% -12%,rgba(61,173,220,.09),transparent 60%),
+    #070911;
+  --s1:rgba(7,9,17,.58);
+  --s2:rgba(7,9,17,.72);
+  --s3:rgba(12,16,28,.86);
+  --bd:rgba(61,173,220,.16);
+  --bd-hi:rgba(61,173,220,.32);
+  --tx:#3daddc;
+  --mu:#5a8eaa;
+  --accent:#3daddc;
+  --gr:#3daddc;
+  --teal:#3daddc;
+  --bl:#5ec0e6;
+  --purple:#3daddc;
+  --indigo:#2f8fb8;
+  --sky:#3daddc;
+  --pink:#8ec8de;
+  --slate:#4d7d96;
+  --slate2:#8ec8de;
+  --i2ptl:#3daddc;
+  --am:#e6b84d;
+  --rd:#e5484d;
+  --off:#3a3d44;
+  --chart-grid:rgba(255,255,255,.06);
   --fn:'Inter',system-ui,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,monospace;
-  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 24px rgba(0,0,0,.6);
-  --shadow-lg:0 20px 48px rgba(0,0,0,.7);
-  --glow:0 0 0 4px rgba(56,189,248,.25);
-  --radius:4px;
-  --ease:cubic-bezier(.4,0,.2,1)
+  --shadow:none;
+  --shadow-lg:0 16px 40px rgba(0,0,0,.55);
+  --glow:none;
+  --radius:6px;
+  --ease:cubic-bezier(.2,0,0,1)
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
@@ -67,15 +72,15 @@ body{
 
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(56,189,248,.22);border-radius:8px}
-::-webkit-scrollbar-thumb:hover{background:rgba(56,189,248,.4)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.28)}
 
 :focus-visible{outline:1.5px solid var(--teal);outline-offset:-1.5px}
 
 .skel{
   display:inline-block;min-width:3em;height:1em;vertical-align:-0.15em;
   color:transparent!important;border-radius:6px;
-  background:linear-gradient(90deg,rgba(56,189,248,.08) 25%,rgba(56,189,248,.18) 37%,rgba(56,189,248,.08) 63%);
+  background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 37%,rgba(255,255,255,.04) 63%);
   background-size:400% 100%;
   animation:skel-shimmer 1.6s ease-in-out infinite
 }
@@ -92,8 +97,8 @@ body{
   flex-wrap:wrap;gap:8px
 }
 
-.logo{font-size:15px;font-weight:800;color:var(--teal);letter-spacing:.06em;font-family:var(--mono);text-transform:uppercase;text-shadow:0 0 8px currentColor}
-.logo b{color:var(--tx);font-weight:800;text-shadow:0 0 6px rgba(56,189,248,.35)}
+.logo{font-size:14px;font-weight:600;color:var(--tx);letter-spacing:-.01em;font-family:var(--fn);text-transform:none}
+.logo b{color:var(--tx);font-weight:600}
 
 .pill{
   display:flex;align-items:center;gap:7px;
@@ -141,10 +146,10 @@ body{
 }
 .mc:last-child{border-right:none}
 .mc::before{content:none}
-.mc:hover{background:rgba(56,189,248,.06)}
+.mc:hover{background:rgba(255,255,255,.03)}
 .mc-inner{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
-.mc .lb{color:var(--mu);font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:600;margin-bottom:0;font-family:var(--mono);flex:1}
-.mc .vl{font-size:22px;font-weight:700;line-height:1;font-family:var(--mono);letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-shadow:0 0 6px currentColor}
+.mc .lb{color:var(--mu);font-size:11px;text-transform:none;letter-spacing:0;font-weight:500;margin-bottom:0;font-family:var(--fn);flex:1}
+.mc .vl{font-size:20px;font-weight:550;line-height:1;font-family:var(--fn);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--tx)}
 
 .g{color:var(--gr)}.a{color:var(--am)}.r{color:var(--rd)}.b{color:var(--bl)}
 
@@ -156,7 +161,6 @@ body{
   .logo b{font-size:13px}
   .logo img{height:26px;width:26px}
   #uptime-lbl{font-size:9.5px;margin-top:1px!important}
-  #clock-lbl{display:none}
   .pill{padding:3px 10px;margin-top:2px}
   .metrics{grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 8px}
   .mc{padding:6px 8px}
@@ -204,12 +208,12 @@ body{
   padding-right:6px;
   scrollbar-gutter:stable;
   scrollbar-width:thin;
-  scrollbar-color:rgba(56,189,248,.28) transparent;
+  scrollbar-color:rgba(61,173,220,.28) transparent;
 }
 .rns-iface-scroll::-webkit-scrollbar{width:7px}
-.rns-iface-scroll::-webkit-scrollbar-track{background:rgba(56,189,248,.05);border-radius:8px}
-.rns-iface-scroll::-webkit-scrollbar-thumb{background:rgba(56,189,248,.28);border-radius:8px}
-.rns-iface-scroll::-webkit-scrollbar-thumb:hover{background:rgba(56,189,248,.5)}
+.rns-iface-scroll::-webkit-scrollbar-track{background:rgba(61,173,220,.05);border-radius:8px}
+.rns-iface-scroll::-webkit-scrollbar-thumb{background:rgba(61,173,220,.28);border-radius:8px}
+.rns-iface-scroll::-webkit-scrollbar-thumb:hover{background:rgba(61,173,220,.5)}
 
 .sys-btn{
   display:inline-flex;align-items:center;gap:6px;
@@ -230,10 +234,10 @@ body{
   touch-action:manipulation;
 }
 .sys-btn:hover{background:var(--s3);border-color:var(--bd-hi)}
-.sys-btn:active{background:rgba(56,189,248,.16);border-color:var(--teal)}
-.sys-btn.teal{color:var(--teal);background:rgba(56,189,248,.09);border-color:rgba(56,189,248,.35);}
-.sys-btn.am{color:var(--am);border-color:rgba(169,220,240,.3)}
-.sys-btn.rd{color:var(--rd);border-color:rgba(234,249,255,.3)}
+.sys-btn:active{background:var(--s3);border-color:var(--bd-hi)}
+.sys-btn.teal{color:var(--tx);background:var(--s2);border-color:var(--bd-hi)}
+.sys-btn.am{color:var(--am);background:var(--s2);border-color:rgba(230,184,77,.45)}
+.sys-btn.rd{color:var(--rd);background:var(--s2);border-color:rgba(229,72,77,.5)}
 .chat-img-wrap{position:relative;flex-shrink:0;z-index:6}
 .chat-img-menu{
   display:none;position:absolute;left:0;bottom:calc(100% + 6px);z-index:60;
@@ -245,7 +249,7 @@ body{
   display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;
   color:var(--tx);font:12px/1.35 var(--fn);padding:9px 10px;cursor:pointer;
 }
-.chat-img-menu button:hover{background:rgba(56,189,248,.12);color:var(--teal)}
+.chat-img-menu button:hover{background:rgba(61,173,220,.12);color:var(--teal)}
 .chat-img-menu button.sel{color:var(--teal)}
 .main{overflow-y:auto;padding:20px 20px;background:transparent;display:flex;flex-direction:column;flex:1;min-height:0}
 .main:has(#panel-nodes.active){overflow-y:hidden}
@@ -295,8 +299,8 @@ body{
   transition:background-color .15s,border-color .15s
 }
 .btn:hover{background:var(--s3);border-color:var(--bd-hi)}
-.btn.ok{background:rgba(56,189,248,.1);color:var(--gr);border-color:rgba(56,189,248,.3)}
-.btn.ok:hover{background:rgba(56,189,248,.18)}
+.btn.ok{background:rgba(61,173,220,.1);color:var(--gr);border-color:rgba(61,173,220,.3)}
+.btn.ok:hover{background:rgba(61,173,220,.18)}
 .btn.wr{background:rgba(169,220,240,.1);color:var(--am);border-color:rgba(169,220,240,.3)}
 .btn.wr:hover{background:rgba(169,220,240,.18)}
 .btn.er{background:rgba(234,249,255,.1);color:var(--rd);border-color:rgba(234,249,255,.3)}
@@ -331,6 +335,9 @@ body{
 .badge.inactive,.badge.failed{color:var(--rd);border:1px solid var(--rd)}
 
 .log-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.log-units{display:flex;flex-wrap:wrap;gap:4px}
+.log-units button{appearance:none;background:transparent;border:1px solid var(--bd);color:var(--mu);font:11px var(--mono);padding:4px 8px;border-radius:var(--radius);cursor:pointer}
+.log-units button.on{color:#070911;background:var(--accent);border-color:var(--accent)}
 .log-box{
   background:var(--s1);
   border:1px solid var(--bd);border-radius:var(--radius);
@@ -343,7 +350,8 @@ body{
 select{
   font-family:var(--mono);font-size:12px;padding:7px 12px;
   background:var(--s2);border:1px solid var(--bd);
-  border-radius:var(--radius);color:var(--tx)
+  border-radius:var(--radius);color:var(--tx);
+  color-scheme:dark;appearance:auto
 }
 
 .cfg-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;overflow:visible}
@@ -391,8 +399,8 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
 .lm .ts{color:var(--mu);margin-right:8px;font-family:var(--mono)}
 
 .section-lbl{
-  font-size:10px;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--teal);margin-bottom:14px;font-weight:700;font-family:var(--mono)
+  font-size:12px;letter-spacing:-.01em;text-transform:none;
+  color:var(--tx);margin-bottom:14px;font-weight:600;font-family:var(--fn)
 }
 
 #qr-modal{
@@ -421,7 +429,7 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   touch-action:manipulation;
 }
 .hub-pill:hover{border-color:var(--bd-hi);box-shadow:var(--shadow-lg)}
-.hub-pill.active{border-color:var(--teal);background:var(--s3);box-shadow:var(--glow)}
+.hub-pill.active{border-color:transparent;background:var(--s3);box-shadow:none}
 .hub-pill-ic{
   width:32px;height:32px;border-radius:50%;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
@@ -552,11 +560,11 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   border:0;background:transparent;color:var(--tx);font:12px var(--fn);
   padding:8px 10px;border-radius:7px;cursor:pointer;text-align:left
 }
-.voice-profile-item:hover{background:rgba(56,189,248,.10)}
-.voice-profile-item.active{background:rgba(56,189,248,.16);color:var(--teal)}
+.voice-profile-item:hover{background:rgba(61,173,220,.10)}
+.voice-profile-item.active{background:rgba(61,173,220,.16);color:var(--teal)}
 .voice-profile-item .vp-title{font-weight:600}
 .voice-profile-item .vp-code{font-size:10px;color:var(--mu);font-family:var(--mono);flex-shrink:0}
-.voice-profile-item.active .vp-code{color:rgba(56,189,248,.75)}
+.voice-profile-item.active .vp-code{color:rgba(61,173,220,.75)}
 #voice-create-modal .ui-modal-card{overflow:visible}
 </style>
 
@@ -596,12 +604,12 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
   padding:10px 14px 8px;
   overflow-wrap:anywhere;
   border:1px solid var(--bd);
-  background:rgba(56,189,248,.07);
+  background:rgba(61,173,220,.07);
   border-radius:18px 18px 6px 18px;
   box-shadow:0 6px 18px rgba(0,0,0,.18);
 }
 .chat-bubble.in{
-  background:rgba(56,189,248,.11);
+  background:rgba(61,173,220,.11);
   border-color:rgba(92,203,250,.55);
   border-radius:18px 18px 18px 6px;
 }
@@ -657,17 +665,19 @@ function chatShowMessages(){
 .shell .hub-col{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:2px;overflow:visible}
 .shell .hub-pill-ic{display:none}   /* no icons in the menu: text only */
 .shell .hub-pill-ic svg{width:14px;height:14px}
-.shell .hub-pill span{font-size:12px}
+.shell .hub-pill span{font-size:12px;font-weight:600;font-family:var(--fn);text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.shell .hub-pill:hover span{color:var(--tx)}
+.shell .hub-pill.active span{color:#f4fbff;font-weight:700}
 .sb-brand .logo{font-size:13px}
-.sb-sec{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);padding:9px 8px 3px}
+.sb-sec{font-family:var(--fn);font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mu);padding:12px 8px 4px}
 /* same height as System / ctl buttons (32px) */
 .shell .hub-pill{
   height:var(--ctl-h);min-height:var(--ctl-h);box-sizing:border-box;
   border-radius:var(--radius);padding:0 12px;background:transparent;border-color:transparent;box-shadow:none;
   display:flex;align-items:center;line-height:1
 }
-.shell .hub-pill:hover{background:var(--s2);border-color:var(--bd);box-shadow:none}
-.shell .hub-pill.active{background:var(--s3);border-color:var(--teal);box-shadow:var(--glow)}
+.shell .hub-pill:hover{background:var(--s2);border-color:transparent;box-shadow:none}
+.shell .hub-pill.active{background:rgba(61,173,220,.2);border-color:rgba(61,173,220,.75);box-shadow:inset 3px 0 0 #3daddc}
 .shell .hub-pill span,.shell .hub-pill:hover span,.shell .hub-pill.active span,.shell .hub-pill:focus-visible span{max-width:none;opacity:1;margin-left:0;overflow:visible}
 .shell .hub-pill,.shell .hub-pill:hover,.shell .hub-pill.active,.shell .hub-pill:focus-visible{padding-right:12px}
 .sb-meters{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--bd)}
@@ -675,9 +685,8 @@ function chatShowMessages(){
 .sb-meters .mc-inner{margin-bottom:5px}
 .sb-meters .mc .vl{font-size:15px}
 .pagebar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 24px;border-bottom:1px solid var(--bd);background:var(--bg)}
-.pg-title{font-family:var(--mono);font-size:18px;font-weight:800;letter-spacing:.05em;color:var(--tx);text-transform:uppercase}
+.pg-title{font-family:var(--fn);font-size:15px;font-weight:600;letter-spacing:-.011em;color:var(--tx);text-transform:none}
 .pg-right{display:flex;align-items:center;gap:8px}
-.shell:not(.on-home) .metrics{display:none}
 .shell .metrics{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 @media(max-width:900px){
   .shell{grid-template-columns:minmax(0,1fr)}
@@ -701,7 +710,7 @@ function chatShowMessages(){
 </style>
 <style id="netmap-css">
 .nm-wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
-.nm-globe-box{position:relative;min-height:340px;border:1px solid var(--bd);border-radius:12px;background:radial-gradient(circle at 50% 45%,rgba(56,189,248,.06),transparent 70%),var(--s1);overflow:hidden}
+.nm-globe-box{position:relative;min-height:340px;border:1px solid var(--bd);border-radius:var(--radius);background:var(--s1);overflow:hidden}
 .nm-globe-box canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
 .nm-globe-box canvas:active{cursor:grabbing}
 .nm-legend{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:10px 12px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--mu);pointer-events:none;z-index:1}
@@ -713,7 +722,7 @@ function chatShowMessages(){
   .nm-credit{left:auto;right:12px;bottom:10px;max-width:46%;text-align:right}
 }
 .nm-side{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
-.nm-card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:12px;flex-shrink:0}
+.nm-card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--radius);padding:10px 12px;font-size:12px;flex-shrink:0}
 .nm-list{display:flex;flex-direction:column;gap:6px}
 .nm-item{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--s1);cursor:pointer;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
 .nm-item:hover{border-color:var(--bd-hi)}
@@ -831,6 +840,34 @@ function chatShowMessages(){
   .home-diag .svc-arch-diagram{position:static;max-width:340px;margin:0 auto}
   .home-diag svg{position:static;transform:none;left:auto;height:auto !important;max-height:none !important}
 }
+/* diagram fills its card; the wide column is what lets the same picture get larger */
+#home-panel-arch{min-height:0}
+#home-panel-arch .svc-arch-diagram{
+  position:relative !important;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  flex:1 1 auto;
+  min-height:0;
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+}
+#home-panel-arch svg{
+  position:relative !important;
+  left:auto !important;
+  top:auto !important;
+  transform:none !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  margin:0 auto !important;
+}
+@media(max-width:1299px){
+  #home-panel-arch svg{height:auto !important;max-height:none !important}
+}
 
 /* low windows (e.g. 140 % zoom on a 1080p screen): tighten the services card so it still fits without scrolling */
 @media(min-width:1300px) and (max-height:820px){
@@ -850,7 +887,7 @@ function chatShowMessages(){
 </style>
 <style id="metrics-css">
 /* sidebar header labels keep their height so the menu does not jump when a label is refreshed */
-#uptime-lbl,#clock-lbl,#rns-ver-lbl{min-height:1.3em;white-space:nowrap}
+#uptime-lbl,#rns-ver-lbl{min-height:1.3em;white-space:nowrap}
 /* counters (MQTT, LXMF sent / received) have no bar; the percentage bars are slimmer */
 .mc.nobar .pb{display:none}
 .mc.nobar{display:flex;align-items:center}
@@ -912,9 +949,249 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
 .git-update-notes{font:600 10px/1.3 var(--mono);color:var(--teal);text-decoration:none;letter-spacing:.04em}
 .git-update-notes:hover{text-decoration:underline;color:#7dd3fc}
 </style>
+<style id="linear-chrome">
+/* One corner radius everywhere. Circles (50%) and the update pill (999px) stay. */
+[style*="border-radius:18px"],
+[style*="border-radius:16px"],
+[style*="border-radius:14px"],
+[style*="border-radius:12px"],
+[style*="border-radius:10px"],
+[style*="border-radius:8px"],
+[style*="border-radius:7px"],
+[style*="border-radius:5px"],
+[style*="border-radius:4px"],
+[style*="border-radius:3px"],
+[style*="border-radius:2px"],
+#diag-panel,
+#sys-frame,
+#qr-box,
+.svc-arch-grid,
+.voice-card,
+.voice-field,
+.voice-profile-list,
+.voice-profile-item,
+.chat-set-card,
+.chat-set-card input,
+.chat-set-row input,
+.chat-set-limits input,
+.chat-bubble,
+.chat-bubble.in,
+.chat-quote,
+.chat-emoji-item,
+.chat-img-menu,
+.chat-img-menu button,
+.chat-ct-avatar,
+.chat-ct-avatar svg,
+.chat-ct-btn,
+.chat-img-lightbox img,
+.ui-modal-card,
+.wd-beacon-input,
+.prof-in,
+.dg-i,
+.nm-item,
+.nm-hint,
+.nm-pal-btn,
+.nm-anim-btn,
+.nm-bar,
+.home-tog,
+.sb-meters .mc,
+.ctab,.prof-chip,.sys-btn,.btn,.pill,select,textarea,.log-box{
+  border-radius:var(--radius) !important
+}
+.ctab.active,.prof-chip.sel,.home-tog.on,.btn.pr{
+  color:#070911;
+  background:var(--accent);
+  border-color:var(--accent)
+}
+#bg-canvas{z-index:0 !important}
+.shell{position:relative;z-index:1;background:transparent;padding:46px 26px 24px;box-sizing:border-box}
+#screen-frame{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#frame-clock{
+  position:fixed;left:50%;top:18px;transform:translate(-50%,-50%);
+  z-index:2;pointer-events:none;white-space:nowrap;
+  font:700 15px/1 var(--mono);letter-spacing:.06em;
+  font-variant-numeric:tabular-nums;color:#3daddc;
+  text-shadow:0 0 8px rgba(61,173,220,.45)
+}
+.sidebar,.pagebar{background:rgba(7,9,17,.55) !important}
+@media(max-width:900px){
+  .sidebar{background:#070911 !important}
+}
+/* brackets sit just outside a block, pluses sit inside. Color is quieter than the frame. */
+.nm-globe-box,
+.nm-card,
+.voice-card,
+.chat-set-card,
+.log-box,
+.svc-arch-grid,
+.dg-i,
+.ui-modal-card,
+#sys-frame,
+.panel div[style*="background:var(--s1)"][style*="border:1px solid var(--bd)"],
+.panel div[style*="background:var(--s2)"][style*="border:1px solid var(--bd)"]:not(.rnode-chip),
+.panel div[style*="background:#070911"][style*="border:1px solid var(--bd)"]{position:relative}
+.nm-globe-box{overflow:visible}
+.nm-globe-box canvas{border-radius:inherit}
+#home-panel-svc,#home-panel-arch{padding:18px 16px 12px}
+.home-side{padding:6px}
+.nm-globe-box::before,
+.nm-card::before,
+.voice-card::before,
+.chat-set-card::before,
+.log-box::before,
+.svc-arch-grid::before,
+.dg-i::before,
+.ui-modal-card::before,
+#sys-frame::before,
+.panel div[style*="background:var(--s1)"][style*="border:1px solid var(--bd)"]::before,
+.panel div[style*="background:var(--s2)"][style*="border:1px solid var(--bd)"]:not(.rnode-chip)::before,
+.panel div[style*="background:#070911"][style*="border:1px solid var(--bd)"]::before{
+  content:"";
+  position:absolute;
+  inset:-5px;
+  pointer-events:none;
+  z-index:2;
+  background-repeat:no-repeat;
+  background-image:
+    linear-gradient(#5d7380,#5d7380),linear-gradient(#5d7380,#5d7380),
+    linear-gradient(#5d7380,#5d7380),linear-gradient(#5d7380,#5d7380),
+    linear-gradient(#5d7380,#5d7380),linear-gradient(#5d7380,#5d7380),
+    linear-gradient(#5d7380,#5d7380),linear-gradient(#5d7380,#5d7380);
+  background-size:12px 1px,1px 12px, 12px 1px,1px 12px, 12px 1px,1px 12px, 12px 1px,1px 12px;
+  background-position:
+    left 2px top 2px,left 2px top 2px, right 2px top 2px,right 2px top 2px,
+    left 2px bottom 2px,left 2px bottom 2px, right 2px bottom 2px,right 2px bottom 2px;
+}
+.voice-card::before,
+.log-box::before,
+.panel div[style*="overflow:hidden"][style*="border:1px solid var(--bd)"]::before{
+  inset:0;
+  background-position:
+    left 0 top 0,left 0 top 0, right 0 top 0,right 0 top 0,
+    left 0 bottom 0,left 0 bottom 0, right 0 bottom 0,right 0 bottom 0;
+}
+.nm-globe-box::after,
+.nm-card::after,
+.voice-card::after,
+.chat-set-card::after,
+.log-box::after,
+.svc-arch-grid::after,
+.dg-i::after,
+.ui-modal-card::after,
+#sys-frame::after,
+.panel div[style*="background:var(--s1)"][style*="border:1px solid var(--bd)"]::after,
+.panel div[style*="background:var(--s2)"][style*="border:1px solid var(--bd)"]:not(.rnode-chip)::after,
+.panel div[style*="background:#070911"][style*="border:1px solid var(--bd)"]::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:2;
+  background-repeat:no-repeat;
+  background-image:
+    linear-gradient(#516576,#516576),linear-gradient(#516576,#516576),
+    linear-gradient(#516576,#516576),linear-gradient(#516576,#516576),
+    linear-gradient(#516576,#516576),linear-gradient(#516576,#516576),
+    linear-gradient(#516576,#516576),linear-gradient(#516576,#516576);
+  background-size:7px 1px,1px 7px, 7px 1px,1px 7px, 7px 1px,1px 7px, 7px 1px,1px 7px;
+  background-position:
+    left 4px top 7px,left 7px top 4px, right 4px top 7px,right 7px top 4px,
+    left 4px bottom 7px,left 7px bottom 4px, right 4px bottom 7px,right 7px bottom 4px;
+}
+.nm-globe-box::after{
+  background-size:13px 1px,1px 13px, 13px 1px,1px 13px, 13px 1px,1px 13px, 13px 1px,1px 13px;
+  background-position:
+    left 12px top 18px,left 18px top 12px, right 42px top 18px,right 48px top 12px,
+    left 12px bottom 36px,left 18px bottom 30px, right 12px bottom 36px,right 18px bottom 30px;
+}
+.nm-globe-box .nm-anim-btn{z-index:3}
+</style>
 </head>
 <body>
 <canvas id="bg-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none"></canvas>
+<svg id="screen-frame" aria-hidden="true"></svg>
+<div id="frame-clock">00:00:00</div>
+<script>
+(function(){
+  var svg=document.getElementById("screen-frame");
+  var NS="http://www.w3.org/2000/svg";
+  function node(name, attrs){
+    var el=document.createElementNS(NS, name);
+    for(var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function ticks(x0, x1, y, dir){
+    var g=node("g", {"stroke":"#7f93a3", "stroke-width":"1", "opacity":".55"});
+    var pitch=8, heights=[3,4,3,6,3,4,3,7];
+    var i=0;
+    for(var x=x0; x<=x1-1; x+=pitch){
+      var len=heights[i % heights.length];
+      g.appendChild(node("line", {
+        x1:x, y1:y, x2:x, y2:y + dir*len
+      }));
+      i++;
+    }
+    return g;
+  }
+  function draw(){
+    var w=window.innerWidth, h=window.innerHeight;
+    if(w<80||h<80) return;
+    svg.setAttribute("viewBox", "0 0 "+w+" "+h);
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var inset=8, cut=14, gap=5, drop=20;
+    var y=inset;
+    var x0=inset+cut+gap, x1=w-inset-cut-gap;
+    var clock=document.getElementById("frame-clock");
+    var narrow=w<720;
+    var nW;
+    if(narrow){
+      nW=Math.max(180, w-(inset+cut+gap)*2-24);
+      if(clock){
+        var fit=nW-drop*2-12, size=13;
+        clock.style.letterSpacing=".02em";
+        clock.style.fontSize=size+"px";
+        while(size>8 && clock.scrollWidth>fit){
+          size-=0.5;
+          clock.style.fontSize=size+"px";
+        }
+      }
+    }else{
+      if(clock){ clock.style.fontSize=""; clock.style.letterSpacing=""; }
+      var need=clock?Math.ceil(clock.getBoundingClientRect().width)+72:360;
+      nW=Math.max(220, Math.min(w-96, Math.max(Math.round(w*0.24), need)));
+    }
+    var n0=(w-nW)/2, n1=(w+nW)/2;
+    var line=node("path", {
+      d:[
+        "M", x0, y, "H", n0,
+        "M", n0, y, "L", n0+drop, y+drop,
+        "M", n0+drop, y+drop, "H", n1-drop,
+        "M", n1-drop, y+drop, "L", n1, y,
+        "M", n1, y, "H", x1,
+        "M", inset, inset+cut+gap, "V", h-inset-cut-gap,
+        "M", w-inset, inset+cut+gap, "V", h-inset-cut-gap,
+        "M", x0, h-inset, "H", x1
+      ].join(" "),
+      fill:"none", stroke:"#7d92a2", "stroke-width":"1", opacity:".62"
+    });
+    svg.appendChild(line);
+    var slash=node("g", {stroke:"#9eb4c4", "stroke-width":"1.5", "stroke-linecap":"square", opacity:".9"});
+    var a=inset+4, b=inset+cut-3;
+    [[a,b,b,a],[w-a,b,w-b,a],[a,h-b,b,h-a],[w-a,h-b,w-b,h-a]].forEach(function(p){
+      slash.appendChild(node("line", {x1:p[0], y1:p[1], x2:p[2], y2:p[3]}));
+    });
+    svg.appendChild(slash);
+    var rulerOff=4;
+    svg.appendChild(ticks(x0+8, n0-8, y+rulerOff, 1));
+    svg.appendChild(ticks(n0+drop+8, n1-drop-8, y+drop+rulerOff, 1));
+    svg.appendChild(ticks(n1+8, x1-8, y+rulerOff, 1));
+    svg.appendChild(ticks(x0+8, x1-8, h-inset-rulerOff, -1));
+  }
+  draw();
+  window.addEventListener("resize", draw);
+  window._redrawFrame=draw;
+})();
+</script>
 <div class="shell on-home">
 <aside class="sidebar" id="sidebar">
   <div class="sb-brand">
@@ -926,9 +1203,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
     <div class="sb-meta">
       <div class="skel" style="font-size:10px;color:var(--mu);font-family:var(--mono)" id="uptime-lbl">—</div>
       <div class="skel" style="font-size:10px;color:var(--mu);font-family:var(--mono)" id="rns-ver-lbl">—</div>
-      <div class="skel" style="font-size:10px;color:var(--mu);font-family:var(--mono)" id="clock-lbl">—</div>
     </div>
-    <div class="sb-iprow"><div class="pill sb-ip" style="display:inline-flex"><div class="dot" id="dot"></div><span class="skel" id="ip-lbl">—</span></div><button class="sb-diag" id="diag-btn" onclick="diagToggle()" title="Interface diagnostics" aria-label="Interface diagnostics" style="display:none">&#9888;&#xFE0E; <span id="diag-n">0</span></button></div>
+    <button class="sb-diag" id="diag-btn" onclick="diagToggle()" title="Interface diagnostics" aria-label="Interface diagnostics" style="display:none;align-self:flex-start">&#9888;&#xFE0E; <span id="diag-n">0</span></button>
   </div>
   <nav class="hub-col" aria-label="Main menu">
     <div class="sb-sec" data-i18n="sec_monitoring">Monitoring</div>
@@ -955,7 +1231,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
     <button class="sb-burger" onclick="toggleSidebar()" aria-label="Menu">&#9776;</button>
     <div class="pg-title" id="page-title">Services</div>
   </div>
-  <div class="pg-right"><button class="theme-toggle" onclick="toggleLang()" id="lang-toggle" title="Switch language" aria-label="Switch language" style="font-family:var(--fn);font-size:11px;font-weight:700;width:auto;padding:0 8px">EN</button></div>
+  <div class="pg-right"><div class="pill sb-ip" style="display:inline-flex"><div class="dot" id="dot"></div><span class="skel" id="ip-lbl">—</span></div><button class="theme-toggle" onclick="toggleLang()" id="lang-toggle" title="Switch language" aria-label="Switch language" style="font-family:var(--fn);font-size:11px;font-weight:700;width:auto;padding:0 8px">EN</button></div>
 </header>
 <div id="diag-panel" style="display:none;position:fixed;top:54px;left:12px;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;z-index:99998;background:var(--bg);border:1px solid var(--bd-hi);border-radius:12px;box-shadow:var(--shadow-lg);padding:12px 14px"></div>
 <div class="metrics">
@@ -1018,192 +1294,192 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           line#mg-l-rns.off ~ .mg-wave-rns { opacity: 0; }
           @media (prefers-reduced-motion: reduce) { .mg-wave { display: none; } }
         </style>
-        <svg viewBox="70 5 560 475" style="display:block;width:100%;height:auto;max-height:500px">
+        <svg viewBox="103 90 571 435" preserveAspectRatio="xMidYMid meet">
           <defs>
-            <linearGradient id="mg-wg-rnode" gradientUnits="userSpaceOnUse" x1="350.0" y1="188.0" x2="350.0" y2="94.0">
+            <linearGradient id="mg-wg-rnode" gradientUnits="userSpaceOnUse" x1="400.0" y1="266.0" x2="400.0" y2="194.0">
               <stop offset="-0.35" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--am)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rnode-r" gradientUnits="userSpaceOnUse" x1="350.0" y1="94.0" x2="350.0" y2="188.0">
+            <linearGradient id="mg-wg-rnode-r" gradientUnits="userSpaceOnUse" x1="400.0" y1="194.0" x2="400.0" y2="266.0">
               <stop offset="-0.35" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--am)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-mqtt" gradientUnits="userSpaceOnUse" x1="386.8" y1="203.2" x2="453.2" y2="136.8">
+            <linearGradient id="mg-wg-mqtt" gradientUnits="userSpaceOnUse" x1="429.7" y1="278.3" x2="480.6" y2="227.4">
               <stop offset="-0.35" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.15s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--purple)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.15s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.15s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-mqtt-r" gradientUnits="userSpaceOnUse" x1="453.2" y1="136.8" x2="386.8" y2="203.2">
+            <linearGradient id="mg-wg-mqtt-r" gradientUnits="userSpaceOnUse" x1="480.6" y1="227.4" x2="429.7" y2="278.3">
               <stop offset="-0.35" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.25s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--purple)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.25s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.25s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-i2p" gradientUnits="userSpaceOnUse" x1="402.0" y1="240.0" x2="496.0" y2="240.0">
+            <linearGradient id="mg-wg-i2p" gradientUnits="userSpaceOnUse" x1="442.0" y1="308.0" x2="514.0" y2="308.0">
               <stop offset="-0.35" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.30s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--gr)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.30s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.30s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-i2p-r" gradientUnits="userSpaceOnUse" x1="496.0" y1="240.0" x2="402.0" y2="240.0">
+            <linearGradient id="mg-wg-i2p-r" gradientUnits="userSpaceOnUse" x1="514.0" y1="308.0" x2="442.0" y2="308.0">
               <stop offset="-0.35" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.40s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--gr)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.40s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.40s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-radio" gradientUnits="userSpaceOnUse" x1="386.8" y1="276.8" x2="453.2" y2="343.2">
-              <stop offset="-0.35" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--pink)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-radio" gradientUnits="userSpaceOnUse" x1="429.7" y1="337.7" x2="480.6" y2="388.6">
+              <stop offset="-0.35" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--pink)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-radio-r" gradientUnits="userSpaceOnUse" x1="453.2" y1="343.2" x2="386.8" y2="276.8">
-              <stop offset="-0.35" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--pink)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-radio-r" gradientUnits="userSpaceOnUse" x1="480.6" y1="388.6" x2="429.7" y2="337.7">
+              <stop offset="-0.35" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--pink)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-voice" gradientUnits="userSpaceOnUse" x1="350.0" y1="292.0" x2="350.0" y2="386.0">
-              <stop offset="-0.35" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--teal)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-voice" gradientUnits="userSpaceOnUse" x1="400.0" y1="350.0" x2="400.0" y2="422.0">
+              <stop offset="-0.35" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--teal)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-voice-r" gradientUnits="userSpaceOnUse" x1="350.0" y1="386.0" x2="350.0" y2="292.0">
-              <stop offset="-0.35" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
-              <stop offset="-0.15" stop-color="var(--teal)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
-              <stop offset="0.05" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
+            <linearGradient id="mg-wg-voice-r" gradientUnits="userSpaceOnUse" x1="400.0" y1="422.0" x2="400.0" y2="350.0">
+              <stop offset="-0.35" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--teal)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rb" gradientUnits="userSpaceOnUse" x1="313.2" y1="276.8" x2="246.8" y2="343.2">
+            <linearGradient id="mg-wg-rb" gradientUnits="userSpaceOnUse" x1="370.3" y1="337.7" x2="319.4" y2="388.6">
               <stop offset="-0.35" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--sky)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rb-r" gradientUnits="userSpaceOnUse" x1="246.8" y1="343.2" x2="313.2" y2="276.8">
+            <linearGradient id="mg-wg-rb-r" gradientUnits="userSpaceOnUse" x1="319.4" y1="388.6" x2="370.3" y2="337.7">
               <stop offset="-0.35" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.70s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--sky)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.70s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.70s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-nn" gradientUnits="userSpaceOnUse" x1="298.0" y1="240.0" x2="204.0" y2="240.0">
+            <linearGradient id="mg-wg-nn" gradientUnits="userSpaceOnUse" x1="358.0" y1="308.0" x2="286.0" y2="308.0">
               <stop offset="-0.35" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.75s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--indigo)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.75s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.75s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-nn-r" gradientUnits="userSpaceOnUse" x1="204.0" y1="240.0" x2="298.0" y2="240.0">
+            <linearGradient id="mg-wg-nn-r" gradientUnits="userSpaceOnUse" x1="286.0" y1="308.0" x2="358.0" y2="308.0">
               <stop offset="-0.35" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.85s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--indigo)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.85s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.85s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rns" gradientUnits="userSpaceOnUse" x1="313.2" y1="203.2" x2="246.8" y2="136.8">
+            <linearGradient id="mg-wg-rns" gradientUnits="userSpaceOnUse" x1="370.3" y1="278.3" x2="319.4" y2="227.4">
               <stop offset="-0.35" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.90s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--bl)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.90s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.90s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rns-r" gradientUnits="userSpaceOnUse" x1="246.8" y1="136.8" x2="313.2" y2="203.2">
+            <linearGradient id="mg-wg-rns-r" gradientUnits="userSpaceOnUse" x1="319.4" y1="227.4" x2="370.3" y2="278.3">
               <stop offset="-0.35" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="2.00s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--bl)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="2.00s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="2.00s" repeatCount="indefinite"/></stop>
             </linearGradient>
           </defs>
 
-          <!-- Spokes — 8 nodes at equal 45° steps -->
-          <line id="mg-l-rnode" x1="350.0" y1="188.0" x2="350.0" y2="94.0" class="mg-flow" stroke="var(--am)" stroke-width="1.5"/>
-          <line id="mg-l-mqtt" x1="386.8" y1="203.2" x2="453.2" y2="136.8" class="mg-flow" stroke="var(--purple)" stroke-width="1.5"/>
-          <line id="mg-l-i2p" x1="402.0" y1="240.0" x2="496.0" y2="240.0" class="mg-flow" stroke="var(--gr)" stroke-width="1.5"/>
-          <line id="mg-l-radio" x1="386.8" y1="276.8" x2="453.2" y2="343.2" class="mg-flow" stroke="var(--pink)" stroke-width="1.5"/>
-          <line id="mg-l-voice" x1="350.0" y1="292.0" x2="350.0" y2="386.0" class="mg-flow" stroke="var(--teal)" stroke-width="1.5"/>
-          <line id="mg-l-rb" x1="313.2" y1="276.8" x2="246.8" y2="343.2" class="mg-flow" stroke="var(--sky)" stroke-width="1.5"/>
-          <line id="mg-l-nn" x1="298.0" y1="240.0" x2="204.0" y2="240.0" class="mg-flow" stroke="var(--indigo)" stroke-width="1.5"/>
-          <line id="mg-l-rns" x1="313.2" y1="203.2" x2="246.8" y2="136.8" class="mg-flow" stroke="var(--bl)" stroke-width="1.5"/>
+          <!-- Spokes -->
+          <line id="mg-l-rnode" x1="400.0" y1="266.0" x2="400.0" y2="194.0" class="mg-flow" stroke="var(--am)" stroke-width="1.5"/>
+          <line id="mg-l-mqtt" x1="429.7" y1="278.3" x2="480.6" y2="227.4" class="mg-flow" stroke="var(--purple)" stroke-width="1.5"/>
+          <line id="mg-l-i2p" x1="442.0" y1="308.0" x2="514.0" y2="308.0" class="mg-flow" stroke="var(--gr)" stroke-width="1.5"/>
+          <line id="mg-l-radio" x1="429.7" y1="337.7" x2="480.6" y2="388.6" class="mg-flow" stroke="var(--pink)" stroke-width="1.5"/>
+          <line id="mg-l-voice" x1="400.0" y1="350.0" x2="400.0" y2="422.0" class="mg-flow" stroke="var(--teal)" stroke-width="1.5"/>
+          <line id="mg-l-rb" x1="370.3" y1="337.7" x2="319.4" y2="388.6" class="mg-flow" stroke="var(--sky)" stroke-width="1.5"/>
+          <line id="mg-l-nn" x1="358.0" y1="308.0" x2="286.0" y2="308.0" class="mg-flow" stroke="var(--indigo)" stroke-width="1.5"/>
+          <line id="mg-l-rns" x1="370.3" y1="278.3" x2="319.4" y2="227.4" class="mg-flow" stroke="var(--bl)" stroke-width="1.5"/>
 
           <!-- Waves -->
-          <line class="mg-wave mg-wave-rnode" x1="350.0" y1="188.0" x2="350.0" y2="94.0" stroke="url(#mg-wg-rnode)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
-          <line class="mg-wave mg-wave-rnode" x1="350.0" y1="188.0" x2="350.0" y2="94.0" stroke="url(#mg-wg-rnode-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
-          <line class="mg-wave mg-wave-mqtt" x1="386.8" y1="203.2" x2="453.2" y2="136.8" stroke="url(#mg-wg-mqtt)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
-          <line class="mg-wave mg-wave-mqtt" x1="386.8" y1="203.2" x2="453.2" y2="136.8" stroke="url(#mg-wg-mqtt-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
-          <line class="mg-wave mg-wave-i2p" x1="402.0" y1="240.0" x2="496.0" y2="240.0" stroke="url(#mg-wg-i2p)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
-          <line class="mg-wave mg-wave-i2p" x1="402.0" y1="240.0" x2="496.0" y2="240.0" stroke="url(#mg-wg-i2p-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
-          <line class="mg-wave mg-wave-radio" x1="386.8" y1="276.8" x2="453.2" y2="343.2" stroke="url(#mg-wg-radio)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
-          <line class="mg-wave mg-wave-radio" x1="386.8" y1="276.8" x2="453.2" y2="343.2" stroke="url(#mg-wg-radio-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
-          <line class="mg-wave mg-wave-voice" x1="350.0" y1="292.0" x2="350.0" y2="386.0" stroke="url(#mg-wg-voice)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
-          <line class="mg-wave mg-wave-voice" x1="350.0" y1="292.0" x2="350.0" y2="386.0" stroke="url(#mg-wg-voice-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
-          <line class="mg-wave mg-wave-rb" x1="313.2" y1="276.8" x2="246.8" y2="343.2" stroke="url(#mg-wg-rb)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
-          <line class="mg-wave mg-wave-rb" x1="313.2" y1="276.8" x2="246.8" y2="343.2" stroke="url(#mg-wg-rb-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
-          <line class="mg-wave mg-wave-nn" x1="298.0" y1="240.0" x2="204.0" y2="240.0" stroke="url(#mg-wg-nn)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
-          <line class="mg-wave mg-wave-nn" x1="298.0" y1="240.0" x2="204.0" y2="240.0" stroke="url(#mg-wg-nn-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
-          <line class="mg-wave mg-wave-rns" x1="313.2" y1="203.2" x2="246.8" y2="136.8" stroke="url(#mg-wg-rns)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
-          <line class="mg-wave mg-wave-rns" x1="313.2" y1="203.2" x2="246.8" y2="136.8" stroke="url(#mg-wg-rns-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
+          <line class="mg-wave mg-wave-rnode" x1="400.0" y1="266.0" x2="400.0" y2="194.0" stroke="url(#mg-wg-rnode)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
+          <line class="mg-wave mg-wave-rnode" x1="400.0" y1="266.0" x2="400.0" y2="194.0" stroke="url(#mg-wg-rnode-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
+          <line class="mg-wave mg-wave-mqtt" x1="429.7" y1="278.3" x2="480.6" y2="227.4" stroke="url(#mg-wg-mqtt)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
+          <line class="mg-wave mg-wave-mqtt" x1="429.7" y1="278.3" x2="480.6" y2="227.4" stroke="url(#mg-wg-mqtt-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
+          <line class="mg-wave mg-wave-i2p" x1="442.0" y1="308.0" x2="514.0" y2="308.0" stroke="url(#mg-wg-i2p)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
+          <line class="mg-wave mg-wave-i2p" x1="442.0" y1="308.0" x2="514.0" y2="308.0" stroke="url(#mg-wg-i2p-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
+          <line class="mg-wave mg-wave-radio" x1="429.7" y1="337.7" x2="480.6" y2="388.6" stroke="url(#mg-wg-radio)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
+          <line class="mg-wave mg-wave-radio" x1="429.7" y1="337.7" x2="480.6" y2="388.6" stroke="url(#mg-wg-radio-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
+          <line class="mg-wave mg-wave-voice" x1="400.0" y1="350.0" x2="400.0" y2="422.0" stroke="url(#mg-wg-voice)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
+          <line class="mg-wave mg-wave-voice" x1="400.0" y1="350.0" x2="400.0" y2="422.0" stroke="url(#mg-wg-voice-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
+          <line class="mg-wave mg-wave-rb" x1="370.3" y1="337.7" x2="319.4" y2="388.6" stroke="url(#mg-wg-rb)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
+          <line class="mg-wave mg-wave-rb" x1="370.3" y1="337.7" x2="319.4" y2="388.6" stroke="url(#mg-wg-rb-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
+          <line class="mg-wave mg-wave-nn" x1="358.0" y1="308.0" x2="286.0" y2="308.0" stroke="url(#mg-wg-nn)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
+          <line class="mg-wave mg-wave-nn" x1="358.0" y1="308.0" x2="286.0" y2="308.0" stroke="url(#mg-wg-nn-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
+          <line class="mg-wave mg-wave-rns" x1="370.3" y1="278.3" x2="319.4" y2="227.4" stroke="url(#mg-wg-rns)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
+          <line class="mg-wave mg-wave-rns" x1="370.3" y1="278.3" x2="319.4" y2="227.4" stroke="url(#mg-wg-rns-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
 
-          <!-- Protocol labels (Nomad short so it clears the hub) -->
-          <text x="364.0" y="138.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--am)" text-anchor="middle">LoRa</text>
-          <text x="428.0" y="164.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--purple)" text-anchor="middle">MQTT</text>
-          <text x="450.0" y="232.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--gr)" text-anchor="middle">I2P</text>
-          <text x="428.0" y="318.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--pink)" text-anchor="middle">Radio</text>
-          <text x="364.0" y="340.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--teal)" text-anchor="middle">Voice</text>
-          <text x="272.0" y="318.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--sky)" text-anchor="middle">Browser</text>
-          <text x="250.0" y="232.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--indigo)" text-anchor="middle">Nomad</text>
-          <text x="272.0" y="164.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--bl)" text-anchor="middle">TCP</text>
+          <!-- Protocol labels -->
+          <text x="413.0" y="230.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--am)" text-anchor="middle">LoRa</text>
+          <text x="464.3" y="262.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--purple)" text-anchor="middle">MQTT</text>
+          <text x="478.0" y="321.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--gr)" text-anchor="middle">I2P</text>
+          <text x="446.0" y="372.3" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--pink)" text-anchor="middle">Radio</text>
+          <text x="387.0" y="386.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--teal)" text-anchor="middle">Voice</text>
+          <text x="335.7" y="354.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--sky)" text-anchor="middle">Browser</text>
+          <text x="322.0" y="295.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--indigo)" text-anchor="middle">Nomadnet</text>
+          <text x="354.0" y="243.7" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--bl)" text-anchor="middle">TCP</text>
 
           <g class="mg-nc" id="mg-n-hub">
-            <circle cx="350" cy="240" r="40" fill="none" stroke="var(--teal)" stroke-width="0.5" style="animation:mg-ring-hub 2s ease-out infinite"/>
-            <circle cx="350" cy="240" r="34" fill="var(--s3)" stroke="var(--teal)" stroke-width="2.5"/>
-            <text x="350" y="236" font-family="'JetBrains Mono',monospace" font-size="15" font-weight="700" fill="var(--teal)" text-anchor="middle">GW</text>
-            <text x="350" y="252" font-family="'JetBrains Mono',monospace" font-size="8.5" fill="var(--mu)" text-anchor="middle">NOEMA</text>
-            <text x="350" y="198" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--tx)" text-anchor="middle">RNSGate</text>
-            <text x="350" y="278" font-family="'JetBrains Mono',monospace" font-size="9.5" font-weight="700" fill="var(--teal)" text-anchor="middle" id="mg-hub-status">● active</text>
+            <circle cx="400.0" cy="308.0" r="40" fill="none" stroke="var(--teal)" stroke-width="0.5" style="animation:mg-ring-hub 2s ease-out infinite"/>
+            <circle cx="400.0" cy="308.0" r="34" fill="var(--s3)" stroke="var(--teal)" stroke-width="2.5"/>
+            <text x="400.0" y="304.0" font-family="'JetBrains Mono',monospace" font-size="15" font-weight="700" fill="var(--teal)" text-anchor="middle">GW</text>
+            <text x="400.0" y="320.0" font-family="'JetBrains Mono',monospace" font-size="8.5" fill="var(--mu)" text-anchor="middle">NOEMA</text>
+            <text x="414.0" y="262.0" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--tx)" text-anchor="start">RNSGate</text>
+            <text x="414.0" y="362.0" font-family="'JetBrains Mono',monospace" font-size="9.5" font-weight="700" fill="var(--teal)" text-anchor="start" id="mg-hub-status">● active</text>
           </g>
 
           <g class="mg-nc" id="mg-n-rnode">
-            <circle cx="350.0" cy="72.0" r="26" fill="none" stroke="var(--am)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.4s"/>
-            <circle cx="350.0" cy="72.0" r="22" fill="var(--s3)" stroke="var(--am)" stroke-width="2"/>
-            <text x="350.0" y="77.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--am)" text-anchor="middle">RN</text>
-            <text x="350.0" y="30.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">RNode</text>
-            <text x="350.0" y="44.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--am)" text-anchor="middle" id="mg-rnode-sub">LoRa 869 MHz</text>
+            <circle cx="400.0" cy="166.0" r="26" fill="none" stroke="var(--am)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.4s"/>
+            <circle cx="400.0" cy="166.0" r="22" fill="var(--s3)" stroke="var(--am)" stroke-width="2"/>
+            <text x="400.0" y="171.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--am)" text-anchor="middle">RN</text>
+            <text x="400.0" y="120.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">RNode</text>
+            <text x="400.0" y="134.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--am)" text-anchor="middle" id="mg-rnode-sub">LoRa 869 MHz</text>
           </g>
           <g class="mg-nc" id="mg-n-mqtt">
-            <circle cx="468.8" cy="121.2" r="26" fill="none" stroke="var(--purple)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
-            <circle cx="468.8" cy="121.2" r="22" fill="var(--s3)" stroke="var(--purple)" stroke-width="2"/>
-            <text x="468.8" y="126.2" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--purple)" text-anchor="middle">MQ</text>
-            <text x="468.8" y="79.2" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">MQTT</text>
-            <text x="468.8" y="93.2" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--purple)" text-anchor="middle" id="mg-mqtt-status">broker · —</text>
+            <circle cx="500.4" cy="207.6" r="26" fill="none" stroke="var(--purple)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
+            <circle cx="500.4" cy="207.6" r="22" fill="var(--s3)" stroke="var(--purple)" stroke-width="2"/>
+            <text x="500.4" y="212.6" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--purple)" text-anchor="middle">MQ</text>
+            <text x="530.4" y="202.6" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">MQTT</text>
+            <text x="530.4" y="216.6" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--purple)" text-anchor="start" id="mg-mqtt-status">broker · —</text>
           </g>
           <g class="mg-nc" id="mg-n-i2p">
-            <circle cx="518.0" cy="240.0" r="26" fill="none" stroke="var(--gr)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.6s"/>
-            <circle cx="518.0" cy="240.0" r="22" fill="var(--s3)" stroke="var(--gr)" stroke-width="2"/>
-            <text x="518.0" y="245.0" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--gr)" text-anchor="middle">I2P</text>
-            <text x="548.0" y="234.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">I2P</text>
-            <text x="548.0" y="250.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--gr)" text-anchor="start" id="mg-i2p-status">i2pd · —</text>
+            <circle cx="542.0" cy="308.0" r="26" fill="none" stroke="var(--gr)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.6s"/>
+            <circle cx="542.0" cy="308.0" r="22" fill="var(--s3)" stroke="var(--gr)" stroke-width="2"/>
+            <text x="542.0" y="313.0" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--gr)" text-anchor="middle">I2P</text>
+            <text x="572.0" y="303.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">I2P</text>
+            <text x="572.0" y="317.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--gr)" text-anchor="start" id="mg-i2p-status">i2pd · —</text>
           </g>
           <g class="mg-nc" id="mg-n-radio">
-            <circle cx="468.8" cy="358.8" r="26" fill="none" stroke="var(--pink)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.65s"/>
-            <circle cx="468.8" cy="358.8" r="22" fill="var(--s3)" stroke="var(--pink)" stroke-width="2"/>
-            <text x="468.8" y="363.8" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--pink)" text-anchor="middle">RD</text>
-            <text x="496.8" y="352.8" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">Radio</text>
-            <text x="496.8" y="368.8" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--pink)" text-anchor="start" id="mg-radio-status">noema-radio · —</text>
+            <circle cx="500.4" cy="408.4" r="26" fill="none" stroke="var(--pink)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.65s"/>
+            <circle cx="500.4" cy="408.4" r="22" fill="var(--s3)" stroke="var(--pink)" stroke-width="2"/>
+            <text x="500.4" y="413.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--pink)" text-anchor="middle">RD</text>
+            <text x="530.4" y="403.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">Radio</text>
+            <text x="530.4" y="417.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--pink)" text-anchor="start" id="mg-radio-status">noema-radio · —</text>
           </g>
           <g class="mg-nc" id="mg-n-voice">
-            <circle cx="350.0" cy="408.0" r="26" fill="none" stroke="var(--teal)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.7s"/>
-            <circle cx="350.0" cy="408.0" r="22" fill="var(--s3)" stroke="var(--teal)" stroke-width="2"/>
-            <text x="350.0" y="413.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--teal)" text-anchor="middle">VO</text>
-            <text x="350.0" y="446.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">Voice</text>
-            <text x="350.0" y="460.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--teal)" text-anchor="middle" id="mg-voice-status">noema-voice · —</text>
+            <circle cx="400.0" cy="450.0" r="26" fill="none" stroke="var(--teal)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.7s"/>
+            <circle cx="400.0" cy="450.0" r="22" fill="var(--s3)" stroke="var(--teal)" stroke-width="2"/>
+            <text x="400.0" y="455.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--teal)" text-anchor="middle">VO</text>
+            <text x="400.0" y="490.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">Voice</text>
+            <text x="400.0" y="504.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--teal)" text-anchor="middle" id="mg-voice-status">noema-voice · —</text>
           </g>
           <g class="mg-nc" id="mg-n-rb">
-            <circle cx="231.2" cy="358.8" r="26" fill="none" stroke="var(--sky)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.8s"/>
-            <circle cx="231.2" cy="358.8" r="22" fill="var(--s3)" stroke="var(--sky)" stroke-width="2"/>
-            <text x="231.2" y="363.8" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--sky)" text-anchor="middle">RB</text>
-            <text x="231.2" y="396.8" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">rBrowser</text>
-            <text x="231.2" y="410.8" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--sky)" text-anchor="middle" id="mg-rb-status">rbrowser · —</text>
+            <circle cx="299.6" cy="408.4" r="26" fill="none" stroke="var(--sky)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.8s"/>
+            <circle cx="299.6" cy="408.4" r="22" fill="var(--s3)" stroke="var(--sky)" stroke-width="2"/>
+            <text x="299.6" y="413.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--sky)" text-anchor="middle">RB</text>
+            <text x="269.6" y="403.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">rBrowser</text>
+            <text x="269.6" y="417.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--sky)" text-anchor="end" id="mg-rb-status">rbrowser · —</text>
           </g>
           <g class="mg-nc" id="mg-n-nn">
-            <circle cx="182.0" cy="240.0" r="26" fill="none" stroke="var(--indigo)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.4s"/>
-            <circle cx="182.0" cy="240.0" r="22" fill="var(--s3)" stroke="var(--indigo)" stroke-width="2"/>
-            <text x="182.0" y="245.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--indigo)" text-anchor="middle">NN</text>
-            <text x="150.0" y="234.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">Nomadnet</text>
-            <text x="150.0" y="250.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--indigo)" text-anchor="end" id="mg-nn-status">nomadnet · —</text>
+            <circle cx="258.0" cy="308.0" r="26" fill="none" stroke="var(--indigo)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.4s"/>
+            <circle cx="258.0" cy="308.0" r="22" fill="var(--s3)" stroke="var(--indigo)" stroke-width="2"/>
+            <text x="258.0" y="313.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--indigo)" text-anchor="middle">NN</text>
+            <text x="228.0" y="303.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">Nomadnet</text>
+            <text x="228.0" y="317.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--indigo)" text-anchor="end" id="mg-nn-status">nomadnet · —</text>
           </g>
           <g class="mg-nc" id="mg-n-rns">
-            <circle cx="231.2" cy="121.2" r="26" fill="none" stroke="var(--bl)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
-            <circle cx="231.2" cy="121.2" r="22" fill="var(--s3)" stroke="var(--bl)" stroke-width="2"/>
-            <text x="231.2" y="126.2" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--bl)" text-anchor="middle">NET</text>
-            <text x="231.2" y="79.2" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">Internet</text>
-            <text x="231.2" y="93.2" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--bl)" text-anchor="middle" id="mg-rns-status">TCP · prop nodes</text>
+            <circle cx="299.6" cy="207.6" r="26" fill="none" stroke="var(--bl)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
+            <circle cx="299.6" cy="207.6" r="22" fill="var(--s3)" stroke="var(--bl)" stroke-width="2"/>
+            <text x="299.6" y="212.6" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--bl)" text-anchor="middle">NET</text>
+            <text x="269.6" y="202.6" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">Internet</text>
+            <text x="269.6" y="216.6" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--bl)" text-anchor="end" id="mg-rns-status">TCP · prop nodes</text>
           </g>
         </svg>
         </div>
@@ -1517,16 +1793,16 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
         <!-- System Log -->
         <div style="display:flex;flex-direction:column;min-height:0;min-width:0">
           <div class="log-toolbar" style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-            <select id="log-unit" onchange="loadLogs()" style="background:var(--s2);border:1px solid var(--bd);border-radius:12px;color:var(--tx);padding:4px 8px;font-family:var(--fn);font-size:12px">
-              <option value="dashboard">dashboard</option>
-              <option value="noema_lxmf_bridge">noema_lxmf_bridge</option>
-              <option value="nomadnet">nomadnet</option>
-              <option value="rbrowser">rbrowser</option>
-              <option value="wardrive_bot">wardrive_bot</option>
-              <option value="wardrive_map">wardrive_map</option>
-              <option value="noema-voice">noema-voice</option>
-              <option value="noema-radio">noema-radio</option>
-            </select>
+            <div id="log-unit" class="log-units" data-value="dashboard">
+              <button type="button" class="on" data-unit="dashboard">dashboard</button>
+              <button type="button" data-unit="noema_lxmf_bridge">noema_lxmf_bridge</button>
+              <button type="button" data-unit="nomadnet">nomadnet</button>
+              <button type="button" data-unit="rbrowser">rbrowser</button>
+              <button type="button" data-unit="wardrive_bot">wardrive_bot</button>
+              <button type="button" data-unit="wardrive_map">wardrive_map</button>
+              <button type="button" data-unit="noema-voice">noema-voice</button>
+              <button type="button" data-unit="noema-radio">noema-radio</button>
+            </div>
             <button class="sys-btn" onclick="loadLogs()" data-i18n="btn_log_refresh">↻ Refresh</button>
             <label style="font-size:11px;color:var(--mu);display:flex;align-items:center;gap:4px">
               <input type="checkbox" id="log-auto" onchange="toggleLogAuto()"> <span data-i18n="txt_auto">Auto</span>
@@ -1569,7 +1845,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           <button type="button" class="sys-btn rd" onclick="voiceDialinReject()" data-i18n="btn_voice_call_reject">REJECT</button>
         </div>
       </div>
-      <div id="voice-local-box" style="display:none;margin-bottom:14px;padding:10px 12px;border:1px solid rgba(56,189,248,.35);border-radius:12px;background:rgba(56,189,248,.08)">
+      <div id="voice-local-box" style="display:none;margin-bottom:14px;padding:10px 12px;border:1px solid rgba(61,173,220,.35);border-radius:12px;background:rgba(61,173,220,.08)">
         <div style="font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.04em;margin-bottom:4px" id="voice-local-title" data-i18n="txt_voice_local_on">IN A ROOM</div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
           <div style="min-width:0">
@@ -1591,14 +1867,14 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               <div style="font-size:13px;color:var(--tx);margin-bottom:8px;line-height:1.45" data-i18n="txt_voice_host_how">You host. Copy this hash and send it to others. Then open a room with Talk Here and speak on the headset.</div>
               <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_voice_room_addr">Hash to share</div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-                <b id="voice-addr" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all;user-select:all" onclick="voiceCopyAddr()">—</b>
+                <b id="voice-addr" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyAddr()">—</b>
                 <button type="button" class="sys-btn" onclick="voiceCopyAddr()" data-i18n="btn_voice_copy_join">COPY</button>
               </div>
               <div style="padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)">
                 <div style="font-size:13px;font-weight:700;color:var(--tx);margin-bottom:4px">📞 <span data-i18n="txt_voice_dialin">Voice dial-in</span></div>
                 <div style="font-size:11px;color:var(--mu);margin-bottom:8px;line-height:1.4" data-i18n="txt_addr_voice_dialin_desc">Phone / rnphone dial-in number. Callers land in the Talk room.</div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                  <b id="voice-dialin" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all;user-select:all" onclick="voiceCopyDialin()">—</b>
+                  <b id="voice-dialin" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="voiceCopyDialin()">—</b>
                   <button type="button" class="sys-btn" onclick="voiceCopyDialin()" data-i18n="btn_copy">COPY</button>
                 </div>
               </div>
@@ -1646,7 +1922,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               </div>
               <div style="font-size:11px;color:var(--mu);margin-bottom:4px" data-i18n="txt_radio_call_id">Call ID</div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-                <b id="radio-call-id" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all;user-select:all" onclick="radioCopyCall()">—</b>
+                <b id="radio-call-id" style="color:var(--teal);cursor:pointer;font-family:var(--mono);font-size:12px;word-break:break-all" onclick="radioCopyCall()">—</b>
                 <button type="button" class="sys-btn" onclick="radioCopyCall()" data-i18n="btn_copy">COPY</button>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
@@ -1679,7 +1955,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           <div class="voice-card" id="voice-bt-box" data-bt-ui="5">
             <div class="voice-card-head" data-i18n="sec_voice_bt">Bluetooth headset</div>
             <div class="voice-card-body">
-              <div id="voice-bt-link" style="display:none;margin-bottom:12px;padding:12px;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(56,189,248,.08)">
+              <div id="voice-bt-link" style="display:none;margin-bottom:12px;padding:12px;border:1px solid rgba(61,173,220,.35);border-radius:10px;background:rgba(61,173,220,.08)">
                 <div style="font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.04em;margin-bottom:6px" id="voice-bt-link-state" data-i18n="txt_voice_bt_connected">CONNECTED</div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
                   <div style="min-width:0">
@@ -1688,7 +1964,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
                   </div>
                   <button type="button" id="voice-bt-unpair-btn" class="sys-btn rd" onclick="voiceBtUnpair()" data-i18n="btn_bt_unpair">FORGET</button>
                 </div>
-                <div id="voice-audio-box" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(56,189,248,.25)">
+                <div id="voice-audio-box" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(61,173,220,.25)">
                   <div style="font-size:12px;font-weight:700;color:var(--tx);margin-bottom:8px" data-i18n="txt_voice_volume">Listen volume</div>
                   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                     <input type="range" id="voice-vol" min="0" max="150" value="100" style="flex:1;min-width:140px" oninput="voiceVolPreview(this.value)" onchange="voiceVolSet(this.value)">
@@ -2033,11 +2309,11 @@ cd ~/dxlAPRS/src && make lorarx
 sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
       </div>
 
-      <div id="sdr-waterfall-view" style="background:linear-gradient(180deg,rgba(56,189,248,.05),rgba(6,10,26,.35)),var(--s1);border:1px solid var(--bd);border-radius:12px;padding:10px;min-height:0;flex:1;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px rgba(56,189,248,.04)">
+      <div id="sdr-waterfall-view" style="background:linear-gradient(180deg,rgba(61,173,220,.05),rgba(6,10,26,.35)),var(--s1);border:1px solid var(--bd);border-radius:12px;padding:10px;min-height:0;flex:1;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px rgba(61,173,220,.04)">
         <div style="position:relative;flex:1;min-height:220px;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.45)">
           <canvas id="sdr-waterfall" style="width:100%;height:100%;display:block;border-radius:8px"></canvas>
         </div>
-        <div style="position:relative;height:78px;margin-top:8px;border-radius:8px;overflow:hidden;background:rgba(6,10,26,.35);border:1px solid rgba(56,189,248,.10)">
+        <div style="position:relative;height:78px;margin-top:8px;border-radius:8px;overflow:hidden;background:rgba(6,10,26,.35);border:1px solid rgba(61,173,220,.10)">
           <canvas id="sdr-linechart" style="width:100%;height:100%;display:block"></canvas>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--mu);font-family:var(--mono);margin-top:4px">
@@ -2763,7 +3039,6 @@ const I18N = {
     btn_voice_create: "CREATE ROOM", btn_bt_find: "FIND HEADSET", btn_bt_scan: "FIND HEADSET", btn_bt_unpair: "FORGET",
     toast_voice_room_created: "Room created — voice server restarted", toast_voice_room_deleted: "Room deleted",
     toast_copied: "Copied",
-    txt_select_to_copy: "Select the text below and copy on the phone",
     nav_chat: "Chat", nav_logs: "Logs", nav_system: "System", nav_wardrive: "Wardrive map", wardrive_map_hint: "coverage points received by this gateway", wardrive_beacon_label: "Beacon hash", wardrive_beacon_ph: "paste from the phone", wardrive_beacon_apply: "Show", wardrive_beacon_clear: "All",
     wardrive_db_clear: "Clear DB", wardrive_db_clear_confirm: "Delete all coverage points from the wardrive database on this gateway?", wardrive_db_clear_done: "Deleted {n} points",
     nav_group_network: "Network", nav_group_monitoring: "Monitoring",
@@ -2795,7 +3070,7 @@ const I18N = {
     txt_rate_limit: "Rate limit (msgs/min)",
     txt_cooldown: "Cooldown (sec)",
     sec_bridge_access: "Bridge Access Control", sec_chat_access: "Chat Access Control",
-    sys_tab_ops: "Operations", sys_tab_access: "Chat & Access", sys_tab_globe: "Globe", sec_svc_addr: "Services & addresses",
+    sys_tab_ops: "Operations", sys_tab_access: "Chat & Access", sys_tab_globe: "Globe", sys_tab_versions: "Versions / Support", sys_tab_telegram: "Telegram / Globe", sec_svc_addr: "Services & addresses",
     sec_telegram: "Telegram Notifications",
     sec_support: "Support / error report",
     txt_support_hint: "Collects service logs, versions and redacted configs (no identities, no passwords) into a zip you can download and share yourself.",
@@ -3096,7 +3371,6 @@ const I18N = {
     btn_voice_create: "СОЗДАТЬ КОМНАТУ", btn_bt_find: "НАЙТИ ГАРНИТУРУ", btn_bt_scan: "НАЙТИ ГАРНИТУРУ", btn_bt_unpair: "ЗАБЫТЬ",
     toast_voice_room_created: "Комната создана — голосовой сервер перезапущен", toast_voice_room_deleted: "Комната удалена",
     toast_copied: "Скопировано",
-    txt_select_to_copy: "Выделите текст ниже и скопируйте на телефоне",
     nav_chat: "Чат", nav_logs: "Логи", nav_system: "Система", nav_wardrive: "Карта wardrive", wardrive_map_hint: "точки покрытия, принятые этим шлюзом", wardrive_beacon_label: "Адрес маяка", wardrive_beacon_ph: "вставьте с телефона", wardrive_beacon_apply: "Показать", wardrive_beacon_clear: "Все",
     wardrive_db_clear: "Очистить БД", wardrive_db_clear_confirm: "Удалить все точки покрытия из базы wardrive на этом шлюзе?", wardrive_db_clear_done: "Удалено точек: {n}",
     sec_quick_commands: "Быстрые команды", sec_maintenance: "Обслуживание", sec_system: "Система",
@@ -3126,7 +3400,7 @@ const I18N = {
     txt_rate_limit: "Лимит (сообщ./мин)",
     txt_cooldown: "Пауза (сек)",
     sec_bridge_access: "Доступ к мосту", sec_chat_access: "Доступ к чату",
-    sys_tab_ops: "Операции", sys_tab_access: "Чат и Доступ", sys_tab_globe: "Глобус", sec_svc_addr: "Сервисы и адреса",
+    sys_tab_ops: "Операции", sys_tab_access: "Чат и Доступ", sys_tab_globe: "Глобус", sys_tab_versions: "Версии / поддержка", sys_tab_telegram: "Telegram / глобус", sec_svc_addr: "Сервисы и адреса",
     sec_telegram: "Уведомления Telegram",
     sec_support: "Поддержка / отчёт об ошибке",
     txt_support_hint: "Собирает логи сервисов, версии и конфиги без секретов (без ключей и паролей) в zip — скачайте и передайте сами, как удобно.",
@@ -3395,12 +3669,20 @@ function toggleLang(){ setTimeout(_syncPageTitle,0); setTimeout(()=>{try{diagRen
 
 // Clock — follow UI language (not a hardcoded locale)
 function _uiLocale(){ return (localStorage.getItem("noema-lang")||"en")==="ru" ? "ru-RU" : "en-GB"; }
-setInterval(()=>{
+var _frameDate="";
+function _tickClock(){
   const n=new Date(), loc=_uiLocale();
-  document.getElementById("clock-lbl").textContent=
-    n.toLocaleDateString(loc,{weekday:"short",day:"numeric",month:"short"})+" · "+
-    n.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
-},1000);
+  var hm=n.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+  var date=n.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  var fc=document.getElementById("frame-clock");
+  if(fc) fc.textContent=date+"  ·  "+hm;
+  if(date!==_frameDate){
+    _frameDate=date;
+    if(window._redrawFrame) window._redrawFrame();
+  }
+}
+_tickClock();
+setInterval(_tickClock,1000);
 
 // System
 async function loadSystem(){
@@ -4041,7 +4323,7 @@ async function loadRns(){
 // Logs
 let _logAutoTimer = null;
 async function loadLogs(){
-  const unit=document.getElementById("log-unit").value;
+  const unit=document.getElementById("log-unit").dataset.value;
   try{
     const r=await fetch(API+"/api/logs/"+unit);
     const lines=await r.json();
@@ -4050,6 +4332,14 @@ async function loadLogs(){
     box.scrollTop=box.scrollHeight;
   }catch(e){}
 }
+document.getElementById("log-unit").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  const root = document.getElementById("log-unit");
+  root.dataset.value = b.dataset.unit;
+  root.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  loadLogs();
+});
 function clearLogView(){
   document.getElementById("log-box").innerHTML="";
 }
@@ -4195,40 +4485,15 @@ async function loadNodesMonitor(){
     </div>`).join("")||"—";
 }
 
-// QR (LXMF only) + clipboard fallback for Mirror without shared Mac clipboard
+// QR
 function showQR(){
   const addr=document.getElementById("lxmf-addr-lbl").textContent;
-  if(!addr || addr==="—")return;
+  if(addr==="—")return;
   const url=`https://lxmf.reticulum.io/?addr=${addr}`;
   const modal=document.getElementById("qr-modal");
   modal.style.display="flex";
   document.getElementById("qr-addr").textContent=addr;
   document.getElementById("qr-box").innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}" style="width:200px;height:200px;border-radius:12px">`;
-}
-function copyText(text, okMsg){
-  const a = String(text || "").trim();
-  if(!a || a==="—") return;
-  const done = ()=>toast(okMsg || t("toast_copied"));
-  const fail = ()=>{
-    // Last resort without shared clipboard: select on-screen text
-    try{
-      const sel = window.getSelection && window.getSelection();
-      const range = document.createRange();
-      const node = document.createElement("div");
-      node.textContent = a;
-      node.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:10000;padding:12px;background:#0b1220;color:var(--teal);font:14px var(--mono);word-break:break-all;border:1px solid var(--bd);border-radius:12px";
-      document.body.appendChild(node);
-      range.selectNodeContents(node);
-      sel.removeAllRanges(); sel.addRange(range);
-      toast(t("txt_select_to_copy"), false);
-      setTimeout(()=>{ try{ document.body.removeChild(node); }catch(e){} }, 8000);
-    }catch(e){ toast(String(e.message||e), false); }
-  };
-  if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(a).then(done).catch(()=>fallbackCopy(a, done, fail));
-  } else {
-    fallbackCopy(a, done, fail);
-  }
 }
 
 // Addresses
@@ -4255,16 +4520,12 @@ function copyGroupAddr(){
     fallbackCopy(addr, doCopy);
   }
 }
-function fallbackCopy(text, cb, failCb){
+function fallbackCopy(text, cb){
   const ta=document.createElement("textarea");
   ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
-  document.body.appendChild(ta); ta.focus(); ta.select();
-  let ok=false;
-  try{ ok = document.execCommand("copy"); }catch(e){ ok=false; }
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); cb&&cb(); }catch(e){}
   document.body.removeChild(ta);
-  if(ok) cb&&cb();
-  else if(failCb) failCb();
-  else cb&&cb();
 }
 
 function refreshAll(){
@@ -5791,7 +6052,7 @@ function sdrPaintReceiverBadge(d){
     badge.textContent = busy ? t("txt_sdr_rx_busy") : t("txt_sdr_rx_ok");
     badge.className = "badge active";
     badge.style.color = "var(--gr)";
-    badge.style.borderColor = "rgba(56,189,248,.35)";
+    badge.style.borderColor = "rgba(61,173,220,.35)";
   } else {
     badge.textContent = t("txt_sdr_rx_missing");
     badge.className = "badge";
@@ -6471,7 +6732,7 @@ function sdrDraw(){
       lctx.setTransform(dpr,0,0,dpr,0,0);
       lctx.clearRect(0,0,rectW2,rectH2);
       // subtle grid in Noema cyan
-      lctx.strokeStyle = "rgba(56,189,248,.10)";
+      lctx.strokeStyle = "rgba(61,173,220,.10)";
       lctx.lineWidth = 1;
       for(let g=1; g<4; g++){
         const gy = (rectH2/4)*g;
@@ -6490,7 +6751,7 @@ function sdrDraw(){
       });
       if(pts.length){
         const fill = lctx.createLinearGradient(0,0,0,rectH2);
-        fill.addColorStop(0, "rgba(56,189,248,.35)");
+        fill.addColorStop(0, "rgba(61,173,220,.35)");
         fill.addColorStop(0.55, "rgba(0,174,255,.12)");
         fill.addColorStop(1, "rgba(6,10,26,0)");
         lctx.beginPath();
@@ -6514,7 +6775,7 @@ function sdrDraw(){
         lctx.arc(px, py, 3.2, 0, Math.PI*2);
         lctx.fillStyle = "#eaf9ff";
         lctx.fill();
-        lctx.strokeStyle = "rgba(56,189,248,.9)";
+        lctx.strokeStyle = "rgba(61,173,220,.9)";
         lctx.lineWidth = 1;
         lctx.stroke();
       }
@@ -6655,7 +6916,7 @@ function selectRnode(idx){
   if(cpuTempVal !== null) {
     const pct = Math.min(cpuTempVal / 120 * 100, 100);
     const col = cpuTempVal >= 70 ? "#eaf9ff" : cpuTempVal >= 55 ? "#a9dcf0" : "#1074b9";
-    extraBars.push(`<div style="background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;min-width:130px">
+    extraBars.push(`<div class="rnode-chip" style="background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;min-width:130px">
       <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">
         <span style="font-size:11px">🌡</span>
         <span style="font-size:9px;color:var(--mu);letter-spacing:.07em;text-transform:uppercase">CPU Temp</span>
@@ -6667,7 +6928,7 @@ function selectRnode(idx){
   if(batteryVal !== null) {
     const col = batteryVal <= 20 ? "#eaf9ff" : batteryVal <= 40 ? "#a9dcf0" : "#1074b9";
     const icon = isCharging ? "🔌" : "🔋";
-    extraBars.push(`<div style="background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;min-width:130px">
+    extraBars.push(`<div class="rnode-chip" style="background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;min-width:130px">
       <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">
         <span style="font-size:11px">${icon}</span>
         <span style="font-size:9px;color:var(--mu);letter-spacing:.07em;text-transform:uppercase">Battery</span>
@@ -6678,13 +6939,13 @@ function selectRnode(idx){
   }
 
   if(metricsEl) metricsEl.innerHTML =
-    `<div style="display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;flex-shrink:0">
+    `<div class="rnode-chip" style="display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--s2);border:1px solid var(--bd);border-radius:10px;flex-shrink:0">
       <div style="width:8px;height:8px;border-radius:50%;background:${isUp?"#4aabde":"#eaf9ff"};flex-shrink:0"></div>
       <span style="font-size:12px;font-weight:700;color:var(--tx);white-space:nowrap">${esc(rnode.name.replace("RNodeInterface[","").replace("]",""))}</span>
       <span style="font-size:10px;color:${isUp?"var(--gr)":"var(--rd)"}">${isUp?"online":"offline"}</span>
     </div>` +
     metrics.map(m=>`
-    <div style="background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;min-width:100px">
+    <div class="rnode-chip" style="background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:5px 10px;display:flex;flex-direction:column;justify-content:center;min-width:100px">
       <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">
         <span style="font-size:11px">${m.icon}</span>
         <span style="font-size:9px;color:var(--mu);letter-spacing:.07em;text-transform:uppercase">${esc(m.label)}</span>
@@ -7246,7 +7507,7 @@ function _renderDartboard(nodes) {
       const y = Math.sin(angle) * rj;
       const color = _nodeTypeColor[n.app_type] || 'var(--mu)';
       const colorHex = {
-        LXMF: '#6fb4e0', Nomadnet: '#38bdf8',
+        LXMF: '#6fb4e0', Nomadnet: '#3daddc',
         PropNode: '#a9dcf0', RNS: '#6b7280'
       }[n.app_type] || '#6b7280';
 
@@ -7412,7 +7673,7 @@ document.addEventListener('keydown', e => {
 function _setLoraBtnVisual(on){
   const btn = document.getElementById('nodes-lora-toggle');
   if(!btn) return;
-  btn.style.background = on ? 'rgba(56,189,248,.18)' : '';
+  btn.style.background = on ? 'rgba(61,173,220,.18)' : '';
   btn.style.borderColor = on ? 'var(--teal)' : '';
   btn.style.boxShadow = on ? 'var(--glow)' : '';
 }
@@ -7446,7 +7707,7 @@ function setHopFilter(key, btn){
 }
 function toggleTcpFilter(btn){
   _tcpOnly = !_tcpOnly;
-  btn.style.background = _tcpOnly ? 'rgba(56,189,248,.18)' : '';
+  btn.style.background = _tcpOnly ? 'rgba(61,173,220,.18)' : '';
   btn.style.borderColor = _tcpOnly ? 'var(--bl)' : '';
   btn.style.boxShadow = _tcpOnly ? 'var(--glow)' : '';
   _renderNodesTable();
@@ -7901,9 +8162,9 @@ fetch(API+"/api/chat/contacts").then(r=>r.json()).then(async d=>{
     N.forEach(n=>{n.x+=n.vx;n.y+=n.vy;n.p+=.02;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;});
     for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){
       const dx=N[i].x-N[j].x,dy=N[i].y-N[j].y,d=Math.sqrt(dx*dx+dy*dy);
-      if(d<150){ctx.beginPath();ctx.strokeStyle=`rgba(56,189,248,${(1-d/150)*.14})`;ctx.lineWidth=.8;ctx.moveTo(N[i].x,N[i].y);ctx.lineTo(N[j].x,N[j].y);ctx.stroke();}
+      if(d<150){ctx.beginPath();ctx.strokeStyle=`rgba(61,173,220,${(1-d/150)*.32})`;ctx.lineWidth=.8;ctx.moveTo(N[i].x,N[i].y);ctx.lineTo(N[j].x,N[j].y);ctx.stroke();}
     }
-    N.forEach(n=>{const a=(Math.sin(n.p)*.5+.5)*.35+.1;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.28);ctx.fillStyle=`rgba(56,189,248,${a})`;ctx.fill();});
+    N.forEach(n=>{const a=(Math.sin(n.p)*.5+.5)*.45+.2;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.28);ctx.fillStyle=`rgba(61,173,220,${a})`;ctx.fill();});
     requestAnimationFrame(draw);
   }
   window.addEventListener('resize',()=>{resize();init();draw();});
@@ -8611,13 +8872,13 @@ async function _rnsIfacesLoad() {
           <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
             <!-- power -->
             <button title="${enabled?"Disable":"Enable"}" onclick="event.stopPropagation();_rnsToggleIface(${i})"
-              style="width:var(--ctl-h);height:var(--ctl-h);border-radius:6px;border:1px solid ${enabled?"rgba(56,189,248,.4)":"var(--bd)"};background:${enabled?"rgba(56,189,248,.12)":"transparent"};color:${enabled?"var(--gr)":"var(--off)"};cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0"
-              onmouseenter="this.style.borderColor='var(--bd-hi)'" onmouseleave="this.style.borderColor='${enabled?"rgba(56,189,248,.4)":"var(--bd)"}'">
+              style="width:var(--ctl-h);height:var(--ctl-h);border-radius:6px;border:1px solid ${enabled?"rgba(61,173,220,.4)":"var(--bd)"};background:${enabled?"rgba(61,173,220,.12)":"transparent"};color:${enabled?"var(--gr)":"var(--off)"};cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0"
+              onmouseenter="this.style.borderColor='var(--bd-hi)'" onmouseleave="this.style.borderColor='${enabled?"rgba(61,173,220,.4)":"var(--bd)"}'">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
             </button>
             <!-- edit -->
             <button title="Edit" onclick="event.stopPropagation();_rnsIfaceToggleExpand(${i})"
-              style="width:var(--ctl-h);height:var(--ctl-h);border-radius:6px;border:1px solid ${isEditing?"var(--bd-hi)":"var(--bd)"};background:${isEditing?"rgba(56,189,248,.12)":"var(--s2)"};color:${isEditing?"var(--teal)":"var(--mu)"};cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s"
+              style="width:var(--ctl-h);height:var(--ctl-h);border-radius:6px;border:1px solid ${isEditing?"var(--bd-hi)":"var(--bd)"};background:${isEditing?"rgba(61,173,220,.12)":"var(--s2)"};color:${isEditing?"var(--teal)":"var(--mu)"};cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s"
               onmouseenter="this.style.borderColor='var(--bd-hi)';this.style.color='var(--teal)'" onmouseleave="this.style.borderColor='${isEditing?"var(--bd-hi)":"var(--bd)"}'">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
@@ -8772,32 +9033,50 @@ async function _rnsIfaceDelete(idx){
 <style>
 /* System page: tabs on top, in the same look as the tabs of the Configs page */
 #sys-shell{grid-template-columns:1fr!important;grid-template-rows:auto 1fr!important;background:none!important;border:none!important;border-radius:0!important;overflow:visible!important}
-#sys-sidebar{flex-direction:row!important;flex-wrap:wrap;overflow:visible!important;border-right:none!important;padding:0 0 12px!important;gap:4px!important}
+#sys-sidebar{flex-direction:row!important;flex-wrap:wrap;overflow:visible!important;border-right:none!important;padding:0 0 14px!important;gap:4px!important}
 #sys-sidebar>div{display:none}
 .sys-side-btn{display:block;width:auto;font-size:12px;padding:8px 15px;cursor:pointer;color:var(--mu);border-radius:var(--radius);border:1px solid var(--bd);background:var(--s2);font-weight:600;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;transition:.15s;white-space:nowrap}
 .sys-side-btn:hover{color:var(--tx);border-color:var(--mu)}
 .sys-side-btn.active{color:#070a13;background:var(--teal);border-color:var(--teal);font-weight:700;box-shadow:var(--glow)}
-#sys-content-area{padding:20px;overflow-y:auto;max-height:calc(100vh - 220px);background:var(--s1);border:1px solid var(--bd);border-radius:12px}
+#sys-frame{position:relative;background:var(--s1);border:1px solid var(--bd);border-radius:var(--radius);max-height:calc(100vh - 220px);min-height:0;display:flex;flex-direction:column}
+#sys-content-area{padding:20px;overflow-y:auto;max-height:none;background:transparent;border:none;border-radius:0}
+.sys-ops-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:8px 28px;align-items:start}
+.sys-ops-grid.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sys-ops-col .section-lbl{margin-bottom:8px}
+.sys-ops-col .section-lbl:not(:first-child){margin-top:4px}
+@media(max-width:900px){
+  .sys-ops-grid,.sys-ops-grid.even{grid-template-columns:1fr}
+  #panel-system,#sys-shell,#sys-frame,#sys-content-area{min-width:0;max-width:100%}
+  .main:has(#panel-system.active){padding-left:8px;padding-right:8px}
+  #sys-sidebar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;min-width:0}
+  .sys-side-btn{width:100%;min-width:0;height:auto;white-space:normal;padding:8px 6px;letter-spacing:.03em;line-height:1.25;text-align:center}
+  #sys-content-area{padding:12px}
+  #panel-system .sys-btn{white-space:normal;height:auto;max-width:100%;text-align:center}
+}
 @media(max-width:768px){
-  .sys-side-btn{flex:1 1 auto;text-align:center}
+  #sys-frame{max-height:none}
   #sys-content-area{max-height:none!important}
 }
 </style>
 <script>
 let _sysPanelBuilt = false;
 const _SYS_TABS = [
-  {id:'ops',     i18n:'sys_tab_ops',    label:'Operations'},
-  {id:'versions',i18n:'sec_versions',   label:'Versions', sep:true},
-  {id:'access',  i18n:'sys_tab_access', label:'Chat & Access'},
-  {id:'support', i18n:'sec_support',    label:'Support'},
-  {id:'telegram',i18n:'sec_telegram',   label:'Telegram'},
-  {id:'globe',   i18n:'sys_tab_globe',  label:'Globe'},
+  {id:'ops',     i18n:'sys_tab_ops',      label:'Operations'},
+  {id:'versions',i18n:'sys_tab_versions', label:'Versions / Support'},
+  {id:'access',  i18n:'sys_tab_access',   label:'Chat & Access'},
+  {id:'telegram',i18n:'sys_tab_telegram', label:'Telegram / Globe'},
 ];
-const _SYS_SEC_MAP = {ops:'sec_system',versions:'sec_versions',access:'sec_chat_settings',support:'sec_support',telegram:'sec_telegram'};
-// Merged sections mapping
+const _SYS_SEC_MAP = {ops:'sec_system',versions:'sec_versions',access:'sec_chat_settings',telegram:'sec_telegram'};
 const _SYS_MERGE = {
   ops: ['sec_quick_commands','sec_maintenance','sec_system','sec_backup_restore'],
+  versions: ['sec_versions','sec_support'],
   access: ['sec_chat_settings'],
+  telegram: ['sec_telegram','sec_globe'],
+};
+const _SYS_RIGHT = {
+  ops: ['sec_system','sec_backup_restore'],
+  versions: ['sec_support'],
+  telegram: ['sec_globe'],
 };
 
 function _initSysPanel() {
@@ -8829,8 +9108,10 @@ function _initSysPanel() {
       <div id="sys-sidebar" style="border-right:1px solid var(--bd);padding:8px 0;display:flex;flex-direction:column">
         ${_SYS_TABS.map((t,i)=>`${t.sep?'<div style="height:1px;background:var(--bd);margin:4px 8px"></div>':''}<button class="sys-side-btn${i===0?' active':''}" onclick="sysTab('${t.id}')" data-sys-tab="${t.id}"><span data-i18n="${t.i18n}">${t.label}</span></button>`).join('')}
       </div>
+      <div id="sys-frame">
       <div id="sys-content-area" style="padding:20px;overflow-y:auto">
         ${_SYS_TABS.map((t,i)=>`<div id="sys-tab-${t.id}" style="display:${i===0?'block':'none'}"></div>`).join('')}
+      </div>
       </div>
     </div>`;
 
@@ -8840,13 +9121,32 @@ function _initSysPanel() {
     if(!tab) return;
     const mergedKeys = _SYS_MERGE[t.id];
     if(mergedKeys) {
-      // Merged tab — append multiple sections
+      const rightList = _SYS_RIGHT[t.id];
+      if(rightList){
+        const grid = document.createElement('div');
+        grid.className = 'sys-ops-grid' + (t.id === 'ops' ? '' : ' even');
+        const left = document.createElement('div');
+        const right = document.createElement('div');
+        left.className = 'sys-ops-col';
+        right.className = 'sys-ops-col';
+        grid.append(left, right);
+        const rightKeys = new Set(rightList);
+        mergedKeys.forEach(i18nKey => {
+          const sec = sections[Object.keys(_SYS_SEC_MAP_FULL).find(k=>_SYS_SEC_MAP_FULL[k]===i18nKey)];
+          if(!sec) return;
+          const col = rightKeys.has(i18nKey) ? right : left;
+          col.appendChild(sec.label.cloneNode(true));
+          sec.nodes.forEach(n=>col.appendChild(n));
+        });
+        tab.appendChild(grid);
+      } else {
       mergedKeys.forEach(i18nKey => {
         const sec = sections[Object.keys(_SYS_SEC_MAP_FULL).find(k=>_SYS_SEC_MAP_FULL[k]===i18nKey)];
         if(!sec) return;
         tab.appendChild(sec.label.cloneNode(true));
         sec.nodes.forEach(n=>tab.appendChild(n));
       });
+      }
     } else {
       const sec = sections[t.id];
       if(!sec) return;
@@ -8907,12 +9207,12 @@ function nmToggleAnim(){
 const NM_PALS = {
   /* both palettes are single-tone with a wide brightness range: near-black ocean, mid-tone land, bright arcs, almost white gateway */
   green: { name: "green", sphereIn: "rgba(36,77,100,.78)", sphereOut: "rgba(2,4,10,.98)", sphereStroke: "rgba(109,215,255,.45)", grat: "rgba(109,215,255,.09)",
-    landFill: "rgba(56,189,248,.30)", landStroke: "rgba(109,215,255,.65)", up: "#6dd7ff", down: "#2b647a", unk: "#a6daf0", gateway: "#f2fcff", gwRing: "#6dd7ff",
+    landFill: "rgba(61,173,220,.30)", landStroke: "rgba(109,215,255,.65)", up: "#6dd7ff", down: "#2b647a", unk: "#a6daf0", gateway: "#f2fcff", gwRing: "#6dd7ff",
     pulse: "#ffffff", labelBg: "rgba(3,5,12,.92)", labelBorder: "#2c596b", labelSel: "#6dd7ff", labelText: "#e6f8ff" },
   /* palette of the Noema 3D Print Card: one cyan-blue tone, states told apart by brightness */
-  blue: { name: "blue", sphereIn: "rgba(24,82,140,.82)", sphereOut: "rgba(3,6,22,.98)", sphereStroke: "rgba(56,189,248,.5)", grat: "rgba(120,204,226,.10)",
-    landFill: "rgba(27,92,150,.78)", landStroke: "rgba(120,204,226,.72)", up: "#38bdf8", down: "#4e7988", unk: "#78cce2", gateway: "#eaf9ff", gwRing: "#00aeff",
-    pulse: "#ffffff", labelBg: "rgba(3,8,28,.94)", labelBorder: "rgba(56,189,248,.45)", labelSel: "#38bdf8", labelText: "#cfe8f5" }
+  blue: { name: "blue", sphereIn: "rgba(24,82,140,.82)", sphereOut: "rgba(3,6,22,.98)", sphereStroke: "rgba(61,173,220,.5)", grat: "rgba(120,204,226,.10)",
+    landFill: "rgba(27,92,150,.78)", landStroke: "rgba(120,204,226,.72)", up: "#3daddc", down: "#4e7988", unk: "#78cce2", gateway: "#eaf9ff", gwRing: "#00aeff",
+    pulse: "#ffffff", labelBg: "rgba(3,8,28,.94)", labelBorder: "rgba(61,173,220,.45)", labelSel: "#3daddc", labelText: "#cfe8f5" }
 };
 function nmPalKey(){ return "blue"; }
 NM.pal = NM_PALS[nmPalKey()];
@@ -9295,7 +9595,7 @@ function nmRenderHint(){
   if(!msg){ h.style.display = "none"; return; }
   h.style.display = ""; h.innerHTML = `<span>${esc(msg)}</span><button class="sys-btn teal" onclick="nmGoMap()">${esc(t("nm_hint_open"))}</button>`;
 }
-function nmGoMap(){ const p = [...document.querySelectorAll(".hub-pill")].find(x => (x.getAttribute("onclick") || "").includes("nav('system'")); if(p) p.click(); setTimeout(() => { try{ sysTab("globe"); }catch(e){} }, 400); }
+function nmGoMap(){ const p = [...document.querySelectorAll(".hub-pill")].find(x => (x.getAttribute("onclick") || "").includes("nav('system'")); if(p) p.click(); setTimeout(() => { try{ sysTab("telegram"); }catch(e){} }, 400); }
 function nmRenderAll(){ nmRenderDb(); nmRenderOrigin(); nmRenderList(); nmRenderHint(); }
 
 /* --- lifecycle --- */
@@ -9958,7 +10258,9 @@ async function loadRadioPanel(){
   }catch(e){}
 }
 function radioCopyCall(){
-  copyText(window._radioCallId || (document.getElementById("radio-call-id")||{}).textContent || "");
+  const a = window._radioCallId || (document.getElementById("radio-call-id")||{}).textContent || "";
+  if(!a || a==="—") return;
+  navigator.clipboard.writeText(a).then(()=>toast(t("toast_copied"))).catch(()=>{});
 }
 function radioBody(){
   const name = ((document.getElementById("radio-name")||{}).value || "").trim() || "NOEMA Radio";
@@ -9997,15 +10299,19 @@ async function radioStop(){
 }
 
 function voiceCopyAddr(){
-  copyText(window._voiceAddr || (document.getElementById("voice-addr")||{}).textContent || "");
+  const a = window._voiceAddr || (document.getElementById("voice-addr")||{}).textContent || "";
+  if(!a || a==="—") return;
+  navigator.clipboard.writeText(a).then(()=>toast(t("toast_copied"))).catch(()=>{});
 }
 function voiceCopyDialin(){
-  copyText(window._voiceDialin || (document.getElementById("voice-dialin")||{}).textContent || "");
+  const a = window._voiceDialin || (document.getElementById("voice-dialin")||{}).textContent || "";
+  if(!a || a==="—") return;
+  navigator.clipboard.writeText(a).then(()=>toast(t("toast_copied"))).catch(()=>{});
 }
 function voiceCopyJoin(name){
   const a = window._voiceAddr || "";
   if(!a || a==="—"){ toast(t("txt_voice_need_addr"), false); return; }
-  copyText(a, t("toast_voice_join_copied"));
+  navigator.clipboard.writeText(a).then(()=>toast(t("toast_voice_join_copied"))).catch(()=>{});
 }
 async function voiceRemoteConnect(){
   const hashEl = document.getElementById("voice-remote-hash");
