@@ -5,7 +5,7 @@
 **Full-featured Reticulum/LXMF gateway with Radio Observatory dashboard**
 **Reticulum / LXMF / RNode LoRa gateway with web dashboard**
 
-<img width="800" alt="NOEMA RNSGate FULL" src="https://github.com/user-attachments/assets/425c8da5-2a54-4406-8170-1b8c80582d9a" />
+<img width="800" alt="NOEMA RNSGate FULL" src="https://github.com/user-attachments/assets/0e1a1ee3-6a08-4b54-9403-e0680cf26596" />
 
 [![Translate](https://img.shields.io/badge/Translate-To_Your_Language-red)](https://translate.google.com/translate?sl=auto&u=https://github.com/e2ret/NOEMA-RNSGate-FULL)
 
