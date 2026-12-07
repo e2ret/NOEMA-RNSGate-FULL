@@ -922,14 +922,15 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
     /* Shown only standalone: when embedded, the parent site owns the language and
        has its own RU/EN switch, so a second one here would be a competing control. */
     #lang-toggle { display: none; font-weight: bold; letter-spacing: 0.5px; align-items: center; }
-    #tileset-select, #size-select {
+    #tileset-select, #size-select { display: none !important; }
+    #tileset-picks, #size-picks { display: flex; flex-wrap: wrap; gap: 4px; }
+    #tileset-picks button, #size-picks button {
       background: var(--bg2); border: 1px solid var(--border2); color: var(--text-dim);
-      font: 11px monospace; padding: 0 8px; border-radius: 4px; cursor: pointer;
-      height: 32px; box-sizing: border-box; flex: 0 1 auto; min-width: 0;
+      font: 11px monospace; height: 32px; padding: 0 8px; border-radius: 4px; cursor: pointer;
     }
-    #size-select { width: 4.5em; }
-    #tileset-select { width: 6.5em; max-width: 42vw; }
-    #tileset-select:hover, #size-select:hover { color: var(--text); }
+    #tileset-picks button.on, #size-picks button.on {
+      color: #070911; background: var(--accent); border-color: var(--accent);
+    }
     #discovery-warning {
       display: none;
       position: fixed; top: 0; left: 0; right: 0; z-index: 1200;
@@ -1059,13 +1060,6 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
 </div>
 {% endif %}
 <div id="map-controls">
-  <button id="theme-toggle" data-i18n-title="title.theme" title="Light / Dark Mode"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.173 14.83a4 4 0 1 1 5.657 -5.657"/><path d="M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914"/><path d="M3 12h1"/><path d="M12 3v1"/><path d="M5.6 5.6l.7 .7"/><path d="M3 21l18 -18"/></svg></button>
-  <select id="size-select" data-i18n-title="title.size" title="Marker Size">
-    <option value="small" data-i18n="size.small">Small</option>
-    <option value="medium" data-i18n="size.medium">Medium</option>
-    <option value="large" data-i18n="size.large">Large</option>
-    <option value="xl" data-i18n="size.xl">XL</option>
-  </select>
   <select id="tileset-select" data-i18n-title="title.tileset" title="Map Tileset"></select>
 </div>
 
@@ -1109,6 +1103,30 @@ if (!RASTER) {
   const pmtilesProtocol = new pmtiles.Protocol();
   maplibregl.addProtocol('pmtiles', pmtilesProtocol.tile);
 }
+// Dark OSM is the ordinary OSM raster (buildings, house numbers, POIs are painted
+// into the tile) passed through the same invert used by the reference map.
+// A CSS filter on the map canvas would also invert the nodes, so each tile is
+// filtered on its own before MapLibre draws it.
+maplibregl.addProtocol('darkosm', (params, abortController) => {
+  const rest = String(params.url || '').replace(/^darkosm:\/\//, '');
+  const url = /^https?:\/\//.test(rest) ? rest : ('https://' + rest);
+  const signal = abortController && abortController.signal;
+  return fetch(url, {signal})
+    .then(r => { if (!r.ok) throw new Error('dark osm ' + r.status); return r.blob(); })
+    .then(blob => createImageBitmap(blob))
+    .then(bmp => new Promise((resolve, reject) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = bmp.width;
+      canvas.height = bmp.height;
+      const ctx = canvas.getContext('2d');
+      ctx.filter = 'invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(45%)';
+      ctx.drawImage(bmp, 0, 0);
+      if (bmp.close) bmp.close();
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error('dark osm encode')), 'image/jpeg', 0.86);
+    }))
+    .then(blob => blob.arrayBuffer())
+    .then(data => ({data}));
+});
 
 // Every style renders {name:nonlatin} beside {name:latin}, so a worldwide basemap puts
 // Arabic and Hebrew place names on screen. Without this plugin MapLibre draws them
@@ -1156,25 +1174,29 @@ function rasterStyle(r) {
       type: 'raster', tiles: [].concat(r.url), tileSize: r.tile_size || 256,
       maxzoom: r.max_zoom || 19, attribution: r.attribution || '',
     } },
-    layers: [{ id: 'basemap', type: 'raster', source: 'basemap' }],
+    layers: [{ id: 'basemap', type: 'raster', source: 'basemap', paint: r.paint || {} }],
   };
 }
 
 // Free layers for basemap_provider "osm" — no API keys.
-// OpenFreeMap styles are MapLibre style URLs (vector, free public instance).
-// OSM raster keeps building footprints. CARTO CDN now requires an API key, so it
-// is not used. A single custom "raster" provider stays a one-item list.
+// Dark OSM is the OSM raster with buildings, darkened per tile.
+// Topo is OpenTopoMap (zoom 17); Satellite is Esri World Imagery.
+// A single custom "raster" provider stays a one-item list.
 const _OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const _TOPO_ATTR = _OSM_ATTR + ', SRTM | Style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)';
+const _SAT_ATTR = 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EBP, and the GIS User Community';
 const OSM_LAYER_TILESETS = [
-  { id: 'ofi-dark',     label: 'Dark',    labelKey: 'tileset.dark',
-    style: 'https://tiles.openfreemap.org/styles/dark', dark: true },
-  { id: 'osm',          label: 'OSM',     labelKey: 'tileset.osm',
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: _OSM_ATTR, max_zoom: 19, tile_size: 256, dark: false },
-  { id: 'ofi-liberty',  label: 'Liberty', labelKey: 'tileset.voyager',
-    style: 'https://tiles.openfreemap.org/styles/liberty', dark: false },
-  { id: 'ofi-positron', label: 'Light',   labelKey: 'tileset.light',
-    style: 'https://tiles.openfreemap.org/styles/positron', dark: false },
+  { id: 'ofi-dark',     label: 'Dark OSM', labelKey: 'tileset.darkosm',
+    url: 'darkosm://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: _OSM_ATTR, max_zoom: 19, tile_size: 256, dark: true },
+  { id: 'topo',         label: 'Topo RF',  labelKey: 'tileset.topo',
+    url: ['https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
+          'https://b.tile.opentopomap.org/{z}/{x}/{y}.png',
+          'https://c.tile.opentopomap.org/{z}/{x}/{y}.png'],
+    attribution: _TOPO_ATTR, max_zoom: 17, tile_size: 256, dark: false },
+  { id: 'satellite',    label: 'Satellite', labelKey: 'tileset.satellite',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: _SAT_ATTR, max_zoom: 19, tile_size: 256, dark: false },
 ];
 
 // Styles of a remote basemap are fetched from the install that owns the tiles, which
@@ -1189,10 +1211,10 @@ const TILESETS = RASTER
   : VECTOR_TILESETS.map(t => Object.assign({}, t, { style: ASSET_BASE + t.style }));
 const tilesetIndex = id => TILESETS.findIndex(t => t.id === id);
 
-// The theme toggle pairs page chrome with a basemap: dark chrome gets the dark
-// basemap, light chrome gets the building-rich OSM (raster) or Positron (vector).
-// First match wins so vector installs keep green↔positron and osm installs get
-// ofi-dark↔osm (with building footprints).
+// The theme toggle pairs page chrome with a basemap when both a dark and a light
+// style exist. Vector installs keep green↔positron. The osm provider only has
+// Dark OSM, topo and satellite, so the toggle recolours the chrome and leaves
+// the chosen basemap alone.
 function _firstTileset() {
   for (let i = 0; i < arguments.length; i++) {
     const idx = tilesetIndex(arguments[i]);
@@ -1219,10 +1241,12 @@ const _LEGACY_ORDER = ['dark-matter', 'voyager', 'voyager-nolabels', 'positron',
 // to the default.
 const _RETIRED = {
   'voyager-nolabels': 'positron',
-  // CARTO XYZ tiles now require an API key — migrate prior choices to OpenFreeMap.
   'carto-dark': 'ofi-dark',
-  'carto-voyager': 'ofi-liberty',
-  'carto-light': 'ofi-positron',
+  'carto-voyager': 'ofi-dark',
+  'carto-light': 'ofi-dark',
+  'osm': 'ofi-dark',
+  'ofi-liberty': 'ofi-dark',
+  'ofi-positron': 'ofi-dark',
 };
 
 function _restoreTileset() {
@@ -1455,7 +1479,11 @@ const I18N = {
     'tileset.green':   'Зелёная',
     'tileset.light':   'Светлая',
     'tileset.dark':    'Тёмная',
+    'tileset.darkosm': 'Dark OSM',
+    'tileset.topo':    'Topo RF',
     'tileset.osm':     'OSM (дома)',
+    'tileset.osmlight':'OSM Light',
+    'tileset.satellite':'Satellite',
     'tileset.voyager': 'Liberty',
     'title.lang':      'Язык',
     'title.home':      'Вернуться к домашней точке шлюза',
@@ -3097,9 +3125,8 @@ _labelBtn.addEventListener('click', e => {
 });
 applyGeoLabels();
 
-// ---- Marker size scale ----
-const MARKER_SCALES = { small: 1.0, medium: 1.25, large: 1.5, xl: 1.75 };
-let markerScale = MARKER_SCALES[localStorage.getItem('marker-size') || 'small'];
+// Marker size is fixed at XL. The Small/Medium/Large picker is gone.
+const markerScale = 1.75;
 
 function _sr(base) { return Math.round(base * markerScale); }
 
@@ -3108,15 +3135,6 @@ function applyMarkerSize() {
   if (!styleEl) { styleEl = document.createElement('style'); styleEl.id = 'size-style'; document.head.appendChild(styleEl); }
   styleEl.textContent = `.node-label { font-size: ${_sr(7)}px !important; }`;
 }
-
-const sizeSel = document.getElementById('size-select');
-sizeSel.value = localStorage.getItem('marker-size') || 'small';
-sizeSel.addEventListener('change', () => {
-  markerScale = MARKER_SCALES[sizeSel.value];
-  localStorage.setItem('marker-size', sizeSel.value);
-  applyMarkerSize();
-  renderDiscovery();
-});
 applyMarkerSize();
 
 // ---- Infrastructure discovery layer ----
@@ -3744,33 +3762,14 @@ document.getElementById('check-labels').addEventListener('change', e => {
 loadDiscovered();
 setInterval(loadDiscovered, 300000); // refresh every 5 minutes
 
-// ---- Theme toggle ----
-// Page chrome (panels, buttons, stream) and basemap are independent: picking Dark /
-// Liberty / OSM only swaps map tiles; the theme toggle (or parent postMessage) only
-// recolours the UI around the map.
-function applyTheme(light) {
-  document.body.classList.toggle('light-theme', light);
-  try { applyRuler(); applyQuickRuler(); } catch (e) {}   // the rulers' colour follows the theme
-}
-applyTheme(localStorage.getItem('theme') === 'light');
-
+// The map stays dark. A parent may still send "light"/"dark"; language messages
+// are the only ones honoured.
+document.body.classList.remove('light-theme');
 window.addEventListener('message', function(e) {
   if (e.source !== window.parent || window.parent === window) return;
-  // The parent sends the theme as a bare string; language arrives as an object so the
-  // two cannot be confused, and so older parents keep working unchanged.
   if (e.data && typeof e.data === 'object' && e.data.type === 'lang') {
     setUiLang(e.data.lang, true);
-    return;
   }
-  if (e.data === 'light' || e.data === 'dark') {
-    applyTheme(e.data === 'light');
-    localStorage.setItem('theme', e.data);
-  }
-});
-document.getElementById('theme-toggle').addEventListener('click', () => {
-  const newLight = !document.body.classList.contains('light-theme');
-  localStorage.setItem('theme', newLight ? 'light' : 'dark');
-  applyTheme(newLight);
 });
 
 // ---- Language toggle ----
@@ -3819,11 +3818,27 @@ TILESETS.forEach((tileset, i) => {
 if (TILESETS.length < 2) tilesetSel.style.display = 'none';
 
 tilesetSel.value = currentTileset;
-tilesetSel.addEventListener('change', () => {
-  const idx = parseInt(tilesetSel.value, 10);
-  localStorage.setItem('tileset', TILESETS[idx].id);
-  setBasemap(idx);
+const tilesetPicks = document.createElement('div');
+tilesetPicks.id = 'tileset-picks';
+tilesetSel.after(tilesetPicks);
+function paintTiles() {
+  tilesetPicks.querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.i) === currentTileset));
+}
+TILESETS.forEach((tileset, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.i = String(i);
+  b.textContent = tileset.labelKey ? t(tileset.labelKey, tileset.label) : tileset.label;
+  b.addEventListener('click', () => {
+    localStorage.setItem('tileset', TILESETS[i].id);
+    tilesetSel.value = String(i);
+    setBasemap(i);
+    paintTiles();
+  });
+  tilesetPicks.appendChild(b);
 });
+if (TILESETS.length < 2) tilesetPicks.style.display = 'none';
+paintTiles();
 </script>
 </body>
 </html>"""
