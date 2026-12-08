@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.2.1"
+__version__ = "1.2.2"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -61,6 +61,9 @@ _announce_via: dict = {}
 _ANNOUNCE_VIA_MAX = 8000
 # hex_hash -> {"rssi": dBm, "snr": dB, "ts": t}: signal of the last announce heard straight over an RNode
 _announce_sig: dict = {}
+# Recent packets the stack already accepted. The Nodes tab keeps announces only.
+_air_log = deque(maxlen=400)
+_air_lock = threading.Lock()
 # Latched last-known RSSI/SNR per RNode + most recent RX (must exist before inbound hook runs)
 _rnode_last_rf_stats = {}
 _rnode_rf_stats_lock = threading.Lock()
@@ -78,6 +81,35 @@ def _iface_kind(interface):
     if "auto" in cls:
         return "auto"
     return "other"
+
+def _air_type_name(pkt):
+    P = _RNS_global.Packet
+    t = getattr(pkt, "packet_type", None)
+    if t == getattr(P, "ANNOUNCE", None):
+        return "announce"
+    if t == getattr(P, "DATA", None):
+        return "data"
+    if t == getattr(P, "LINKREQUEST", None):
+        return "link"
+    if t == getattr(P, "PROOF", None):
+        return "proof"
+    return "other"
+
+
+def _air_push(now_t, kind, iface, ptype, dest, hops, rssi, snr):
+    row = {
+        "ts": now_t,
+        "kind": kind,
+        "iface": iface,
+        "type": ptype,
+        "dest": dest,
+        "hops": hops,
+        "rssi": rssi,
+        "snr": snr,
+    }
+    with _air_lock:
+        _air_log.appendleft(row)
+
 
 def _install_rnode_announce_hook():
     import time as _hook_time
@@ -109,25 +141,30 @@ def _install_rnode_announce_hook():
                                 entry["rssi"] = rssi
                             if snr is not None:
                                 entry["snr"] = snr
-                # Announce packets only (cheap flag test first; every other packet is untouched)
-                if raw and interface is not None and (raw[0] & 0x03) == 0x01:
+                if raw and interface is not None and len(raw) > 1:
                     peek = _RNS_global.Packet(None, raw)
-                    if peek.unpack() and peek.packet_type == _RNS_global.Packet.ANNOUNCE:
-                        hx = peek.destination_hash.hex()
+                    if peek.unpack():
                         now_t = _hook_time.time()
                         kind = _iface_kind(interface)
-                        _announce_via.setdefault(hx, {})[kind] = now_t
-                        if kind == "rnode":
-                            _rnode_announce_seen[hx] = (str(getattr(interface, "name", "")), now_t)
-                            rssi = getattr(interface, "r_stat_rssi", None)
-                            snr = getattr(interface, "r_stat_snr", None)
-                            if rssi is not None or snr is not None:
-                                _announce_sig[hx] = {"rssi": rssi, "snr": snr, "ts": now_t}
-                        if len(_announce_via) > _ANNOUNCE_VIA_MAX:       # keep memory bounded
-                            for k in sorted(_announce_via, key=lambda x: max(_announce_via[x].values()))[:2000]:
-                                _announce_via.pop(k, None)
-                            for k in [k for k in _announce_sig if k not in _announce_via]:
-                                _announce_sig.pop(k, None)
+                        dest_hash = getattr(peek, "destination_hash", None)
+                        hx = dest_hash.hex() if dest_hash else ""
+                        rssi = getattr(interface, "r_stat_rssi", None) if kind == "rnode" else None
+                        snr = getattr(interface, "r_stat_snr", None) if kind == "rnode" else None
+                        _air_push(
+                            now_t, kind, str(getattr(interface, "name", "")),
+                            _air_type_name(peek), hx, getattr(peek, "hops", None), rssi, snr,
+                        )
+                        if peek.packet_type == _RNS_global.Packet.ANNOUNCE and hx:
+                            _announce_via.setdefault(hx, {})[kind] = now_t
+                            if kind == "rnode":
+                                _rnode_announce_seen[hx] = (str(getattr(interface, "name", "")), now_t)
+                                if rssi is not None or snr is not None:
+                                    _announce_sig[hx] = {"rssi": rssi, "snr": snr, "ts": now_t}
+                            if len(_announce_via) > _ANNOUNCE_VIA_MAX:
+                                for k in sorted(_announce_via, key=lambda x: max(_announce_via[x].values()))[:2000]:
+                                    _announce_via.pop(k, None)
+                                for k in [k for k in _announce_sig if k not in _announce_via]:
+                                    _announce_sig.pop(k, None)
             except Exception:
                 pass
             return _orig_inbound(*args, **kwargs)
@@ -1344,6 +1381,21 @@ def api_nodes_clear():
     with _node_tracker_lock:
         _node_tracker.clear()
     _nt_save()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/air")
+def api_air():
+    """Packets the stack already accepted. Announces and everything else."""
+    with _air_lock:
+        rows = list(_air_log)
+    return jsonify({"packets": rows, "total": len(rows)})
+
+
+@app.route("/api/air/clear", methods=["POST"])
+def api_air_clear():
+    with _air_lock:
+        _air_log.clear()
     return jsonify({"ok": True})
 
 

@@ -1,3 +1,9 @@
+## 1.2.2
+
+### Added
+- **Air tab.** A log of packets the Reticulum stack already unpacked: data, link, proof, announce. Nodes still keeps announces only. Filter is RNode, TCP, or all. The radio stays in the network; frames the radio dropped are not in this log.
+- **Sidebar sections.** Section labels are uppercase, color `#c4b8a0`, with a trailing rule, so they do not blend into the menu items.
+
 ## 1.2.1
 
 ### Added

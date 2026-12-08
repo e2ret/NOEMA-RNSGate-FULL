@@ -669,7 +669,8 @@ function chatShowMessages(){
 .shell .hub-pill:hover span{color:var(--tx)}
 .shell .hub-pill.active span{color:#f4fbff;font-weight:700}
 .sb-brand .logo{font-size:13px}
-.sb-sec{font-family:var(--fn);font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mu);padding:12px 8px 4px}
+.shell .sb-sec{display:flex;align-items:center;gap:10px;font-family:var(--fn);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#c4b8a0;padding:16px 8px 6px}
+.shell .sb-sec::after{content:"";flex:1;height:1px;background:rgba(196,184,160,.35)}
 /* same height as System / ctl buttons (32px) */
 .shell .hub-pill{
   height:var(--ctl-h);min-height:var(--ctl-h);box-sizing:border-box;
@@ -1210,6 +1211,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
     <div class="sb-sec" data-i18n="sec_monitoring">Monitoring</div>
     <div class="hub-pill active" onclick="nav('home',this)"><div class="hub-pill-ic" style="color:var(--teal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><span data-i18n="nav_services">Services</span></div>
     <div class="hub-pill" onclick="nav('nodes',this);loadNodesPanel();"><div class="hub-pill-ic" style="color:var(--indigo)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h4m2-5.3L9.5 11M13 17.3L9.5 13"/></svg></div><span data-i18n="nav_nodes">Nodes</span></div>
+    <div class="hub-pill" onclick="nav('air',this);loadAirPanel();"><div class="hub-pill-ic" style="color:var(--teal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><path d="M4 14c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/></svg></div><span data-i18n="nav_air">Air</span></div>
     <div class="hub-pill" onclick="nav('wardrive',this)" title="Wardrive coverage map" data-i18n-title="nav_wardrive"><div class="hub-pill-ic" style="color:var(--am)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg></div><span data-i18n="nav_wardrive">Wardrive map</span></div>
     <div class="hub-pill" onclick="nav('logs',this)"><div class="hub-pill-ic" style="color:var(--slate)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><line x1="12" y1="15" x2="17" y2="15"/></svg></div><span data-i18n="nav_logs">Logs</span></div>
     <div class="sb-sec" data-i18n="sec_network">Network</div>
@@ -2432,6 +2434,39 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
       </div>
     </div>
 
+    <!-- AIR: packets the stack accepted, including those that never become nodes -->
+    <div class="panel" id="panel-air">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div class="section-lbl" style="margin:0" data-i18n="nav_air">Air</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span id="air-count" style="font-size:12px;color:var(--mu)"></span>
+          <button class="sys-btn" id="air-f-rnode" onclick="setAirFilter('rnode',this)" data-i18n="air_f_rnode">RNode</button>
+          <button class="sys-btn" id="air-f-tcp" onclick="setAirFilter('tcp',this)">TCP</button>
+          <button class="sys-btn" id="air-f-all" onclick="setAirFilter('all',this)" data-i18n="filter_all">All</button>
+          <button class="sys-btn rd" onclick="clearAir()" data-i18n="btn_clear">Clear</button>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--mu);margin-bottom:12px" data-i18n="txt_air_hint">Packets this gateway's Reticulum already accepted. Announces stay on Nodes. Data, link and proof packets show up here, with the RSSI and SNR of that reception when it came from the RNode. The radio stays on the network. Frames the radio itself dropped are not in this log.</div>
+      <div style="overflow-y:auto;height:calc(100vh - 240px)">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead>
+            <tr style="color:var(--mu);font-size:11px;text-align:left;border-bottom:1px solid var(--bd)">
+              <th style="padding:6px 8px;font-weight:600" data-i18n="col_time">Time</th>
+              <th style="padding:6px 8px;font-weight:600" data-i18n="col_type">Type</th>
+              <th style="padding:6px 8px;font-weight:600" data-i18n="col_hash">Address</th>
+              <th style="padding:6px 8px;font-weight:600" data-i18n="col_hops">Hops</th>
+              <th style="padding:6px 8px;font-weight:600" data-i18n="air_col_via">Via</th>
+              <th style="padding:6px 8px;font-weight:600" data-i18n="sec_rssi">RSSI dBm</th>
+              <th style="padding:6px 8px;font-weight:600" data-i18n="sec_snr">SNR dB</th>
+            </tr>
+          </thead>
+          <tbody id="air-tbody">
+            <tr><td colspan="7" style="padding:24px;text-align:center;color:var(--mu)" data-i18n="txt_air_empty">No packets yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- SYSTEM -->
     <div class="panel" id="panel-system">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start" id="system-cols">
@@ -2934,6 +2969,8 @@ function nav(id,el){
   if(id==="sdr") sdrPanelOpen();
   if(id!=="sdr") sdrPanelClose();
   if(id==="nodes") loadNodesPanel();
+  if(id==="air") loadAirPanel();
+  else if(_airTimer){ clearInterval(_airTimer); _airTimer=null; }
   if(id==="home"){ netmapOpen("home"); loadAddressesPanel(); } else netmapClose();
   if(id==="system") nmSettingsOpen();
   if(id==="i2p") loadI2pStatus();
@@ -2967,7 +3004,11 @@ const I18N = {
     flt_hops: "Hops", flt_any: "Any", flt_tcp_hint: "Show only nodes whose announces reached us over TCP / the network (not LoRa) — works together with the other filters",
     sec_monitoring: "Monitoring", sec_network: "Network", sec_messaging: "Messaging", sec_system: "System",
     nav_services: "Services", nav_configs: "Configs", nav_addresses: "Addresses",                                  
-    nav_monitor: "Monitor", nav_rnode: "RNode", nav_sdr: "SDR", nav_nodes: "Nodes", nav_i2p: "I2P", nav_nomadnet: "Nomadnet",
+    nav_monitor: "Monitor", nav_rnode: "RNode", nav_sdr: "SDR", nav_nodes: "Nodes", nav_air: "Air", nav_i2p: "I2P", nav_nomadnet: "Nomadnet",
+    txt_air_hint: "Packets this gateway's Reticulum already accepted. Announces stay on Nodes. Data, link and proof packets show up here, with the RSSI and SNR of that reception when it came from the RNode. The radio stays on the network. Frames the radio itself dropped are not in this log.",
+    txt_air_empty: "No packets yet.", air_f_rnode: "RNode", air_col_via: "Via",
+    air_announce: "announce", air_data: "data", air_link: "link", air_proof: "proof", air_other: "other",
+    col_time: "Time",
         nav_voice: "Voice", sec_voice: "Voice", sec_voice_rooms: "Rooms", sec_voice_bt: "Bluetooth headset",
     sec_voice_radio: "3. Radio (LXST station)",
     txt_voice_radio_hint: "Broadcast a stream URL as an LXST call. Listeners dial the Call ID from Sideband / rnphone (SHQ, half duplex) or radio-lxst player.",
@@ -3297,7 +3338,11 @@ const I18N = {
     flt_hops: "Хопы", flt_any: "Любые", flt_tcp_hint: "Только узлы, чьи анонсы пришли по TCP / сети (не по LoRa) — работает вместе с остальными фильтрами",
     sec_monitoring: "Мониторинг", sec_network: "Сеть", sec_messaging: "Общение", sec_system: "Система",
     nav_services: "Сервисы", nav_configs: "Конфиги", nav_addresses: "Адреса",                                  
-    nav_monitor: "Монитор", nav_rnode: "RNode", nav_sdr: "SDR", nav_nodes: "Узлы", nav_i2p: "I2P", nav_nomadnet: "Nomadnet",
+    nav_monitor: "Монитор", nav_rnode: "RNode", nav_sdr: "SDR", nav_nodes: "Узлы", nav_air: "Эфир", nav_i2p: "I2P", nav_nomadnet: "Nomadnet",
+    txt_air_hint: "Пакеты, которые Reticulum шлюза уже принял. Анонсы по-прежнему на вкладке Узлы. Здесь данные, запросы связи и подтверждения, и RSSI со SNR этой посылки, если она пришла с RNode. Радио остаётся в сети. Кадры, которые радио отбросило само, в этот журнал не попадают.",
+    txt_air_empty: "Пакетов пока нет.", air_f_rnode: "RNode", air_col_via: "Откуда",
+    air_announce: "анонс", air_data: "данные", air_link: "связь", air_proof: "подтверждение", air_other: "прочее",
+    col_time: "Время",
     nav_group_network: "Сеть", nav_group_monitoring: "Мониторинг",
     nav_group_apps: "Приложения", nav_group_settings: "Настройка",
         nav_voice: "Голос", sec_voice: "Голос", sec_voice_rooms: "Комнаты", sec_voice_bt: "Bluetooth-гарнитура",
@@ -7740,6 +7785,63 @@ async function clearNodes(){
   await fetch(API+'/api/nodes/clear', {method:'POST'});
   _nodesData = [];
   _renderNodesTable();
+}
+
+let _airRows = [];
+let _airFilter = "rnode";
+let _airTimer = null;
+
+function setAirFilter(kind, btn){
+  _airFilter = kind;
+  ["rnode","tcp","all"].forEach(k=>{
+    const b = document.getElementById("air-f-"+k);
+    if(b) b.classList.toggle("active", k===kind);
+  });
+  _renderAir();
+}
+
+function _renderAir(){
+  const tbody = document.getElementById("air-tbody");
+  const count = document.getElementById("air-count");
+  if(!tbody) return;
+  const rows = _airRows.filter(r => _airFilter==="all" || r.kind===_airFilter);
+  if(count) count.textContent = rows.length ? String(rows.length) : "";
+  if(!rows.length){
+    tbody.innerHTML = `<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--mu)">${t("txt_air_empty")}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r=>{
+    const tm = r.ts ? new Date(r.ts*1000).toLocaleTimeString() : "";
+    const typ = t("air_"+(r.type||"other")) || r.type || "";
+    const dest = r.dest ? `<span style="font-family:var(--mono);font-size:11px">${r.dest.slice(0,16)}</span>` : "";
+    const hops = (r.hops===null || r.hops===undefined) ? "" : r.hops;
+    const rssi = (r.rssi===null || r.rssi===undefined) ? "" : Math.round(r.rssi);
+    const snr = (r.snr===null || r.snr===undefined) ? "" : Math.round(r.snr);
+    const via = r.iface || r.kind || "";
+    return `<tr style="border-bottom:1px solid var(--bd)"><td style="padding:6px 8px;font-family:var(--mono);font-size:11px">${tm}</td><td style="padding:6px 8px">${typ}</td><td style="padding:6px 8px">${dest}</td><td style="padding:6px 8px">${hops}</td><td style="padding:6px 8px;font-size:11px;color:var(--mu)">${via}</td><td style="padding:6px 8px;font-family:var(--mono)">${rssi}</td><td style="padding:6px 8px;font-family:var(--mono)">${snr}</td></tr>`;
+  }).join("");
+}
+
+async function _airFetch(){
+  try{
+    const r = await fetch(API+"/api/air?_="+Date.now());
+    const d = await r.json();
+    _airRows = d.packets || [];
+    _renderAir();
+  }catch(e){}
+}
+
+function loadAirPanel(){
+  setAirFilter(_airFilter, document.getElementById("air-f-"+_airFilter));
+  _airFetch();
+  if(_airTimer) clearInterval(_airTimer);
+  _airTimer = setInterval(_airFetch, 2000);
+}
+
+async function clearAir(){
+  await fetch(API+"/api/air/clear", {method:"POST"});
+  _airRows = [];
+  _renderAir();
 }
 // ── END NODE TRACKER ──────────────────────────────────────────────────────────
 
