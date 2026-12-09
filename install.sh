@@ -1,5 +1,5 @@
 #!/bin/bash
-# NOEMA RNSGate FULL install script — 1.2.2
+# NOEMA RNSGate FULL install script — 1.2.3
 # Supports: Debian / Ubuntu / Armbian
 
 set -e
@@ -15,7 +15,7 @@ CURRENT_USER="${SUDO_USER:-$USER}"
 CURRENT_HOME=$(eval echo "~$CURRENT_USER")
 
 echo "========================================"
-echo "  NOEMA RNSGate FULL 1.2.2"
+echo "  NOEMA RNSGate FULL 1.2.3"
 echo "========================================"
 echo ""
 

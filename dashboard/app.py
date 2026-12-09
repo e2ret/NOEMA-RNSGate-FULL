@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.2.2"
+__version__ = "1.2.3"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -62,8 +62,81 @@ _ANNOUNCE_VIA_MAX = 8000
 # hex_hash -> {"rssi": dBm, "snr": dB, "ts": t}: signal of the last announce heard straight over an RNode
 _announce_sig: dict = {}
 # Recent packets the stack already accepted. The Nodes tab keeps announces only.
-_air_log = deque(maxlen=400)
+# Each interface kind keeps its own tail, so a TCP flood cannot push the
+# RNode rows out of the log. The file survives a dashboard restart.
+_AIR_KEEP = {"rnode": 400, "tcp": 200, "i2p": 100, "auto": 100, "other": 100}
+_AIR_FILE = f"{_HOME}/dashboard/air_log.json"
+_air_logs = {k: deque(maxlen=n) for k, n in _AIR_KEEP.items()}
 _air_lock = threading.Lock()
+_air_save_lock = threading.Lock()
+_air_save_timer = None
+
+
+def _air_bucket(kind):
+    # An empty deque is falsy. `get(kind) or other` threw every packet
+    # into the 100-slot bucket until that bucket was no longer empty,
+    # so the rnode/tcp deques never received anything.
+    if kind in _air_logs:
+        return _air_logs[kind]
+    return _air_logs["other"]
+
+
+def _air_rows():
+    rows = []
+    for bucket in _air_logs.values():
+        rows.extend(bucket)
+    rows.sort(key=lambda r: r.get("ts") or 0, reverse=True)
+    return rows
+
+
+def _air_load():
+    try:
+        import json as _aj
+        data = _aj.load(open(_AIR_FILE))
+        items = []
+        if isinstance(data, dict):
+            for kind, rows in data.items():
+                if isinstance(rows, list):
+                    items.extend(row for row in rows if isinstance(row, dict))
+        elif isinstance(data, list):
+            items = [row for row in data if isinstance(row, dict)]
+        items.sort(key=lambda r: r.get("ts") or 0)
+        for row in items:
+            _air_bucket(row.get("kind")).append(row)
+    except Exception:
+        pass
+
+
+def _air_save():
+    try:
+        import json as _aj
+        with _air_lock:
+            snapshot = {k: list(v) for k, v in _air_logs.items()}
+        tmp = _AIR_FILE + ".tmp"
+        _aj.dump(snapshot, open(tmp, "w"), ensure_ascii=False)
+        os.replace(tmp, _AIR_FILE)
+    except Exception:
+        pass
+
+
+def _air_schedule_save():
+    global _air_save_timer
+
+    def _run():
+        global _air_save_timer
+        with _air_save_lock:
+            _air_save_timer = None
+        _air_save()
+
+    with _air_save_lock:
+        if _air_save_timer is not None:
+            return
+        _air_save_timer = threading.Timer(2.0, _run)
+        _air_save_timer.daemon = True
+        _air_save_timer.start()
+
+
+_air_load()
 # Latched last-known RSSI/SNR per RNode + most recent RX (must exist before inbound hook runs)
 _rnode_last_rf_stats = {}
 _rnode_rf_stats_lock = threading.Lock()
@@ -108,7 +181,8 @@ def _air_push(now_t, kind, iface, ptype, dest, hops, rssi, snr):
         "snr": snr,
     }
     with _air_lock:
-        _air_log.appendleft(row)
+        _air_bucket(kind).appendleft(row)
+    _air_schedule_save()
 
 
 def _install_rnode_announce_hook():
@@ -1388,14 +1462,17 @@ def api_nodes_clear():
 def api_air():
     """Packets the stack already accepted. Announces and everything else."""
     with _air_lock:
-        rows = list(_air_log)
-    return jsonify({"packets": rows, "total": len(rows)})
+        rows = _air_rows()
+        counts = {k: len(v) for k, v in _air_logs.items()}
+    return jsonify({"packets": rows, "total": len(rows), "counts": counts})
 
 
 @app.route("/api/air/clear", methods=["POST"])
 def api_air_clear():
     with _air_lock:
-        _air_log.clear()
+        for bucket in _air_logs.values():
+            bucket.clear()
+    _air_save()
     return jsonify({"ok": True})
 
 
@@ -2617,7 +2694,7 @@ def chat_settings():
             hist = _chat_json.load(open(CHAT_FILE))
             for addr in hist:
                 hist[addr] = hist[addr][-max_msgs:]
-            _chat_json.dump(hist, open(CHAT_FILE, "w"))
+            _chat_hist_write(hist)
         except: pass
     # Apply file limit
     try:
@@ -2662,7 +2739,7 @@ def chat_history_clear():
                 for m in removed:
                     if m.get("file_id"):
                         removed_fids.add(m["file_id"])
-            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+            _chat_hist_write(data)
             # Remove orphaned files
             meta = _files_get_meta()
             new_meta = []
@@ -3043,6 +3120,19 @@ CONTACTS_FILE = f"{_HOME}/dashboard/chat_contacts.json"
 
 _chat_lock = _chat_th.Lock()
 
+def _json_replace(path, data):
+    """Write JSON via a temp file. A reader never sees a truncated history."""
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        _chat_json.dump(data, f, ensure_ascii=False)
+    os.replace(tmp, path)
+
+def _chat_hist_write(data):
+    _json_replace(CHAT_FILE, data)
+
 def _chat_drop_mms_spam():
     """Remove already stored inbound MMS-spam bubbles. Files are not attached to these messages."""
     if not _chat_spam_filter or not os.path.exists(CHAT_FILE):
@@ -3073,7 +3163,7 @@ def _chat_drop_mms_spam():
             else:
                 data[addr] = kept
         if n:
-            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+            _chat_hist_write(data)
             print(f"[CHAT SPAM] Removed {n} stored mms_adapter message(s)")
         if emptied and os.path.exists(CONTACTS_FILE):
             try:
@@ -3141,23 +3231,28 @@ def _room_save_cfg(cfg):
     return out
 
 def _room_load_history():
+    if not os.path.exists(CHAT_ROOM_HISTORY):
+        return []
     try:
-        data = _chat_json.load(open(CHAT_ROOM_HISTORY, encoding="utf-8"))
+        with open(CHAT_ROOM_HISTORY, encoding="utf-8") as f:
+            data = _chat_json.load(f)
         return data if isinstance(data, list) else []
     except Exception:
-        return []
+        return None
 
 def _room_save_msg(msg):
     """Append one room message. Returns False if msg_id already present."""
     mid = str(msg.get("msg_id") or "")
     with _chat_lock:
         hist = _room_load_history()
+        if hist is None:
+            return False
         if mid and any(m.get("msg_id") == mid for m in hist):
             return False
         hist.append(msg)
         hist = hist[-_ROOM_HISTORY_MAX:]
         os.makedirs(os.path.dirname(CHAT_ROOM_HISTORY), exist_ok=True)
-        _chat_json.dump(hist, open(CHAT_ROOM_HISTORY, "w", encoding="utf-8"), ensure_ascii=False)
+        _json_replace(CHAT_ROOM_HISTORY, hist)
         return True
 
 def _room_set_peer_status(msg_id, peer_addr, status, attempts=None):
@@ -3168,6 +3263,8 @@ def _room_set_peer_status(msg_id, peer_addr, status, attempts=None):
     with _chat_lock:
         try:
             hist = _room_load_history()
+            if hist is None:
+                return
             changed = False
             for m in hist:
                 if m.get("msg_id") != mid:
@@ -3195,7 +3292,7 @@ def _room_set_peer_status(msg_id, peer_addr, status, attempts=None):
                 break
             if changed:
                 os.makedirs(os.path.dirname(CHAT_ROOM_HISTORY), exist_ok=True)
-                _chat_json.dump(hist, open(CHAT_ROOM_HISTORY, "w", encoding="utf-8"), ensure_ascii=False)
+                _json_replace(CHAT_ROOM_HISTORY, hist)
         except Exception:
             pass
 
@@ -3206,6 +3303,8 @@ def _room_drop_msg(msg_id="", ts=None, direction="", text=""):
     direction = str(direction or "")
     with _chat_lock:
         hist = _room_load_history()
+        if hist is None:
+            return None
         found = None
         for i, m in enumerate(hist):
             if mid and m.get("msg_id") == mid:
@@ -3218,7 +3317,7 @@ def _room_drop_msg(msg_id="", ts=None, direction="", text=""):
             return None
         removed = hist.pop(found)
         os.makedirs(os.path.dirname(CHAT_ROOM_HISTORY), exist_ok=True)
-        _chat_json.dump(hist, open(CHAT_ROOM_HISTORY, "w", encoding="utf-8"), ensure_ascii=False)
+        _json_replace(CHAT_ROOM_HISTORY, hist)
         return removed
 
 def _room_field_str(fields, key):
@@ -3439,10 +3538,12 @@ def _chat_fail_stale_sending():
                         n += 1
                         changed = True
         if changed:
-            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+            _chat_hist_write(data)
     try:
         hist = _room_load_history()
         rchanged = False
+        if not isinstance(hist, list):
+            hist = []
         for m in hist:
             if m.get("direction") == "out" and m.get("status") == "sending":
                 m["status"] = "failed"
@@ -3450,7 +3551,7 @@ def _chat_fail_stale_sending():
                 rchanged = True
         if rchanged:
             os.makedirs(os.path.dirname(CHAT_ROOM_HISTORY), exist_ok=True)
-            _chat_json.dump(hist, open(CHAT_ROOM_HISTORY, "w", encoding="utf-8"), ensure_ascii=False)
+            _json_replace(CHAT_ROOM_HISTORY, hist)
     except Exception:
         pass
     return n
@@ -3569,27 +3670,39 @@ def _chat_on_receive(message):
     except: pass
 
 def _load_chat_history(addr):
-    try:
-        data = _chat_json.load(open(CHAT_FILE))
-        return data.get(addr, [])
-    except:
+    """Return the thread, [] if this peer has none, or None if the file could not be read."""
+    with _chat_lock:
+        if not os.path.exists(CHAT_FILE):
+            return []
+        try:
+            with open(CHAT_FILE, encoding="utf-8") as f:
+                data = _chat_json.load(f)
+        except Exception:
+            return None
+    if not isinstance(data, dict):
         return []
+    msgs = data.get(addr, [])
+    return msgs if isinstance(msgs, list) else []
 
 def _save_chat_msg(addr, msg):
     if not msg.get('text') and not msg.get('file_id'):
         return  # skip empty
     with _chat_lock:
         try:
-            try:
-                data = _chat_json.load(open(CHAT_FILE, encoding="utf-8"))
-            except:
+            if os.path.exists(CHAT_FILE):
+                with open(CHAT_FILE, encoding="utf-8") as f:
+                    data = _chat_json.load(f)
+            else:
+                data = {}
+            if not isinstance(data, dict):
                 data = {}
             if addr not in data:
                 data[addr] = []
             data[addr].append(msg)
             data[addr] = data[addr][-200:]
-            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
-        except: pass
+            _chat_hist_write(data)
+        except Exception:
+            pass
     # Cleanup chat files if folder exceeds configured limit
     try:
         _chat_cleanup_files(max_mb=CHAT_FILES_MAX_MB)
@@ -3616,7 +3729,7 @@ def _update_chat_msg_fields(addr, msg_id, **fields):
                     break
             else:
                 return
-            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+            _chat_hist_write(data)
         except: pass
 
 def _watch_lxm_state(msg, addr, msg_id):
@@ -3686,7 +3799,7 @@ def _chat_cleanup_files(max_mb=50):
                 data = _chat_json.load(open(CHAT_FILE))
                 for addr in data:
                     data[addr] = [m for m in data[addr] if m.get("file_id") not in removed_ids]
-                _chat_json.dump(data, open(CHAT_FILE, "w"))
+                _chat_hist_write(data)
             except: pass
 
 def _load_contacts():
@@ -3821,7 +3934,7 @@ def chat_history_delete(addr):
             except:
                 data = {}
             msgs = data.pop(addr, [])
-            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+            _chat_hist_write(data)
             # Remove files from this contact
             fids = {m["file_id"] for m in msgs if m.get("file_id")}
             if fids:
@@ -3870,7 +3983,7 @@ def chat_message_drop(addr):
                 return jsonify({"error": "not found"}), 404
             removed = msgs.pop(found)
             data[addr] = msgs
-            _chat_json.dump(data, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+            _chat_hist_write(data)
         except Exception as e:
             return jsonify({"error": str(e)}), 500
     fid = removed.get("file_id")
@@ -3888,7 +4001,10 @@ def chat_message_drop(addr):
 
 @app.route("/api/chat/history/<addr>")
 def chat_history(addr):
-    return jsonify(_load_chat_history(addr))
+    msgs = _load_chat_history(addr)
+    if msgs is None:
+        return jsonify({"error": "history unreadable"}), 503
+    return jsonify(msgs)
 
 def _chat_resolve_peer(dest_hash, timeout=45):
     """
@@ -4213,7 +4329,10 @@ def chat_room_settings():
 
 @app.route("/api/chat/room/history")
 def chat_room_history():
-    return jsonify(_room_load_history())
+    hist = _room_load_history()
+    if hist is None:
+        return jsonify({"error": "history unreadable"}), 503
+    return jsonify(hist)
 
 @app.route("/api/chat/room/history/drop", methods=["POST"])
 def chat_room_history_drop():
@@ -5628,7 +5747,7 @@ def chat_access_block():
                         popped = hist.pop(key, [])
                         if isinstance(popped, list):
                             msgs.extend(popped)
-                _chat_json.dump(hist, open(CHAT_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+                _chat_hist_write(hist)
             if os.path.exists(CONTACTS_FILE):
                 try:
                     contacts = _chat_json.load(open(CONTACTS_FILE, encoding="utf-8"))

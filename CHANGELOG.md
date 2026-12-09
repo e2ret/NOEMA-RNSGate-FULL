@@ -1,3 +1,13 @@
+## 1.2.3
+
+### Fixed
+- **Air log.** TCP traffic was filling the one 400-slot list in a few seconds and pushing radio rows out. RNode, TCP, I2P, Auto and other now each keep their own tail: 400, 200, 100, 100 and 100. The list is written to `~/dashboard/air_log.json` and loaded again after a dashboard restart. An empty buffer no longer swallows every packet.
+- **Chat history.** A reply no longer blanks the open thread. History is written through a temporary file, so a refresh in the middle of a save cannot read a half-written file and paint an empty chat. If the file cannot be read, the request fails and the messages already on screen stay.
+
+### Changed
+- **Nodes page.** The Air log sits in the right column. The Air menu item is gone. Region and TCP columns are gone, and so is the network map. Node count, refresh and clear stay with the node table. LoRa rows are sorted by hop count, fewer hops first, then by the newest announce that arrived on an RNode.
+- **Air log.** Opens on All, so a refresh shows every packet. Hop buttons filter the list and leave the time order alone. A row takes its color from the packet type. Headers stay put while the table scrolls. Type and address columns are wider.
+
 ## 1.2.2
 
 ### Added

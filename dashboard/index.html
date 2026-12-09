@@ -187,9 +187,9 @@ body{
   #rnode-left-split>div{min-height:0}
   #rf-activity-log,#interference-log{max-height:220px}
   #nodes-grid{grid-template-columns:1fr!important}
-  #nodes-dartboard{max-width:260px;margin:0 auto;display:block!important}
-  #nodes-table-wrap{height:auto!important;max-height:420px;overflow-x:auto!important}
-  #nodes-table{min-width:640px}
+  #nodes-air{border-left:0;padding-left:0;border-top:1px solid var(--bd);padding-top:12px}
+  #nodes-table-wrap,#air-table-wrap{height:auto!important;max-height:420px;overflow-x:auto!important}
+  #nodes-table{min-width:480px}
   #cfg-main-grid{grid-template-columns:1fr!important;grid-template-rows:auto auto}
   #cfg-area{min-height:280px!important}
   .rns-iface-scroll{flex:none!important;max-height:360px!important}
@@ -252,6 +252,19 @@ body{
 .chat-img-menu button:hover{background:rgba(61,173,220,.12);color:var(--teal)}
 .chat-img-menu button.sel{color:var(--teal)}
 .main{overflow-y:auto;padding:20px 20px;background:transparent;display:flex;flex-direction:column;flex:1;min-height:0}
+#nodes-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.9fr);gap:16px;flex:1;min-height:0;overflow:hidden;align-items:stretch}
+#nodes-main{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:hidden}
+#nodes-body{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;overflow:hidden}
+#nodes-air{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;border-left:1px solid var(--bd);padding-left:16px}
+#nodes-table-wrap,#air-table-wrap{min-height:0;overflow:auto}
+#nodes-table-wrap{flex:1;height:auto}
+#air-table-wrap{flex:1}
+#nodes-table,#air-table-wrap table{border-collapse:separate;border-spacing:0}
+#nodes-table thead th,#air-table-wrap thead th{position:sticky;top:0;z-index:2;background:#070911;white-space:nowrap}
+#nodes-table th:nth-child(1),#nodes-table td:nth-child(1){min-width:132px;white-space:nowrap}
+#nodes-table th:nth-child(2),#nodes-table td:nth-child(2){min-width:188px}
+#air-table-wrap th:nth-child(1),#air-table-wrap td:nth-child(1){min-width:96px;white-space:nowrap}
+#air-table-wrap th:nth-child(2),#air-table-wrap td:nth-child(2){min-width:112px;white-space:nowrap}
 .main:has(#panel-nodes.active){overflow-y:hidden}
 .main:has(#panel-system.active){overflow-y:hidden}
 .main:has(#panel-rnode.active){overflow-y:hidden}
@@ -1211,7 +1224,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
     <div class="sb-sec" data-i18n="sec_monitoring">Monitoring</div>
     <div class="hub-pill active" onclick="nav('home',this)"><div class="hub-pill-ic" style="color:var(--teal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><span data-i18n="nav_services">Services</span></div>
     <div class="hub-pill" onclick="nav('nodes',this);loadNodesPanel();"><div class="hub-pill-ic" style="color:var(--indigo)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 12h4m2-5.3L9.5 11M13 17.3L9.5 13"/></svg></div><span data-i18n="nav_nodes">Nodes</span></div>
-    <div class="hub-pill" onclick="nav('air',this);loadAirPanel();"><div class="hub-pill-ic" style="color:var(--teal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/><path d="M4 14c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/></svg></div><span data-i18n="nav_air">Air</span></div>
     <div class="hub-pill" onclick="nav('wardrive',this)" title="Wardrive coverage map" data-i18n-title="nav_wardrive"><div class="hub-pill-ic" style="color:var(--am)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/></svg></div><span data-i18n="nav_wardrive">Wardrive map</span></div>
     <div class="hub-pill" onclick="nav('logs',this)"><div class="hub-pill-ic" style="color:var(--slate)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><line x1="12" y1="15" x2="17" y2="15"/></svg></div><span data-i18n="nav_logs">Logs</span></div>
     <div class="sb-sec" data-i18n="sec_network">Network</div>
@@ -2342,33 +2354,29 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
 
     <!-- NODE TRACKER -->
     <div class="panel" id="panel-nodes">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
-        <div class="section-lbl" style="margin:0" data-i18n="nav_nodes">Nodes</div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div id="nodes-grid">
+        <div id="nodes-main">
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;flex-shrink:0">
           <span id="nodes-count" style="font-size:12px;color:var(--mu)"></span>
           <button class="sys-btn teal" onclick="loadNodesPanel()" data-i18n="btn_refresh">REFRESH</button>
-          <button class="sys-btn rd" onclick="uiConfirm({title:t('txt_confirm_title'),body:t('txt_clear_nodes_confirm'),danger:true}).then(ok=>{if(ok)clearNodes()})">🗑 Clear</button>
-        </div>
+          <button class="sys-btn rd" onclick="uiConfirm({title:t('txt_confirm_title'),body:t('txt_clear_nodes_confirm'),danger:true}).then(ok=>{if(ok)clearNodes()})" data-i18n="btn_clear">Clear</button>
       </div>
 
-      <!-- Type filter pills -->
-      <div style="margin-bottom:10px">
-        <input id="nodes-search" type="text" placeholder="Search by name, hash or type…" oninput="_renderNodesTable()"
-          style="width:100%;box-sizing:border-box;background:var(--s1);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:7px 12px;outline:none"
-          data-i18n-placeholder="ph_nodes_search">
-      </div>
+      <input id="nodes-search" type="text" placeholder="Search by name, hash or type…" oninput="_renderNodesTable()"
+        style="width:100%;box-sizing:border-box;background:var(--s1);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:7px 12px;outline:none;flex-shrink:0"
+        data-i18n-placeholder="ph_nodes_search">
 
-      <div id="nodes-filter" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+      <div id="nodes-filter" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-shrink:0">
         <button class="sys-btn active" style="border-radius:var(--radius)" onclick="setNodeFilter('all',this)" data-i18n="filter_all">All</button>
         <button class="sys-btn" style="border-radius:var(--radius);color:var(--pink)" onclick="setNodeFilter('LXMF',this)">LXMF</button>
         <button class="sys-btn" style="border-radius:var(--radius);color:var(--sky)" onclick="setNodeFilter('Nomadnet',this)">Nomadnet</button>
         <button class="sys-btn" style="border-radius:var(--radius);color:var(--am)" onclick="setNodeFilter('PropNode',this)">PropNode</button>
         <button class="sys-btn" style="border-radius:var(--radius);color:var(--mu)" onclick="setNodeFilter('RNS',this)">RNS</button>
         <span style="width:1px;height:18px;background:var(--bd);margin:0 2px"></span>
-        <button id="nodes-lora-toggle" class="sys-btn" style="border-radius:var(--radius);color:var(--teal)" onclick="toggleLoraFilter(this)" title="Show only nodes heard directly over LoRa (RNode) — works together with the type filter above">📡 LoRa</button>
+        <button id="nodes-lora-toggle" class="sys-btn" style="border-radius:var(--radius);color:var(--teal)" onclick="toggleLoraFilter(this)" title="Узлы, чей анонс пришёл на RNode. Сверху те, до кого меньше хопов.">📡 LoRa</button>
       </div>
 
-      <div id="nodes-hops" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-6px 0 14px">
+      <div id="nodes-hops" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-shrink:0">
         <span style="font-size:11px;color:var(--mu);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-right:2px" data-i18n="flt_hops">Hops</span>
         <button class="sys-btn active" style="border-radius:var(--radius)" data-hop="any" onclick="setHopFilter('any',this)" data-i18n="flt_any">Any</button>
         <button class="sys-btn" style="border-radius:var(--radius);min-width:34px" data-hop="0" onclick="setHopFilter('0',this)" title="Direct neighbours (0 hops)">0</button>
@@ -2381,89 +2389,68 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
         <button id="nodes-tcp-toggle" class="sys-btn" style="border-radius:var(--radius);color:var(--bl)" onclick="toggleTcpFilter(this)" title="Show only nodes whose announces reached us over TCP / the network (not LoRa) — works together with the other filters" data-i18n-title="flt_tcp_hint">🌐 TCP</button>
       </div>
 
-      <!-- Dartboard + Table two-column layout -->
-      <div id="nodes-grid" style="display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start;flex:1;min-height:0;overflow:hidden">
-        <!-- LEFT: Dartboard -->
-        <div style="background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px;position:sticky;top:0;align-self:start">
-          <div style="font-size:10px;color:var(--mu);letter-spacing:.08em;margin-bottom:8px;font-family:var(--mono)">NETWORK MAP</div>
-          <svg id="nodes-dartboard" viewBox="-160 -160 320 320" width="100%" style="display:block">
-            <!-- Rings for hops 0-6 -->
-            <circle cx="0" cy="0" r="150" fill="none" stroke="#3daddc08" stroke-width="1"/>
-            <circle cx="0" cy="0" r="125" fill="none" stroke="#3daddc08" stroke-width="1"/>
-            <circle cx="0" cy="0" r="100" fill="none" stroke="#3daddc10" stroke-width="1"/>
-            <circle cx="0" cy="0" r="75"  fill="none" stroke="#3daddc10" stroke-width="1"/>
-            <circle cx="0" cy="0" r="50"  fill="none" stroke="#3daddc15" stroke-width="1"/>
-            <circle cx="0" cy="0" r="25"  fill="none" stroke="#3daddc20" stroke-width="1"/>
-            <!-- Hop labels -->
-            <text x="2"  y="-152" fill="#3daddc40" font-size="7" font-family="monospace" text-anchor="middle">6</text>
-            <text x="2"  y="-127" fill="#3daddc40" font-size="7" font-family="monospace" text-anchor="middle">5</text>
-            <text x="2"  y="-102" fill="#3daddc40" font-size="7" font-family="monospace" text-anchor="middle">4</text>
-            <text x="2"  y="-77"  fill="#3daddc40" font-size="7" font-family="monospace" text-anchor="middle">3</text>
-            <text x="2"  y="-52"  fill="#3daddc40" font-size="7" font-family="monospace" text-anchor="middle">2</text>
-            <text x="2"  y="-27"  fill="#3daddc40" font-size="7" font-family="monospace" text-anchor="middle">1</text>
-            <text x="2"  y="5"    fill="#3daddc70" font-size="7" font-family="monospace" text-anchor="middle">0</text>
-            <!-- Center dot (this node) -->
-            <circle cx="0" cy="0" r="5" fill="#3daddc" style="filter:drop-shadow(0 0 4px #3daddc)"/>
-            <!-- Nodes rendered by JS -->
-            <g id="dartboard-nodes"></g>
-          </svg>
-          <!-- Tooltip -->
-          <div id="dartboard-tooltip" style="display:none;font-size:10px;font-family:var(--mono);color:var(--gr);background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:4px 8px;margin-top:6px;word-break:break-all"></div>
-        </div>
-
-        <!-- RIGHT: Table -->
-        <div id="nodes-table-wrap" style="overflow-y:auto;height:calc(100vh - 280px)">
+      <div id="nodes-body">
+        <div id="nodes-table-wrap">
           <table id="nodes-table" style="width:100%;border-collapse:collapse;font-size:13px">
             <thead>
               <tr style="color:var(--mu);font-size:11px;text-align:left;border-bottom:1px solid var(--bd)">
                 <th style="padding:6px 8px;font-weight:600" data-i18n="col_type">Type</th>
                 <th style="padding:6px 8px;font-weight:600" data-i18n="col_hash">Address</th>
                 <th style="padding:6px 8px;font-weight:600" data-i18n="col_name">Name</th>
-                <th style="padding:6px 8px;font-weight:600" data-i18n="col_region">Region</th>
-                <th style="padding:6px 8px;font-weight:600" data-i18n="col_tcp">TCP</th>
                 <th style="padding:6px 8px;font-weight:600" data-i18n="col_hops">Hops</th>
                 <th style="padding:6px 8px;font-weight:600" data-i18n="col_first_seen">First seen</th>
                 <th style="padding:6px 8px;font-weight:600" data-i18n="col_last_seen">Last seen</th>
               </tr>
             </thead>
             <tbody id="nodes-tbody">
-              <tr><td colspan="5" style="padding:24px;text-align:center;color:var(--mu)" data-i18n="txt_nodes_loading">Loading…</td></tr>
+              <tr><td colspan="6" style="padding:24px;text-align:center;color:var(--mu)" data-i18n="txt_nodes_loading">Loading…</td></tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
-
-    <!-- AIR: packets the stack accepted, including those that never become nodes -->
-    <div class="panel" id="panel-air">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <div class="section-lbl" style="margin:0" data-i18n="nav_air">Air</div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span id="air-count" style="font-size:12px;color:var(--mu)"></span>
-          <button class="sys-btn" id="air-f-rnode" onclick="setAirFilter('rnode',this)" data-i18n="air_f_rnode">RNode</button>
-          <button class="sys-btn" id="air-f-tcp" onclick="setAirFilter('tcp',this)">TCP</button>
-          <button class="sys-btn" id="air-f-all" onclick="setAirFilter('all',this)" data-i18n="filter_all">All</button>
-          <button class="sys-btn rd" onclick="clearAir()" data-i18n="btn_clear">Clear</button>
         </div>
-      </div>
-      <div style="font-size:11px;color:var(--mu);margin-bottom:12px" data-i18n="txt_air_hint">Packets this gateway's Reticulum already accepted. Announces stay on Nodes. Data, link and proof packets show up here, with the RSSI and SNR of that reception when it came from the RNode. The radio stays on the network. Frames the radio itself dropped are not in this log.</div>
-      <div style="overflow-y:auto;height:calc(100vh - 240px)">
-        <table style="width:100%;border-collapse:collapse;font-size:13px">
-          <thead>
-            <tr style="color:var(--mu);font-size:11px;text-align:left;border-bottom:1px solid var(--bd)">
-              <th style="padding:6px 8px;font-weight:600" data-i18n="col_time">Time</th>
-              <th style="padding:6px 8px;font-weight:600" data-i18n="col_type">Type</th>
-              <th style="padding:6px 8px;font-weight:600" data-i18n="col_hash">Address</th>
-              <th style="padding:6px 8px;font-weight:600" data-i18n="col_hops">Hops</th>
-              <th style="padding:6px 8px;font-weight:600" data-i18n="air_col_via">Via</th>
-              <th style="padding:6px 8px;font-weight:600" data-i18n="sec_rssi">RSSI dBm</th>
-              <th style="padding:6px 8px;font-weight:600" data-i18n="sec_snr">SNR dB</th>
-            </tr>
-          </thead>
-          <tbody id="air-tbody">
-            <tr><td colspan="7" style="padding:24px;text-align:center;color:var(--mu)" data-i18n="txt_air_empty">No packets yet.</td></tr>
-          </tbody>
-        </table>
+        <div id="nodes-air">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex-shrink:0">
+            <div class="section-lbl" style="margin:0" data-i18n="nav_air">Air</div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span id="air-count" style="font-size:12px;color:var(--mu)"></span>
+              <button class="sys-btn rd" onclick="clearAir()" data-i18n="btn_clear">Clear</button>
+            </div>
+          </div>
+          <div id="air-filter" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-shrink:0">
+            <button class="sys-btn" id="air-f-rnode" style="border-radius:var(--radius)" onclick="setAirFilter('rnode',this)" data-i18n="air_f_rnode">RNode</button>
+            <button class="sys-btn" id="air-f-tcp" style="border-radius:var(--radius)" onclick="setAirFilter('tcp',this)">TCP</button>
+            <button class="sys-btn active" id="air-f-all" style="border-radius:var(--radius)" onclick="setAirFilter('all',this)" data-i18n="filter_all">All</button>
+          </div>
+          <div id="air-hops" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-shrink:0">
+            <span style="font-size:11px;color:var(--mu);font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-right:2px" data-i18n="flt_hops">Hops</span>
+            <button class="sys-btn active" style="border-radius:var(--radius)" data-hop="any" onclick="setAirHopFilter('any',this)" data-i18n="flt_any">Any</button>
+            <button class="sys-btn" style="border-radius:var(--radius);min-width:34px" data-hop="0" onclick="setAirHopFilter('0',this)">0</button>
+            <button class="sys-btn" style="border-radius:var(--radius);min-width:34px" data-hop="1" onclick="setAirHopFilter('1',this)">1</button>
+            <button class="sys-btn" style="border-radius:var(--radius);min-width:34px" data-hop="2" onclick="setAirHopFilter('2',this)">2</button>
+            <button class="sys-btn" style="border-radius:var(--radius);min-width:34px" data-hop="3" onclick="setAirHopFilter('3',this)">3</button>
+            <button class="sys-btn" style="border-radius:var(--radius);min-width:34px" data-hop="4+" onclick="setAirHopFilter('4+',this)">4+</button>
+            <button class="sys-btn" style="border-radius:var(--radius);min-width:34px" data-hop="p03" onclick="setAirHopFilter('p03',this)">0–3</button>
+          </div>
+          <div id="air-table-wrap">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+              <thead>
+                <tr style="color:var(--mu);font-size:11px;text-align:left;border-bottom:1px solid var(--bd)">
+                  <th style="padding:6px 8px;font-weight:600" data-i18n="col_time">Time</th>
+                  <th style="padding:6px 8px;font-weight:600" data-i18n="col_type">Type</th>
+                  <th style="padding:6px 8px;font-weight:600" data-i18n="col_hash">Address</th>
+                  <th style="padding:6px 8px;font-weight:600" data-i18n="col_hops">Hops</th>
+                  <th style="padding:6px 8px;font-weight:600" data-i18n="air_col_via">Via</th>
+                  <th style="padding:6px 8px;font-weight:600" data-i18n="sec_rssi">RSSI</th>
+                  <th style="padding:6px 8px;font-weight:600" data-i18n="sec_snr">SNR</th>
+                </tr>
+              </thead>
+              <tbody id="air-tbody">
+                <tr><td colspan="7" style="padding:24px;text-align:center;color:var(--mu)" data-i18n="txt_air_empty">No packets yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2969,7 +2956,6 @@ function nav(id,el){
   if(id==="sdr") sdrPanelOpen();
   if(id!=="sdr") sdrPanelClose();
   if(id==="nodes") loadNodesPanel();
-  if(id==="air") loadAirPanel();
   else if(_airTimer){ clearInterval(_airTimer); _airTimer=null; }
   if(id==="home"){ netmapOpen("home"); loadAddressesPanel(); } else netmapClose();
   if(id==="system") nmSettingsOpen();
@@ -4906,12 +4892,14 @@ async function loadChatHops(addr, tries){
 
 
 function renderChatMsgs(msgs, forceScroll){
-  chatLastRenderedMsgs = msgs;
+  if(!Array.isArray(msgs)) return;
   const box = document.getElementById("chat-messages");
   if(!box) return;
   const wasNearBottom = forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
   const inRoom = chatMode === "room";
-  box.innerHTML = msgs.filter(m => m.text || m.file_id).map((m, i) => {
+  let html = "";
+  try{
+  html = msgs.filter(m => m && (m.text || m.file_id)).map((m, i) => {
     const isOut = m.direction==="out";
     const time = new Date(m.ts*1000).toLocaleTimeString(_uiLocale(),{hour:"2-digit",minute:"2-digit",hour12:false});
     let body = "";
@@ -4927,7 +4915,7 @@ function renderChatMsgs(msgs, forceScroll){
     } else {
       body = `<div style="font-size:12px;color:var(--tx)">${esc(m.text)}</div>`;
     }
-    const quote = (m.reply_quote || "").trim();
+    const quote = String(m.reply_quote || "").trim();
     const quoteHtml = quote ? `<div class="chat-quote">${esc(quote)}</div>` : "";
     const fromLabel = (!isOut && inRoom && m.from) ? `<div style="font-size:9px;color:var(--teal);margin-bottom:2px">${esc((chatContacts.find(c=>c.addr===m.from)||{}).name || String(m.from).slice(0,8))}</div>` : "";
     const rfBits = [];
@@ -4950,6 +4938,11 @@ function renderChatMsgs(msgs, forceScroll){
       </div>
     </div>`;
 }).join("");
+  }catch(e){
+    return;
+  }
+  chatLastRenderedMsgs = msgs;
+  box.innerHTML = html;
   if(wasNearBottom) box.scrollTop = box.scrollHeight;
 }
 
@@ -7600,19 +7593,22 @@ function _renderNodesTable(){
       (n.tcp_addr && n.tcp_addr.toLowerCase().includes(q))
     );
 
-  // LoRa view: most recently heard over radio first — "what's around me right now"
-  if(_loraOnly) rows = rows.slice().sort((a,b) => (b.last_via_rnode||0) - (a.last_via_rnode||0));
+  if(_loraOnly) rows = rows.slice().sort((a,b) => {
+    const ha = (a.hops === null || a.hops === undefined) ? 999 : a.hops;
+    const hb = (b.hops === null || b.hops === undefined) ? 999 : b.hops;
+    if(ha !== hb) return ha - hb;
+    return (b.last_via_rnode||0) - (a.last_via_rnode||0);
+  });
 
   document.getElementById('nodes-count').textContent =
     (_nodesFilter === 'all' && !_loraOnly && !_hopSel.size && !_tcpOnly)
       ? `${_nodesData.length} nodes`
       : `${rows.length} / ${_nodesData.length}`;
 
-  // Render dartboard with all data (not filtered) so map always shows full picture
   _renderDartboard(_nodesData);
 
   if(!rows.length){
-    tbody.innerHTML = `<tr><td colspan="8" style="padding:32px;text-align:center;color:var(--mu)">No nodes seen yet — waiting for announces…</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="padding:32px;text-align:center;color:var(--mu)">No nodes seen yet — waiting for announces…</td></tr>`;
     return;
   }
 
@@ -7623,15 +7619,13 @@ function _renderNodesTable(){
       ? `<span title="RSSI ${n.rssi} dBm${(n.snr !== null && n.snr !== undefined) ? ', SNR ' + n.snr + ' dB' : ''} — last announce over LoRa, ${_fmtRelTime(n.sig_ts)}" style="margin-left:4px;white-space:nowrap;font-family:var(--mono);font-size:10px;color:${n.rssi >= -95 ? 'var(--teal)' : n.rssi >= -112 ? 'var(--sky)' : 'var(--mu)'}">${Math.round(n.rssi)} dBm${(n.snr !== null && n.snr !== undefined) ? ' · ' + Math.round(n.snr) + ' dB' : ''}</span>`
       : '';
     const loraBadge = (n.via_rnode
-      ? `<span title="Heard directly over LoRa (${esc(n.via_interface||'RNode')}) — last: ${_fmtRelTime(n.last_via_rnode)}" style="margin-left:5px">📡</span>${sigTxt}`
+      ? `<span title="Announce arrived on ${esc(n.via_interface||'RNode')} — last: ${_fmtRelTime(n.last_via_rnode)}" style="margin-left:5px">📡</span>${sigTxt}`
       : '') + ((n.via && n.via.tcp)
       ? `<span title="Announce heard over TCP / network — last: ${_fmtRelTime(n.via.tcp)}" style="margin-left:5px">🌐</span>`
       : '');
-    const hashShort = n.hash ? n.hash.substring(0,16)+'…' : '—';
+    const hashShort = n.hash ? n.hash.substring(0,22)+'…' : '—';
     const fullHash  = esc(n.hash||'');
     const name  = n.name ? esc(n.name) : `<span style="color:var(--mu)">—</span>`;
-    const region = n.region ? `<span style="font-size:10px;color:var(--mu)">${esc(n.region)}</span>` : '—';
-    const tcp = n.tcp_addr ? `<span style="font-family:var(--mono);font-size:10px;color:var(--bl)">${esc(n.tcp_addr)}</span>` : '—';
     const hops  = (n.hops !== null && n.hops !== undefined) ? n.hops : '?';
     const first = n.first_seen ? _fmtRelTime(n.first_seen) : '—';
     const last  = _fmtRelTime(n.last_seen);
@@ -7644,8 +7638,6 @@ function _renderNodesTable(){
       <td style="padding:8px 8px">${badge}${loraBadge}</td>
       <td style="padding:8px 8px;white-space:nowrap">${hashTd}</td>
       <td style="padding:8px 8px;color:var(--tx)">${name}</td>
-      <td style="padding:8px 8px">${region}</td>
-      <td style="padding:8px 8px">${tcp}</td>
       <td style="padding:8px 8px;text-align:center;color:var(--mu)">${hops}</td>
       <td style="padding:8px 8px;color:var(--mu);white-space:nowrap">${first}</td>
       <td style="padding:8px 8px;color:var(--mu);white-space:nowrap">${last}</td>
@@ -7770,6 +7762,7 @@ function setNodeFilter(type, btn){
 }
 
 async function loadNodesPanel(){
+  loadAirPanel();
   try{
     const r = await fetch(API+'/api/nodes?_='+Date.now());
     const d = await r.json();
@@ -7777,7 +7770,7 @@ async function loadNodesPanel(){
     _renderNodesTable();
   } catch(e){
     const tbody = document.getElementById('nodes-tbody');
-    if(tbody) tbody.innerHTML = `<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--rd)">Failed to load nodes — server unavailable or returned an unexpected response</td></tr>`;
+    if(tbody) tbody.innerHTML = `<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--rd)">Failed to load nodes — server unavailable or returned an unexpected response</td></tr>`;
   }
 }
 
@@ -7788,7 +7781,8 @@ async function clearNodes(){
 }
 
 let _airRows = [];
-let _airFilter = "rnode";
+let _airFilter = "all";
+let _airHopSel = new Set();
 let _airTimer = null;
 
 function setAirFilter(kind, btn){
@@ -7800,25 +7794,46 @@ function setAirFilter(kind, btn){
   _renderAir();
 }
 
+function setAirHopFilter(key, btn){
+  if(key === 'any') _airHopSel.clear();
+  else if(key === 'p03') _airHopSel = (_airHopSel.size === 4 && ['0','1','2','3'].every(k => _airHopSel.has(k))) ? new Set() : new Set(['0','1','2','3']);
+  else { if(_airHopSel.has(key)) _airHopSel.delete(key); else _airHopSel.add(key); }
+  const all03 = _airHopSel.size === 4 && ['0','1','2','3'].every(k => _airHopSel.has(k));
+  document.querySelectorAll('#air-hops [data-hop]').forEach(b => {
+    const k = b.dataset.hop;
+    b.classList.toggle('active', k === 'any' ? _airHopSel.size === 0 : k === 'p03' ? all03 : _airHopSel.has(k));
+  });
+  _renderAir();
+}
+
 function _renderAir(){
   const tbody = document.getElementById("air-tbody");
   const count = document.getElementById("air-count");
   if(!tbody) return;
-  const rows = _airRows.filter(r => _airFilter==="all" || r.kind===_airFilter);
+  const rows = _airRows.filter(r => _airFilter==="all" || r.kind===_airFilter)
+    .filter(r => !_airHopSel.size || _airHopSel.has(_hopBucket(r.hops)));
   if(count) count.textContent = rows.length ? String(rows.length) : "";
   if(!rows.length){
     tbody.innerHTML = `<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--mu)">${t("txt_air_empty")}</td></tr>`;
     return;
   }
+  const airTone = {
+    data:"#5ec0e6",
+    announce:"#d7eef8",
+    link:"#1e6f96",
+    proof:"#7eb4d0",
+    other:"#5a8eaa",
+  };
   tbody.innerHTML = rows.map(r=>{
     const tm = r.ts ? new Date(r.ts*1000).toLocaleTimeString() : "";
     const typ = t("air_"+(r.type||"other")) || r.type || "";
-    const dest = r.dest ? `<span style="font-family:var(--mono);font-size:11px">${r.dest.slice(0,16)}</span>` : "";
+    const tone = airTone[r.type] || airTone.other;
+    const dest = r.dest ? `<span style="font-family:var(--mono);font-size:11px">${r.dest.slice(0,22)}</span>` : "";
     const hops = (r.hops===null || r.hops===undefined) ? "" : r.hops;
     const rssi = (r.rssi===null || r.rssi===undefined) ? "" : Math.round(r.rssi);
     const snr = (r.snr===null || r.snr===undefined) ? "" : Math.round(r.snr);
     const via = r.iface || r.kind || "";
-    return `<tr style="border-bottom:1px solid var(--bd)"><td style="padding:6px 8px;font-family:var(--mono);font-size:11px">${tm}</td><td style="padding:6px 8px">${typ}</td><td style="padding:6px 8px">${dest}</td><td style="padding:6px 8px">${hops}</td><td style="padding:6px 8px;font-size:11px;color:var(--mu)">${via}</td><td style="padding:6px 8px;font-family:var(--mono)">${rssi}</td><td style="padding:6px 8px;font-family:var(--mono)">${snr}</td></tr>`;
+    return `<tr style="border-bottom:1px solid var(--bd);color:${tone}"><td style="padding:6px 8px 6px 10px;font-family:var(--mono);font-size:11px;box-shadow:inset 3px 0 0 ${tone}">${tm}</td><td style="padding:6px 8px;font-weight:600">${typ}</td><td style="padding:6px 8px">${dest}</td><td style="padding:6px 8px">${hops}</td><td style="padding:6px 8px;font-size:11px">${via}</td><td style="padding:6px 8px;font-family:var(--mono)">${rssi}</td><td style="padding:6px 8px;font-family:var(--mono)">${snr}</td></tr>`;
   }).join("");
 }
 
