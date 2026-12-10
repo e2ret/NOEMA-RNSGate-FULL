@@ -1,5 +1,8 @@
 ## 1.2.3
 
+### Added
+- **Noema RNS Phone.** Android 8 and newer, arm64, no root. The app unpacks Alpine, installs this gateway, and opens the dashboard full screen inside the app. Start and stop are on the phone. A new chat message beeps from the phone speaker. The gateway does not start on boot: after a reboot, open the app and press Start. A USB RNode does not show up in this build. The APK is in `noema-phone/`.
+
 ### Fixed
 - **Air log.** TCP traffic was filling the one 400-slot list in a few seconds and pushing radio rows out. RNode, TCP, I2P, Auto and other now each keep their own tail: 400, 200, 100, 100 and 100. The list is written to `~/dashboard/air_log.json` and loaded again after a dashboard restart. An empty buffer no longer swallows every packet.
 - **Chat history.** A reply no longer blanks the open thread. History is written through a temporary file, so a refresh in the middle of a save cannot read a half-written file and paint an empty chat. If the file cannot be read, the request fails and the messages already on screen stay.
