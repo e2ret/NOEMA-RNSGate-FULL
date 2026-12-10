@@ -38,20 +38,6 @@ FULL is a sibling to [NOEMA RNSGate Lite](https://github.com/e2ret/NOEMA-RNSGate
 >
 > Details: [RNS Changelog](https://github.com/markqvist/Reticulum/blob/master/Changelog.md) · [Protecting Open Networks](https://reticulum.network/manual/protecting.html)
 
-### Key difference from Lite
-
-| | Lite | FULL |
-|---|---|---|
-| Reticulum owner | `rnsd` (separate process) | `dashboard` (Flask app) |
-| RSSI/SNR access | ❌ always null | ✅ real values |
-| RF telemetry history | ❌ | ✅ |
-| Node Tracker | ❌ | ✅ |
-| RF Activity Log | ❌ | ✅ |
-| Interference Detection | ❌ | ✅ |
-| Network Map (dartboard) | ❌ | ✅ |
-| PTY Terminal | ❌ | ✅ |
-| SDR Spectrum & LoRa Packet Detection | ❌ | ✅ |
-
 ### Features
 
 - **Radio Observatory** — real-time RSSI/SNR/Noise/Airtime graphs from RNodeInterface
