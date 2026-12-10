@@ -7,6 +7,9 @@
 
 <img width="800" alt="NOEMA RNSGate FULL" src="https://github.com/user-attachments/assets/0e1a1ee3-6a08-4b54-9403-e0680cf26596" />
 
+> [!IMPORTANT]
+> **Android.** Noema RNS Phone runs this gateway on a phone. Android 8 or newer, arm64, no root. The app unpacks Alpine, installs the gateway, and opens the dashboard full screen. [Download the APK](https://github.com/e2ret/NOEMA-RNSGate-FULL/releases/download/v1.2.3/Noema.RNS.Phone.apk). The same file sits in [`noema-phone/`](noema-phone/). After a reboot, open the app and press Start. A USB RNode does not show up in this build.
+
 [![Translate](https://img.shields.io/badge/Translate-To_Your_Language-red)](https://translate.google.com/translate?sl=auto&u=https://github.com/e2ret/NOEMA-RNSGate-FULL)
 
 FULL is a sibling to [NOEMA RNSGate Lite](https://github.com/e2ret/NOEMA-RNSGate-Lite) — the key architectural difference is that the dashboard itself owns the Reticulum instance directly, giving it real access to RF telemetry from RNode interfaces.
@@ -71,11 +74,12 @@ FULL is a sibling to [NOEMA RNSGate Lite](https://github.com/e2ret/NOEMA-RNSGate
 | RAM | 2 GB | 4 GB+ |
 | Storage | 8 GB | 16 GB+ |
 | OS | Ubuntu 22.04+ / Debian 12+ (x86_64 or ARM64) | Ubuntu 24.04 LTS |
+| Android | Noema RNS Phone, Android 8+, arm64, no root | the same phone |
 | Python | 3.10+ | 3.11+ |
 | RNode (optional) | any supported RNode device | Heltec LoRa32 v4 |
 | RTL-SDR (optional) | RTL-SDR Blog V4 | RTL-SDR Blog V4 |
 
-**Tested on:** Orange Pi 3 LTS, Orange Pi 5, Raspberry Pi 4, x86_64 mini PCs (Beelink, etc.)
+**Tested on:** Orange Pi 3 LTS, Orange Pi 5, Raspberry Pi 4, x86_64 mini PCs (Beelink, etc.), Android 10 via Noema RNS Phone
 
 ### Quick Install
 
