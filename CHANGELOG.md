@@ -18,6 +18,7 @@
 - **Wardrive map (`map_server.py`).** Escaped `\\/` in the inline `darkosm` JS regexes to eliminate Python `SyntaxWarning: invalid escape sequence`.
 - **Git update check (`safe.directory`).** Passed `-c safe.directory=<install_dir>` to `git` in `/api/git_status` and **Update NOEMA** (plus registered system `safe.directory` in `post-update.sh`) so `dubious ownership` no longer hides the update button when `dashboard` runs as `root`.
 - **Noema RNS Phone update.** `scripts/post-update.sh` now re-applies `/root/noema-phone/patch-dashboard.py` when present (phone-only) so in-app **Update NOEMA** keeps Alpine compatibility.
+- **Native Alpine / phone support (`dashboard/app.py`).** Added built-in fallback when `systemctl` is absent (`_HAS_SYSTEMCTL`, single `ps` probe for `/api/services`, socket-based IP lookup instead of `hostname -I`, and native start/stop/restart for services including `lxmd`), speeding up the phone UI and removing `/bin/sh: systemctl: not found` errors.
 
 ## 1.2.3
 

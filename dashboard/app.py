@@ -507,17 +507,18 @@ def _heal_runtime_deps():
         out, rc = sh(f"bash {post} 2>&1", timeout=900)
         print(f"[heal] post-update.sh rc={rc} {out[-400:]}")
         installed = True
-    out, _ = sh("systemctl list-unit-files wardrive_bot.service wardrive_map.service 2>/dev/null | grep -c wardrive || true")
-    try:
-        n = int((out or "0").strip().splitlines()[-1])
-    except Exception:
-        n = 0
-    if n > 0:
-        sh("systemctl enable --now wardrive_bot wardrive_map 2>&1 || true", timeout=120)
-        print("[heal] wardrive_bot / wardrive_map enable --now")
-    if installed:
-        print("[heal] restarting dashboard after runtime heal")
-        subprocess.Popen("sleep 2 && systemctl restart dashboard", shell=True)
+    if _HAS_SYSTEMCTL:
+        out, _ = sh("systemctl list-unit-files wardrive_bot.service wardrive_map.service 2>/dev/null | grep -c wardrive || true")
+        try:
+            n = int((out or "0").strip().splitlines()[-1])
+        except Exception:
+            n = 0
+        if n > 0:
+            sh("systemctl enable --now wardrive_bot wardrive_map 2>&1 || true", timeout=120)
+            print("[heal] wardrive_bot / wardrive_map enable --now")
+        if installed:
+            print("[heal] restarting dashboard after runtime heal")
+            subprocess.Popen("sleep 2 && systemctl restart dashboard", shell=True)
     elif not ok:
         print("[heal] maxminddb still missing after pip attempts")
 
@@ -826,16 +827,85 @@ def wardrive_clear_db():
     except Exception as e:
         return jsonify({"ok": False, "error": str(e), "db_path": db_path}), 500
 
+_HAS_SYSTEMCTL = os.path.isfile("/bin/systemctl") or os.path.isfile("/usr/bin/systemctl")
+_SVC_PROBES = {
+    "dashboard": "dashboard/app.py",
+    "noema_lxmf_bridge": "noema_lxmf_bridge.py",
+    "i2pd": "i2pd",
+    "nomadnet": "nomadnet",
+    "lxmd": "lxmd",
+    "noema-voice": "noema-voice-server",
+    "rbrowser": "rBrowser.py",
+    "wardrive_bot": "wardrive_bot.py",
+    "wardrive_map": "map_server.py",
+    "noema-radio": "radio_lxst.py",
+}
+
+
+def _svc_status_pair(name, ps_out=None):
+    """Return (status, enabled) for a service on systemd or Alpine/PRoot."""
+    if not _HAS_SYSTEMCTL:
+        if name == "dashboard":
+            return "active", "n/a"
+        probe = _SVC_PROBES.get(name)
+        if not probe:
+            return "inactive", "n/a"
+        if ps_out is None:
+            ps_out, _ = sh("ps")
+        return ("active" if probe in ps_out else "inactive"), "n/a"
+    st_lines = sh(f"systemctl is-active {name} 2>/dev/null")[0].splitlines()
+    en_lines = sh(f"systemctl is-enabled {name} 2>/dev/null")[0].splitlines()
+    st = st_lines[0].strip() if st_lines else "inactive"
+    en = en_lines[0].strip() if en_lines else "n/a"
+    if st not in ("active", "inactive", "failed", "activating", "deactivating"):
+        st = "inactive"
+    return st, en
+
+
+def _svc_ctl(name, action):
+    """Start/stop/restart a service on systemd or Alpine/PRoot."""
+    if _HAS_SYSTEMCTL:
+        return sh(f"sudo systemctl {action} {name}")
+    if action in ("enable", "disable"):
+        return "", 0
+    probe = _SVC_PROBES.get(name)
+    if action in ("stop", "restart") and probe and name != "dashboard":
+        sh(f"pkill -f '{probe}' 2>/dev/null || true")
+        if action == "stop":
+            return "", 0
+        import time as _t
+        _t.sleep(1)
+    root = f"{_HOME}/NOEMA-RNSGate-FULL"
+    py = f"{root}/.venv/bin/python3"
+    cmds = {
+        "noema_lxmf_bridge": f"nohup {py} {root}/noema_lxmf_bridge.py >/var/log/noema_lxmf_bridge.log 2>&1 &",
+        "i2pd": "i2pd --daemon --conf=/etc/i2pd/i2pd.conf --tunconf=/etc/i2pd/tunnels.conf >/var/log/i2pd.log 2>&1 || i2pd --daemon >/var/log/i2pd.log 2>&1",
+        "nomadnet": f"nohup {root}/.venv/bin/nomadnet --daemon --rnsconfig {RNS_CONFIG_DIR} >/var/log/nomadnet.log 2>&1 &",
+        "lxmd": f"nohup {root}/.venv/bin/lxmd --rnsconfig {RNS_CONFIG_DIR} --config {_HOME}/.lxmd -p >/var/log/lxmd.log 2>&1 &",
+        "rbrowser": f"nohup {py} {root}/rBrowser.py >/var/log/rbrowser.log 2>&1 &",
+        "wardrive_bot": f"nohup {py} {root}/wardrive/bot/wardrive_bot.py >/var/log/wardrive_bot.log 2>&1 &",
+        "wardrive_map": f"nohup {py} {root}/wardrive/map/map_server.py >/var/log/wardrive_map.log 2>&1 &",
+        "noema-voice": f"nohup {root}/.venv/bin/noema-voice-server --config {_HOME}/dashboard/noema-voice-server.json --configdir {RNS_CONFIG_DIR} --statedir {_HOME}/dashboard/noema-voice-state >/var/log/noema-voice.log 2>&1 &",
+        "noema-radio": f"nohup {py} {root}/radio-lxst/radio_lxst.py --settings {_HOME}/dashboard/noema-radio/settings.json --rnsconfig {RNS_CONFIG_DIR} >/var/log/noema-radio.log 2>&1 &",
+    }
+    cmd = cmds.get(name)
+    if action in ("start", "restart") and cmd:
+        return sh(cmd)
+    return "", 0
+
+
 @app.route("/api/services")
 def svc_list():
-    return jsonify([
-        {"name": s, "status": sh(f"systemctl is-active {s}")[0], "enabled": sh(f"systemctl is-enabled {s}")[0]}
-        for s in SERVICES
-    ])
+    ps_out = None if _HAS_SYSTEMCTL else sh("ps")[0]
+    rows = []
+    for s in SERVICES:
+        st, en = _svc_status_pair(s, ps_out)
+        rows.append({"name": s, "status": st, "enabled": en})
+    return jsonify(rows)
 
 @app.route("/api/services/<name>/status")
 def svc_status(name):
-    return jsonify({"enabled": sh(f"systemctl is-enabled {name}")[0]})
+    return jsonify({"enabled": _svc_status_pair(name)[1]})
 
 def _ensure_lxmd_unit():
     root = f"{_HOME}/NOEMA-RNSGate-FULL"
@@ -846,6 +916,8 @@ def _ensure_lxmd_unit():
     if not os.path.isfile(cfg_dst) and os.path.isfile(cfg_src):
         import shutil as _shutil
         _shutil.copyfile(cfg_src, cfg_dst)
+    if not _HAS_SYSTEMCTL:
+        return
     unit_dst = "/etc/systemd/system/lxmd.service"
     unit_src = f"{root}/systemd/lxmd.service"
     if not os.path.isfile(unit_dst) and os.path.isfile(unit_src):
@@ -870,8 +942,8 @@ def _disable_nomadnet_propagation():
         new_raw, count = _re.subn(r"(?m)^(\s*enable_node\s*=\s*)yes\b", r"\1no", raw, flags=_re.I)
         if count > 0:
             open(cfg_path, "w", encoding="utf-8").write(new_raw)
-            if sh("systemctl is-active nomadnet")[0] == "active":
-                sh("sudo systemctl restart nomadnet")
+            if _svc_status_pair("nomadnet")[0] == "active":
+                _svc_ctl("nomadnet", "restart")
             return True
     except Exception:
         pass
@@ -887,10 +959,10 @@ def svc_action(name, action):
         _ensure_lxmd_unit()
         if _disable_nomadnet_propagation():
             extra["nomadnet_node_disabled"] = True
-    sh(f"sudo systemctl {action} {name}")
+    _svc_ctl(name, action)
     import time; time.sleep(1)
-    enabled = sh(f"systemctl is-enabled {name}")[0]
-    res = {"status": sh(f"systemctl is-active {name}")[0], "enabled": enabled}
+    st, en = _svc_status_pair(name)
+    res = {"status": st, "enabled": en}
     res.update(extra)
     return jsonify(res)
 
@@ -1452,8 +1524,8 @@ def api_announce():
 
     # lxmd Propagation Node: if active, restart triggers native announce_at_start
     try:
-        if sh("systemctl is-active lxmd")[0] == "active":
-            sh("sudo systemctl restart lxmd")
+        if _svc_status_pair("lxmd")[0] == "active":
+            _svc_ctl("lxmd", "restart")
             results["lxmd"] = "announced"
         else:
             results["lxmd"] = "stopped"
@@ -2497,7 +2569,16 @@ def system():
     disk,_ = sh("df -m / | awk 'NR==2{print $2,$3}'")
     temp,_ = sh("cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo 0")
     up,_   = sh("cat /proc/uptime")
-    ip,_   = sh("hostname -I | awk '{print $1}'")
+    ip = ""
+    try:
+        import socket as _sk
+        _s = _sk.socket(_sk.AF_INET, _sk.SOCK_DGRAM)
+        _s.connect(("10.255.255.255", 1))
+        ip = _s.getsockname()[0]
+        _s.close()
+    except Exception:
+        if _HAS_SYSTEMCTL:
+            ip, _ = sh("hostname -I | awk '{print $1}'")
     try: rt,ru = map(int, mem.split())
     except: rt,ru = 1,0
     try: dt,du = map(int, disk.split())
@@ -5136,8 +5217,7 @@ def run_command():
 import subprocess as _i2p_sp
 
 def _i2p_running():
-    out, _ = sh("systemctl is-active i2pd 2>/dev/null || echo inactive")
-    return out.strip() == "active"
+    return _svc_status_pair("i2pd")[0] == "active"
 
 def _i2p_b32():
     try:
@@ -5267,7 +5347,7 @@ def i2p_add_interface():
 
 @app.route("/api/nomadnet/status")
 def nomadnet_status():
-    running, _ = sh("systemctl is-active nomadnet 2>/dev/null")
+    running = _svc_status_pair("nomadnet")[0]
     # Try to get page address from nomadnet log
     addr = ""
     try:
