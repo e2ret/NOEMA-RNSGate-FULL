@@ -4,6 +4,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HOME_DIR="${HOME:-/root}"
+git config --system --get-all safe.directory 2>/dev/null | grep -qxF "$ROOT" || git config --system --add safe.directory "$ROOT" 2>/dev/null || true
 VENV_PY="$ROOT/.venv/bin/python3"
 VENV_PIP="$ROOT/.venv/bin/pip"
 if [ ! -x "$VENV_PY" ]; then

@@ -5074,9 +5074,10 @@ def git_status():
         if not shutil.which("git"):
             return jsonify({"behind": 0, "commit": "", "update_available": False, "error": "git-missing"})
         install_dir = os.path.join(_HOME, "NOEMA-RNSGate-FULL")
-        fetched = subprocess.run("git fetch origin", shell=True, cwd=install_dir, capture_output=True, text=True, timeout=10)
-        r = subprocess.run("git rev-list HEAD..origin/main --count", shell=True, cwd=install_dir, capture_output=True, text=True, timeout=5)
-        h = subprocess.run("git rev-parse --short HEAD", shell=True, cwd=install_dir, capture_output=True, text=True, timeout=5)
+        git_safe = f'git -c safe.directory="{install_dir}"'
+        fetched = subprocess.run(f"{git_safe} fetch origin", shell=True, cwd=install_dir, capture_output=True, text=True, timeout=10)
+        r = subprocess.run(f"{git_safe} rev-list HEAD..origin/main --count", shell=True, cwd=install_dir, capture_output=True, text=True, timeout=5)
+        h = subprocess.run(f"{git_safe} rev-parse --short HEAD", shell=True, cwd=install_dir, capture_output=True, text=True, timeout=5)
         if fetched.returncode != 0 or r.returncode != 0 or h.returncode != 0 or not h.stdout.strip():
             detail = (fetched.stderr or r.stderr or h.stderr or "").strip()
             return jsonify({"behind": 0, "commit": "", "update_available": False, "error": "git-failed", "detail": detail[:300]})
@@ -5098,7 +5099,8 @@ def run_command():
         "uptime":          "uptime",
         "rns_update":      f"{_RNS_BIN}/pip install --upgrade rns && echo OK",
         "noema_update":    (
-            f"cd {_HOME}/NOEMA-RNSGate-FULL && git fetch origin 2>&1 && git reset --hard origin/main 2>&1 && "
+            f'cd {_HOME}/NOEMA-RNSGate-FULL && git -c safe.directory="{_HOME}/NOEMA-RNSGate-FULL" fetch origin 2>&1 && '
+            f'git -c safe.directory="{_HOME}/NOEMA-RNSGate-FULL" reset --hard origin/main 2>&1 && '
             f"bash {_HOME}/NOEMA-RNSGate-FULL/scripts/post-update.sh 2>&1 && "
             "sudo systemctl restart dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map noema-voice 2>/dev/null; "
             "sudo systemctl try-restart noema-radio 2>/dev/null; "

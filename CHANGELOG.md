@@ -16,6 +16,7 @@
 
 ### Fixed
 - **Wardrive map (`map_server.py`).** Escaped `\\/` in the inline `darkosm` JS regexes to eliminate Python `SyntaxWarning: invalid escape sequence`.
+- **Git update check (`safe.directory`).** Passed `-c safe.directory=<install_dir>` to `git` in `/api/git_status` and **Update NOEMA** (plus registered system `safe.directory` in `post-update.sh`) so `dubious ownership` no longer hides the update button when `dashboard` runs as `root`.
 
 ## 1.2.3
 
