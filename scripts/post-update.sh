@@ -186,4 +186,9 @@ else
   echo "post-update: wardrive/ sources missing — skip map services" >&2
 fi
 
+# Re-apply Alpine compatibility patch when running inside Noema RNS Phone only.
+if [ -f /root/noema-phone/patch-dashboard.py ]; then
+  python3 /root/noema-phone/patch-dashboard.py "$ROOT/dashboard/app.py" "$ROOT/wardrive/map/map_server.py" || true
+fi
+
 echo "post-update: done"
