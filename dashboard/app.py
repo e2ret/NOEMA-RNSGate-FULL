@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.2.3"
+__version__ = "1.2.4"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -390,7 +390,7 @@ def _rnstatus_stdout(force=False):
                 return _rnstatus_cache["stdout"]
             return ""
 
-SERVICES = ["dashboard", "noema_lxmf_bridge", "i2pd", "nomadnet", "rbrowser", "wardrive_bot", "wardrive_map", "noema-voice", "noema-radio"]
+SERVICES = ["dashboard", "noema_lxmf_bridge", "i2pd", "nomadnet", "lxmd", "rbrowser", "wardrive_bot", "wardrive_map", "noema-voice", "noema-radio"]
 
 NOMADNET_PAGE = f"{_HOME}/.nomadnetwork/storage/pages/index.mu"
 NOMADNET_PAGES_DIR = f"{_HOME}/.nomadnetwork/storage/pages"
@@ -401,6 +401,7 @@ CONFIGS = {
     "LXMF Bridge": "/etc/noema/bridge.cfg",
     "reticulum": f"{_HOME}/.reticulum/config",
     "nomadnet": f"{_HOME}/.nomadnetwork/config",
+    "lxmd": f"{_HOME}/.lxmd/config",
 }
 
 lxmf_log = deque(maxlen=200)
@@ -455,6 +456,7 @@ def _heal_runtime_deps():
     voice_unit = "/etc/systemd/system/noema-voice.service"
     radio_unit = "/etc/systemd/system/noema-radio.service"
     wd_unit = "/etc/systemd/system/wardrive_map.service"
+    lxmd_unit = "/etc/systemd/system/lxmd.service"
     need_post = os.path.isfile(post) and (
         not os.path.isfile(voice_unit)
         or not os.path.isfile(f"{root}/.venv/bin/noema-voice-server")
@@ -462,6 +464,10 @@ def _heal_runtime_deps():
         or (
             os.path.isfile(f"{root}/radio-lxst/radio_lxst.py")
             and not os.path.isfile(radio_unit)
+        )
+        or (
+            os.path.isfile(f"{root}/systemd/lxmd.service")
+            and not os.path.isfile(lxmd_unit)
         )
     )
     py = _venv_python()
@@ -831,14 +837,62 @@ def svc_list():
 def svc_status(name):
     return jsonify({"enabled": sh(f"systemctl is-enabled {name}")[0]})
 
+def _ensure_lxmd_unit():
+    root = f"{_HOME}/NOEMA-RNSGate-FULL"
+    lxmd_dir = f"{_HOME}/.lxmd"
+    os.makedirs(lxmd_dir, exist_ok=True)
+    cfg_dst = f"{lxmd_dir}/config"
+    cfg_src = f"{root}/config/lxmd.conf"
+    if not os.path.isfile(cfg_dst) and os.path.isfile(cfg_src):
+        import shutil as _shutil
+        _shutil.copyfile(cfg_src, cfg_dst)
+    unit_dst = "/etc/systemd/system/lxmd.service"
+    unit_src = f"{root}/systemd/lxmd.service"
+    if not os.path.isfile(unit_dst) and os.path.isfile(unit_src):
+        txt = open(unit_src, encoding="utf-8").read()
+        txt = (txt
+            .replace("/root/NOEMA-RNSGate-FULL", root)
+            .replace("/root/.reticulum", RNS_CONFIG_DIR)
+            .replace("/root/.lxmd", lxmd_dir)
+            .replace("WorkingDirectory=/root", f"WorkingDirectory={_HOME}")
+            .replace("Environment=HOME=/root", f"Environment=HOME={_HOME}"))
+        open(unit_dst, "w", encoding="utf-8").write(txt)
+        sh("sudo systemctl daemon-reload")
+
+
+def _disable_nomadnet_propagation():
+    cfg_path = f"{_HOME}/.nomadnetwork/config"
+    if not os.path.isfile(cfg_path):
+        return False
+    try:
+        import re as _re
+        raw = open(cfg_path, encoding="utf-8").read()
+        new_raw, count = _re.subn(r"(?m)^(\s*enable_node\s*=\s*)yes\b", r"\1no", raw, flags=_re.I)
+        if count > 0:
+            open(cfg_path, "w", encoding="utf-8").write(new_raw)
+            if sh("systemctl is-active nomadnet")[0] == "active":
+                sh("sudo systemctl restart nomadnet")
+            return True
+    except Exception:
+        pass
+    return False
+
+
 @app.route("/api/services/<name>/<action>", methods=["POST"])
 def svc_action(name, action):
     if name not in SERVICES or action not in ("start","stop","restart","enable","disable"):
         return jsonify({"error":"bad"}), 400
+    extra = {}
+    if name == "lxmd" and action in ("start", "restart"):
+        _ensure_lxmd_unit()
+        if _disable_nomadnet_propagation():
+            extra["nomadnet_node_disabled"] = True
     sh(f"sudo systemctl {action} {name}")
     import time; time.sleep(1)
     enabled = sh(f"systemctl is-enabled {name}")[0]
-    return jsonify({"status": sh(f"systemctl is-active {name}")[0], "enabled": enabled})
+    res = {"status": sh(f"systemctl is-active {name}")[0], "enabled": enabled}
+    res.update(extra)
+    return jsonify(res)
 
 @app.route("/api/debug/rnstatus_raw")
 def debug_rnstatus_raw():
@@ -1082,6 +1136,7 @@ class _NodeAnnounceHandler:
                     ("lxmf.delivery",     "lxmf",        "LXMF"),
                     ("lxmf.propagation",  "lxmf",        "PropNode"),
                     ("nomadnetwork.node", "nomadnetwork", "Nomadnet"),
+                    ("wardrive.beacon",   "wardrive",    "Beacon"),
                 ]:
                     test_hash = _rns.Destination.hash_from_name_and_identity(aspect, announced_identity)
                     if test_hash == destination_hash:
@@ -1394,6 +1449,16 @@ def api_announce():
             results["chat"] = "chat not started"
     except Exception as e:
         results["chat"] = f"error: {e}"
+
+    # lxmd Propagation Node: if active, restart triggers native announce_at_start
+    try:
+        if sh("systemctl is-active lxmd")[0] == "active":
+            sh("sudo systemctl restart lxmd")
+            results["lxmd"] = "announced"
+        else:
+            results["lxmd"] = "stopped"
+    except Exception as e:
+        results["lxmd"] = f"error: {e}"
 
     return jsonify({"ok": True, "results": results})
 
@@ -2505,6 +2570,48 @@ def rnprobe():
     out, rc = sh(f"{_RNS_BIN}/rnprobe lxmf.delivery {addr} -n 3 -t 10 2>&1")
     return jsonify({"output": out, "rc": rc})
 
+def _lxmd_stats():
+    """Return message count, storage bytes, and synced peers count from ~/.lxmd/storage."""
+    msgs = 0
+    total_bytes = 0
+    peers = 0
+    try:
+        for msg_dir in (
+            os.path.join(_HOME, ".lxmd", "storage", "lxmf", "messagestore"),
+            os.path.join(_HOME, ".lxmd", "storage", "messagestore"),
+        ):
+            if os.path.isdir(msg_dir):
+                for entry in os.scandir(msg_dir):
+                    if entry.is_file():
+                        msgs += 1
+                        try:
+                            total_bytes += entry.stat().st_size
+                        except Exception:
+                            pass
+                break
+        for peers_file in (
+            os.path.join(_HOME, ".lxmd", "storage", "lxmf", "peers"),
+            os.path.join(_HOME, ".lxmd", "storage", "peers"),
+        ):
+            if os.path.isfile(peers_file):
+                try:
+                    import RNS.vendor.umsgpack as _mp
+                    data = _mp.unpackb(open(peers_file, "rb").read())
+                    if isinstance(data, (dict, list, tuple, set)):
+                        peers = len(data)
+                except Exception:
+                    pass
+                break
+    except Exception:
+        pass
+    return {"messages": msgs, "bytes": total_bytes, "peers": peers}
+
+
+@app.route("/api/lxmd/stats")
+def lxmd_stats_api():
+    return jsonify(_lxmd_stats())
+
+
 @app.route("/api/addresses")
 def addresses():
     addrs = {}
@@ -2539,6 +2646,26 @@ def addresses():
                     addrs["voice_dialin"] = _di[-1].lower()
         except Exception:
             pass
+    # lxmd Propagation Node address (derived from ~/.lxmd/identity, fallback to storage/identity & journal)
+    try:
+        for _lxmd_id in (
+            os.path.join(_HOME, ".lxmd", "identity"),
+            os.path.join(_HOME, ".lxmd", "storage", "identity"),
+        ):
+            if os.path.isfile(_lxmd_id):
+                _ident = _RNS_global.Identity.from_file(_lxmd_id)
+                if _ident is not None:
+                    addrs["lxmd_propagation"] = _RNS_global.Destination.hash(_ident, "lxmf", "propagation").hex()
+                    break
+        if "lxmd_propagation" not in addrs:
+            import re as _re
+            _lout, _ = sh("journalctl -u lxmd -n 100 --no-pager")
+            _lm = _re.findall(r"(?:Propagation[^0-9a-f\n]*|lxmf\.propagation[^0-9a-f\n]*)([0-9a-f]{32})", _lout, _re.I)
+            if _lm:
+                addrs["lxmd_propagation"] = _lm[-1].lower()
+    except Exception:
+        pass
+    addrs["lxmd_stats"] = _lxmd_stats()
     return jsonify(addrs)
 
 @app.route("/api/lxmf/address")
@@ -2611,11 +2738,15 @@ def save_config(name):
         return jsonify({"error": "unknown config"}), 400
     content = (request.get_json(silent=True) or {}).get("content", "")
     try:
+        os.makedirs(os.path.dirname(CONFIGS[name]), exist_ok=True)
         open(CONFIGS[name], "w").write(content)
         if name == "LXMF Bridge":
             sh("sudo systemctl restart noema_lxmf_bridge")
         elif name == "reticulum":
             sh("sudo systemctl restart noema_lxmf_bridge")
+        elif name == "lxmd":
+            if sh("systemctl is-active lxmd")[0] == "active":
+                sh("sudo systemctl restart lxmd")
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -2632,6 +2763,7 @@ def get_log(name):
         "wardrive_map": "wardrive_map",
         "noema-voice": "noema-voice",
         "noema-radio": "noema-radio",
+        "lxmd": "lxmd",
     }
     if name not in allowed:
         return jsonify({"error": "unknown"}), 400
@@ -2763,8 +2895,10 @@ def backup_download():
         "configs/reticulum.cfg":           f"{_HOME}/.reticulum/config",
         "configs/noema_bridge.cfg":        "/etc/noema/bridge.cfg",
         "configs/nomadnet.cfg":            f"{_HOME}/.nomadnetwork/config",
+        "configs/lxmd.cfg":                f"{_HOME}/.lxmd/config",
         "configs/dashboard_override.conf": "/etc/systemd/system/dashboard.service.d/override.conf",
         "identity/reticulum_identity":     f"{_HOME}/.reticulum/storage/identity",
+        "identity/lxmd_identity":          f"{_HOME}/.lxmd/identity",
         "identity/i2p_keys":               "/var/lib/i2pd/router.keys",
         "identity/i2p_reticulum.dat":      "/var/lib/i2pd/reticulum.dat",
         "data/monitored_nodes.json":       f"{_HOME}/dashboard/monitored_nodes.json",
@@ -2881,7 +3015,9 @@ def backup_restore():
         "configs/reticulum.cfg":       f"{_HOME}/.reticulum/config",
         "configs/noema_bridge.cfg":    "/etc/noema/bridge.cfg",
         "configs/nomadnet.cfg":        f"{_HOME}/.nomadnetwork/config",
+        "configs/lxmd.cfg":            f"{_HOME}/.lxmd/config",
         "identity/reticulum_identity": f"{_HOME}/.reticulum/storage/identity",
+        "identity/lxmd_identity":      f"{_HOME}/.lxmd/identity",
         "data/monitored_nodes.json":   f"{_HOME}/dashboard/monitored_nodes.json",
         "data/nomadnet_hashes":        NOMADNET_ADDR_FILE,
         "data/sdr_presets.json":       SDR_PRESETS_FILE,

@@ -567,31 +567,41 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
     }
     .entry-coords { color: var(--text-dim); font-size: 11px; cursor: pointer; }
     .src-pill {
-      font-size: 8px; font-family: monospace;
-      padding: 1px 3px; border-radius: 3px; white-space: nowrap;
+      font-size: 9px; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      padding: 1px 6px; border-radius: 4px; white-space: nowrap; letter-spacing: 0.3px;
     }
-    .src-ann   { background: #1a1a2e; color: #55a; border: 1px solid #33c; }
-    .src-pkt   { background: #1a2e1a; color: #585; border: 1px solid #3a3; }
-    .src-relay { background: #2e1a2e; color: #a5a; border: 1px solid #a3a; }
-    .src-file  { background: #1a2a2e; color: #5aa; border: 1px solid #3aa; }
+    .src-ann   { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .src-pkt   { background: rgba(52, 211, 153, 0.12); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .src-relay { background: rgba(192, 132, 252, 0.12); color: #d8b4fe; border: 1px solid rgba(192, 132, 252, 0.35); }
+    .src-file  { background: rgba(45, 212, 191, 0.12); color: #5eead4; border: 1px solid rgba(45, 212, 191, 0.35); }
     .entry-coords:hover { color: var(--text); }
-    .rf-label { font-size: 9px; color: var(--text-muted); margin-right: 3px; vertical-align: middle; }
+    .rf-row { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+    .rf-item { display: inline-flex; align-items: center; gap: 4px; }
+    .rf-item-q { margin-left: auto; }
+    .rf-label {
+      font-size: 9px; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      letter-spacing: 0.4px; color: var(--text-muted); vertical-align: middle;
+    }
     .rf-bar {
-      display: inline-block; width: 58px; height: 13px;
-      background: linear-gradient(to right, #c33, #cc3, #3a3);
+      display: inline-block; width: 64px; height: 15px;
+      background: rgba(6, 10, 26, 0.9);
       position: relative; vertical-align: middle;
-      border: 1px solid #888;
+      border: 1px solid var(--border2); border-radius: 4px; overflow: hidden;
     }
-    .rf-bar-q {
-      background: linear-gradient(to right, #1144aa, #11aadd);
+    .rf-fill {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      border-radius: 3px 0 0 3px; transition: width 0.2s ease;
     }
-    .rf-mask {
-      position: absolute; right: 0; top: 0; bottom: 0; background: var(--mask-bg);
-    }
+    .rf-fill.rf-good { background: linear-gradient(90deg, rgba(16, 185, 129, 0.35), rgba(52, 211, 153, 0.78)); }
+    .rf-fill.rf-mid  { background: linear-gradient(90deg, rgba(245, 158, 11, 0.35), rgba(251, 191, 36, 0.78)); }
+    .rf-fill.rf-low  { background: linear-gradient(90deg, rgba(239, 68, 68, 0.38), rgba(248, 113, 113, 0.78)); }
+    .rf-bar-q .rf-fill { background: linear-gradient(90deg, rgba(14, 165, 233, 0.35), rgba(56, 189, 248, 0.82)); }
     .rf-text {
       position: absolute; inset: 0; display: flex; align-items: center;
-      justify-content: center; font-size: 10px; color: #fff;
-      text-shadow: 0 0 3px #000; font-weight: bold; z-index: 1;
+      justify-content: center;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 10px; font-weight: 600; color: #e2f3fc;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); z-index: 1; letter-spacing: 0.2px;
     }
     #hover-tip {
       position: fixed; pointer-events: none; z-index: 700; display: none;
@@ -602,8 +612,8 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
     .hover-row > .vbar-col { font-size: 7px; font-family: 'Courier New', monospace; white-space: nowrap; position: relative; top: 2px; }
     #hover-bars-dl.with-divider { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--border2); }
     .vbar-wrap {
-      width: 4px; height: 18px; position: relative;
-      background: linear-gradient(to top, #c33, #cc3, #3a3);
+      width: 4px; height: 18px; position: relative; border-radius: 2px; overflow: hidden;
+      background: linear-gradient(to top, #f87171, #fbbf24, #34d399);
     }
     .vbar-mask { position: absolute; top: 0; width: 100%; background: var(--mask-bg); }
     .vbar-col { display: flex; flex-direction: column; align-items: center; gap: 1px; }
@@ -831,13 +841,13 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
         top: 52px !important; left: 0 !important; right: 0 !important;
         bottom: 48px !important;
       }
-      body.panel-expanded #map { bottom: 45vh !important; }
+      body.panel-expanded #map { bottom: 66vh !important; }
       #panel {
         position: fixed !important;
         left: 0 !important; right: 0 !important;
         top: auto !important; bottom: 0 !important;
         width: 100% !important; max-width: none !important;
-        height: 48px !important; max-height: 48px !important;
+        height: 44px !important; max-height: 44px !important;
         border-left: none !important;
         border-top: 1px solid var(--border);
         border-radius: 12px 12px 0 0;
@@ -845,7 +855,7 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
         box-shadow: 0 -6px 24px rgba(0,0,0,.35);
       }
       body.panel-expanded #panel {
-        height: 45vh !important; max-height: 52vh !important;
+        height: 66vh !important; max-height: 74vh !important;
       }
       body:not(.panel-expanded) #panel #filter-bar,
       body:not(.panel-expanded) #panel #panel-list,
@@ -865,11 +875,14 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
         justify-content: flex-end; max-width: calc(100vw - 16px); z-index: 630;
       }
       #map-controls { bottom: 58px !important; left: 8px !important; right: auto; max-width: calc(100vw - 52px); }
-      body.panel-expanded #map-controls { bottom: calc(45vh + 10px) !important; }
+      body.panel-expanded #map-controls { bottom: calc(66vh + 10px) !important; }
       .maplibregl-ctrl-bottom-right { bottom: 58px; right: 8px; }
-      body.panel-expanded .maplibregl-ctrl-bottom-right { bottom: calc(45vh + 10px); }
-      #filter-btns { flex-wrap: wrap; }
-      #filter-btns .panel-btn { flex: 1 1 calc(33% - 4px); min-width: 0; text-align: center; padding: 6px 4px; }
+      body.panel-expanded .maplibregl-ctrl-bottom-right { bottom: calc(66vh + 10px); }
+      #panel-header { padding: 6px 10px; }
+      #panel-header::before { margin-bottom: 5px; }
+      #filter-bar { padding: 6px 8px; gap: 4px; }
+      #filter-btns { flex-wrap: wrap; gap: 4px; }
+      #filter-btns .panel-btn { flex: 1 1 calc(33% - 4px); min-width: 0; text-align: center; padding: 4px 3px; font-size: 11px; }
       .entry-hash { overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: inline-block; vertical-align: bottom; }
     }
     @media (max-width: 440px) {
@@ -879,8 +892,10 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
       .topbar-tab { min-height: 30px; padding: 5px 7px; }
       #heatmap-control { top: 54px; }
       #heatmap-control .overlay-btn { padding: 4px 6px; }
-      body.panel-expanded #panel { height: 48vh !important; max-height: 55vh !important; }
-      body.panel-expanded #map { bottom: 48vh !important; }
+      body.panel-expanded #panel { height: 68vh !important; max-height: 76vh !important; }
+      body.panel-expanded #map { bottom: 68vh !important; }
+      body.panel-expanded #map-controls { bottom: calc(68vh + 10px) !important; }
+      body.panel-expanded .maplibregl-ctrl-bottom-right { bottom: calc(68vh + 10px); }
     }
     /* Community overlay: sharing dialog. Colours come from the theme variables above. */
     #pub-dialog {
@@ -1108,8 +1123,8 @@ if (!RASTER) {
 // A CSS filter on the map canvas would also invert the nodes, so each tile is
 // filtered on its own before MapLibre draws it.
 maplibregl.addProtocol('darkosm', (params, abortController) => {
-  const rest = String(params.url || '').replace(/^darkosm:\/\//, '');
-  const url = /^https?:\/\//.test(rest) ? rest : ('https://' + rest);
+  const rest = String(params.url || '').replace(/^darkosm:\\/\\//, '');
+  const url = /^https?:\\/\\//.test(rest) ? rest : ('https://' + rest);
   const signal = abortController && abortController.signal;
   return fetch(url, {signal})
     .then(r => { if (!r.ok) throw new Error('dark osm ' + r.status); return r.blob(); })
@@ -1914,21 +1929,22 @@ function addPanelEntry(p) {
   const lon = p.lon.toFixed(5);
 
   function mkBar(pct, text, isQ = false) {
-    const p = Math.min(100, Math.max(0, pct));
+    const clamped = Math.min(100, Math.max(0, pct));
     const cls = isQ ? 'rf-bar rf-bar-q' : 'rf-bar';
-    return `<span class="${cls}"><span class="rf-mask" style="width:${100-p}%"></span><span class="rf-text">${text}</span></span>`;
+    const tone = isQ ? '' : (clamped >= 65 ? ' rf-good' : clamped >= 35 ? ' rf-mid' : ' rf-low');
+    return `<span class="${cls}"><span class="rf-fill${tone}" style="width:${clamped}%"></span><span class="rf-text">${text}</span></span>`;
   }
 
   let rf = '';
-  if (p.rssi !== null) rf += `<span class="rf-label">RSSI</span>` + mkBar((p.rssi + 110) / 80 * 100, `${p.rssi}dBm`) + ' ';
-  if (p.snr  !== null) rf += `<span class="rf-label">SNR</span>`  + mkBar((p.snr  +  20) / 30 * 100, `${p.snr}dB`) + ' ';
-  if (p.q    !== null) rf += `<span class="rf-label" style="margin-left:auto">Q</span>` + mkBar(p.q, `${p.q}%`, true);
+  if (p.rssi !== null) rf += `<span class="rf-item"><span class="rf-label">RSSI</span>` + mkBar((p.rssi + 110) / 80 * 100, `${p.rssi}dBm`) + `</span>`;
+  if (p.snr  !== null) rf += `<span class="rf-item"><span class="rf-label">SNR</span>`  + mkBar((p.snr  +  20) / 30 * 100, `${p.snr}dB`) + `</span>`;
+  if (p.q    !== null) rf += `<span class="rf-item rf-item-q"><span class="rf-label">Q</span>` + mkBar(p.q, `${p.q}%`, true) + `</span>`;
 
   const div = document.createElement('div');
   div.className = 'entry';
   div.innerHTML =
     `<div class="entry-time"><span class="ts" data-date="${dt}">${tm}</span> <span class="entry-from">${t('stream.from', 'from')} </span></div>` +
-    `<div style="display:flex;align-items:center">${rf}</div>` +
+    `<div class="rf-row">${rf}</div>` +
     `<div style="display:flex;align-items:center;justify-content:space-between">` +
       `<div class="entry-coords" data-lat="${p.lat}" data-lon="${p.lon}">${lat}, ${lon}</div>` +
       `<span class="src-pill src-${p.source || 'ann'}">${p.source === 'pkt' ? t('src.pkt', 'Packet') : p.source === 'relay' ? t('src.relay', 'Relay') : p.source === 'file' ? t('src.file', 'File') : t('src.ann', 'Announce')}</span>` +

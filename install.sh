@@ -1,5 +1,5 @@
 #!/bin/bash
-# NOEMA RNSGate FULL install script — 1.2.3
+# NOEMA RNSGate FULL install script
 # Supports: Debian / Ubuntu / Armbian
 
 set -e
@@ -15,7 +15,7 @@ CURRENT_USER="${SUDO_USER:-$USER}"
 CURRENT_HOME=$(eval echo "~$CURRENT_USER")
 
 echo "========================================"
-echo "  NOEMA RNSGate FULL 1.2.3"
+echo "  NOEMA RNSGate FULL"
 echo "========================================"
 echo ""
 
@@ -923,6 +923,26 @@ if [ -f "$INSTALL_DIR/radio-lxst/radio_lxst.py" ] && [ -f "$INSTALL_DIR/systemd/
     echo "      noema-radio.service prepared (not started — set URL in Voice → Radio)."
 else
     echo "      [WARN] radio-lxst missing — skipping Radio service."
+fi
+
+# --- LXMD (optional dedicated LXMF Propagation Node; stopped by default) -----
+echo "[7f] Setting up lxmd (LXMF Propagation Node)..."
+LXMD_DIR="$CURRENT_HOME/.lxmd"
+mkdir -p "$LXMD_DIR"
+if [ ! -f "$LXMD_DIR/config" ] && [ -f "$INSTALL_DIR/config/lxmd.conf" ]; then
+    cp "$INSTALL_DIR/config/lxmd.conf" "$LXMD_DIR/config"
+    echo "      wrote $LXMD_DIR/config"
+fi
+if [ -x "$INSTALL_DIR/.venv/bin/lxmd" ] && [ -f "$INSTALL_DIR/systemd/lxmd.service" ]; then
+    sed -e "s|/root/NOEMA-RNSGate-FULL|$INSTALL_DIR|g" \
+        -e "s|/root/.reticulum|$RNS_CONFIG_DIR|g" \
+        -e "s|/root/.lxmd|$LXMD_DIR|g" \
+        -e "s|WorkingDirectory=/root|WorkingDirectory=$CURRENT_HOME|g" \
+        -e "s|Environment=HOME=/root|Environment=HOME=$CURRENT_HOME|g" \
+        "$INSTALL_DIR/systemd/lxmd.service" > /etc/systemd/system/lxmd.service
+    echo "      lxmd.service prepared (disabled by default; start from dashboard)."
+else
+    echo "      [WARN] lxmd binary or systemd/lxmd.service missing — skipping."
 fi
 
 sudo systemctl daemon-reload

@@ -56,6 +56,23 @@ if [ -f "$ROOT/radio-lxst/radio_lxst.py" ]; then
   fi
 fi
 
+# LXMD (optional dedicated LXMF Propagation Node; stays stopped/disabled until started)
+LXMD_DIR="$HOME_DIR/.lxmd"
+mkdir -p "$LXMD_DIR"
+if [ ! -f "$LXMD_DIR/config" ] && [ -f "$ROOT/config/lxmd.conf" ]; then
+  cp "$ROOT/config/lxmd.conf" "$LXMD_DIR/config"
+fi
+if [ -x "$ROOT/.venv/bin/lxmd" ] && [ -f "$ROOT/systemd/lxmd.service" ]; then
+  sed -e "s|/root/NOEMA-RNSGate-FULL|$ROOT|g" \
+      -e "s|/root/.reticulum|$HOME_DIR/.reticulum|g" \
+      -e "s|/root/.lxmd|$LXMD_DIR|g" \
+      -e "s|WorkingDirectory=/root|WorkingDirectory=$HOME_DIR|g" \
+      -e "s|Environment=HOME=/root|Environment=HOME=$HOME_DIR|g" \
+      "$ROOT/systemd/lxmd.service" > /etc/systemd/system/lxmd.service
+  systemctl daemon-reload
+  echo "post-update: lxmd.service installed"
+fi
+
 "$VENV_PY" -c "import maxminddb; print('post-update: maxminddb OK')" || {
   echo "post-update: maxminddb still missing after pip" >&2
 }

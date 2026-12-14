@@ -1,3 +1,22 @@
+## 1.2.4
+
+### Added
+- **Dedicated `lxmd` Propagation Node.** Added `lxmd` as an optional systemd service (`systemd/lxmd.service`) and default config (`config/lxmd.conf` → `~/.lxmd/config`), stopped and disabled by default.
+- **Dashboard integration.** Added `lxmd` to Services, Logs, Configs (`~/.lxmd/config`), Backup/Restore (`~/.lxmd/config` and `~/.lxmd/identity`), Home Addresses (`lxmd_propagation` + queue/peer stats from `~/.lxmd/storage/lxmf`), **System architecture — live** diagram, **Announce** (`/api/announce`), and a one-click **Own lxmd** button in Chat Settings → LXMF Propagation Node.
+- **Conflict guard.** Starting `lxmd` from the dashboard automatically sets `enable_node = no` in `~/.nomadnetwork/config` (and restarts `nomadnet` if active) so the gateway does not run two competing propagation nodes.
+- **NOEMA Beacon 0.1.6 (`noema-beacon/noema-beacon-0.1.6.apk`).** Added 3-tab bottom bar (**Эфир** / **Карта** / **Настройки**), interactive OSM + offline-grid map with sent track and received LoRa `wardrive.beacon` markers, `bondedDevices` support in RNode scan, Classic Bluetooth SPP (`ClassicSpp`) + 20-byte BLE chunking, `flowControl = false`, and RNS 1.6.2 14-byte destination stamp (`18`-byte `ext_payload`) generation/caching.
+- **Wardrive saved beacons.** Added saved beacon chips below the Wardrive map toolbar (`localStorage`) with one-click switching, inline custom naming (`✎`), and removal (`×`).
+- **Nodes search & `Beacon` type.** Added a clear (`×`) button inside the Nodes search box and `Beacon` classification (`wardrive.beacon`) in `_NodeAnnounceHandler`.
+
+### Changed
+- **Air table (`Via` & columns).** Shortened `Local shared instance` to `Local`, switched the Air table to `table-layout: fixed` with ellipsis on `Address` and `Via` so all 7 columns fit without horizontal scrolling or empty mid-table gaps.
+- **Wardrive map bars & mobile list.** Styled `RSSI`, `SNR`, `Q` bars and source pills in the NOEMA gateway palette, and expanded the mobile bottom-sheet beacon list (`66–68vh`) with a compact date filter bar.
+- **Configs → RNS Interfaces.** Moved `enable_transport`, **Profiles**, and **Discovered** into compact header buttons/drawers, added category filter tabs (`All` / `Local` / `Radio` / `Network` / `Active`) + quick search (`×`), and made interface group headers collapsible.
+- **GitHub update indicator.** Hid the `Git could not reach GitHub` notice when offline; the update badge now appears only when an update is available (or if `git` is missing).
+
+### Fixed
+- **Wardrive map (`map_server.py`).** Escaped `\\/` in the inline `darkosm` JS regexes to eliminate Python `SyntaxWarning: invalid escape sequence`.
+
 ## 1.2.3
 
 ### Added

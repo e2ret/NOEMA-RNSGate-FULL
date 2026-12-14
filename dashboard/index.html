@@ -591,6 +591,16 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
 .wd-beacon-input{flex:1;min-width:140px;max-width:360px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--tx);font:11px var(--mono);padding:5px 8px}
 .wd-toolbar-btns{display:flex;gap:6px;flex-shrink:0}
 .wd-toolbar-btns .sys-btn{font-size:11px;padding:5px 8px}
+.wd-saved-bar{display:flex;align-items:center;gap:6px;padding:6px 12px;flex-shrink:0;border-bottom:1px solid var(--bd);flex-wrap:wrap;background:rgba(6,10,26,.45)}
+.wd-saved-lbl{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.wd-beacon-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:5px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:11px var(--mono);cursor:pointer;transition:border-color .15s,background .15s}
+.wd-beacon-chip:hover{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.07)}
+.wd-beacon-chip.active{border-color:#38bdf8;background:rgba(56,189,248,.16);color:#7dd3fc}
+.wd-beacon-del,.wd-beacon-edit{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;border:0;background:transparent;color:var(--mu);font:11px/1 var(--mono);padding:0;cursor:pointer}
+.wd-beacon-edit:hover{color:#38bdf8;background:rgba(56,189,248,.15)}
+.wd-beacon-del{font-size:12px}
+.wd-beacon-del:hover{color:#f87171;background:rgba(248,113,113,.15)}
+.wd-beacon-name-inp{width:110px;background:var(--bg2,#0c101e);border:1px solid #38bdf8;border-radius:3px;color:var(--tx);font:11px var(--mono);padding:1px 4px;outline:none}
 @media(max-width:720px){
   .wd-toolbar{flex-direction:column;align-items:stretch;gap:8px;padding:8px 10px}
   .wd-hint{display:none}
@@ -1305,10 +1315,11 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           line#mg-l-radio.off ~ .mg-wave-radio,
           line#mg-l-rb.off ~ .mg-wave-rb,
           line#mg-l-nn.off ~ .mg-wave-nn,
+          line#mg-l-lxmd.off ~ .mg-wave-lxmd,
           line#mg-l-rns.off ~ .mg-wave-rns { opacity: 0; }
           @media (prefers-reduced-motion: reduce) { .mg-wave { display: none; } }
         </style>
-        <svg viewBox="103 90 571 435" preserveAspectRatio="xMidYMid meet">
+        <svg viewBox="60 90 680 435" preserveAspectRatio="xMidYMid meet">
           <defs>
             <linearGradient id="mg-wg-rnode" gradientUnits="userSpaceOnUse" x1="400.0" y1="266.0" x2="400.0" y2="194.0">
               <stop offset="-0.35" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.00s" repeatCount="indefinite"/></stop>
@@ -1320,72 +1331,82 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               <stop offset="-0.15" stop-color="var(--am)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.10s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-mqtt" gradientUnits="userSpaceOnUse" x1="429.7" y1="278.3" x2="480.6" y2="227.4">
+            <linearGradient id="mg-wg-mqtt" gradientUnits="userSpaceOnUse" x1="427.0" y1="275.8" x2="473.3" y2="220.7">
               <stop offset="-0.35" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.15s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--purple)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.15s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.15s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-mqtt-r" gradientUnits="userSpaceOnUse" x1="480.6" y1="227.4" x2="429.7" y2="278.3">
+            <linearGradient id="mg-wg-mqtt-r" gradientUnits="userSpaceOnUse" x1="473.3" y1="220.7" x2="427.0" y2="275.8">
               <stop offset="-0.35" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.25s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--purple)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.25s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--purple)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.25s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-i2p" gradientUnits="userSpaceOnUse" x1="442.0" y1="308.0" x2="514.0" y2="308.0">
+            <linearGradient id="mg-wg-i2p" gradientUnits="userSpaceOnUse" x1="441.4" y1="300.7" x2="512.3" y2="288.2">
               <stop offset="-0.35" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.30s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--gr)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.30s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.30s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-i2p-r" gradientUnits="userSpaceOnUse" x1="514.0" y1="308.0" x2="442.0" y2="308.0">
+            <linearGradient id="mg-wg-i2p-r" gradientUnits="userSpaceOnUse" x1="512.3" y1="288.2" x2="441.4" y2="300.7">
               <stop offset="-0.35" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.40s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--gr)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.40s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--gr)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.40s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-radio" gradientUnits="userSpaceOnUse" x1="429.7" y1="337.7" x2="480.6" y2="388.6">
+            <linearGradient id="mg-wg-radio" gradientUnits="userSpaceOnUse" x1="436.4" y1="329.0" x2="498.7" y2="365.0">
               <stop offset="-0.35" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--pink)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.52s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-radio-r" gradientUnits="userSpaceOnUse" x1="480.6" y1="388.6" x2="429.7" y2="337.7">
+            <linearGradient id="mg-wg-radio-r" gradientUnits="userSpaceOnUse" x1="498.7" y1="365.0" x2="436.4" y2="329.0">
               <stop offset="-0.35" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--pink)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--pink)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.62s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-voice" gradientUnits="userSpaceOnUse" x1="400.0" y1="350.0" x2="400.0" y2="422.0">
+            <linearGradient id="mg-wg-voice" gradientUnits="userSpaceOnUse" x1="414.4" y1="347.5" x2="439.0" y2="415.1">
               <stop offset="-0.35" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--teal)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.45s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-voice-r" gradientUnits="userSpaceOnUse" x1="400.0" y1="422.0" x2="400.0" y2="350.0">
+            <linearGradient id="mg-wg-voice-r" gradientUnits="userSpaceOnUse" x1="439.0" y1="415.1" x2="414.4" y2="347.5">
               <stop offset="-0.35" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--teal)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--teal)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.55s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rb" gradientUnits="userSpaceOnUse" x1="370.3" y1="337.7" x2="319.4" y2="388.6">
+            <linearGradient id="mg-wg-rb" gradientUnits="userSpaceOnUse" x1="385.6" y1="347.5" x2="361.0" y2="415.1">
               <stop offset="-0.35" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--sky)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.60s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rb-r" gradientUnits="userSpaceOnUse" x1="319.4" y1="388.6" x2="370.3" y2="337.7">
+            <linearGradient id="mg-wg-rb-r" gradientUnits="userSpaceOnUse" x1="361.0" y1="415.1" x2="385.6" y2="347.5">
               <stop offset="-0.35" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.70s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--sky)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.70s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--sky)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.70s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-nn" gradientUnits="userSpaceOnUse" x1="358.0" y1="308.0" x2="286.0" y2="308.0">
+            <linearGradient id="mg-wg-nn" gradientUnits="userSpaceOnUse" x1="363.6" y1="329.0" x2="301.3" y2="365.0">
               <stop offset="-0.35" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.75s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--indigo)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.75s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.75s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-nn-r" gradientUnits="userSpaceOnUse" x1="286.0" y1="308.0" x2="358.0" y2="308.0">
+            <linearGradient id="mg-wg-nn-r" gradientUnits="userSpaceOnUse" x1="301.3" y1="365.0" x2="363.6" y2="329.0">
               <stop offset="-0.35" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.85s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--indigo)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.85s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--indigo)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.85s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rns" gradientUnits="userSpaceOnUse" x1="370.3" y1="278.3" x2="319.4" y2="227.4">
+            <linearGradient id="mg-wg-lxmd" gradientUnits="userSpaceOnUse" x1="358.6" y1="300.7" x2="287.7" y2="288.2">
+              <stop offset="-0.35" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.82s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--am)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.82s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.82s" repeatCount="indefinite"/></stop>
+            </linearGradient>
+            <linearGradient id="mg-wg-lxmd-r" gradientUnits="userSpaceOnUse" x1="287.7" y1="288.2" x2="358.6" y2="300.7">
+              <stop offset="-0.35" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="1.92s" repeatCount="indefinite"/></stop>
+              <stop offset="-0.15" stop-color="var(--am)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="1.92s" repeatCount="indefinite"/></stop>
+              <stop offset="0.05" stop-color="var(--am)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="1.92s" repeatCount="indefinite"/></stop>
+            </linearGradient>
+            <linearGradient id="mg-wg-rns" gradientUnits="userSpaceOnUse" x1="373.0" y1="275.8" x2="326.7" y2="220.7">
               <stop offset="-0.35" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="0.90s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--bl)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="0.90s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="0.90s" repeatCount="indefinite"/></stop>
             </linearGradient>
-            <linearGradient id="mg-wg-rns-r" gradientUnits="userSpaceOnUse" x1="319.4" y1="227.4" x2="370.3" y2="278.3">
+            <linearGradient id="mg-wg-rns-r" gradientUnits="userSpaceOnUse" x1="326.7" y1="220.7" x2="373.0" y2="275.8">
               <stop offset="-0.35" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="-0.35;1.65" dur="1.8s" begin="2.00s" repeatCount="indefinite"/></stop>
               <stop offset="-0.15" stop-color="var(--bl)" stop-opacity="1"><animate attributeName="offset" values="-0.15;1.85" dur="1.8s" begin="2.00s" repeatCount="indefinite"/></stop>
               <stop offset="0.05" stop-color="var(--bl)" stop-opacity="0"><animate attributeName="offset" values="0.05;2.05" dur="1.8s" begin="2.00s" repeatCount="indefinite"/></stop>
@@ -1394,41 +1415,45 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
 
           <!-- Spokes -->
           <line id="mg-l-rnode" x1="400.0" y1="266.0" x2="400.0" y2="194.0" class="mg-flow" stroke="var(--am)" stroke-width="1.5"/>
-          <line id="mg-l-mqtt" x1="429.7" y1="278.3" x2="480.6" y2="227.4" class="mg-flow" stroke="var(--purple)" stroke-width="1.5"/>
-          <line id="mg-l-i2p" x1="442.0" y1="308.0" x2="514.0" y2="308.0" class="mg-flow" stroke="var(--gr)" stroke-width="1.5"/>
-          <line id="mg-l-radio" x1="429.7" y1="337.7" x2="480.6" y2="388.6" class="mg-flow" stroke="var(--pink)" stroke-width="1.5"/>
-          <line id="mg-l-voice" x1="400.0" y1="350.0" x2="400.0" y2="422.0" class="mg-flow" stroke="var(--teal)" stroke-width="1.5"/>
-          <line id="mg-l-rb" x1="370.3" y1="337.7" x2="319.4" y2="388.6" class="mg-flow" stroke="var(--sky)" stroke-width="1.5"/>
-          <line id="mg-l-nn" x1="358.0" y1="308.0" x2="286.0" y2="308.0" class="mg-flow" stroke="var(--indigo)" stroke-width="1.5"/>
-          <line id="mg-l-rns" x1="370.3" y1="278.3" x2="319.4" y2="227.4" class="mg-flow" stroke="var(--bl)" stroke-width="1.5"/>
+          <line id="mg-l-mqtt" x1="427.0" y1="275.8" x2="473.3" y2="220.7" class="mg-flow" stroke="var(--purple)" stroke-width="1.5"/>
+          <line id="mg-l-i2p" x1="441.4" y1="300.7" x2="512.3" y2="288.2" class="mg-flow" stroke="var(--gr)" stroke-width="1.5"/>
+          <line id="mg-l-radio" x1="436.4" y1="329.0" x2="498.7" y2="365.0" class="mg-flow" stroke="var(--pink)" stroke-width="1.5"/>
+          <line id="mg-l-voice" x1="414.4" y1="347.5" x2="439.0" y2="415.1" class="mg-flow" stroke="var(--teal)" stroke-width="1.5"/>
+          <line id="mg-l-rb" x1="385.6" y1="347.5" x2="361.0" y2="415.1" class="mg-flow" stroke="var(--sky)" stroke-width="1.5"/>
+          <line id="mg-l-nn" x1="363.6" y1="329.0" x2="301.3" y2="365.0" class="mg-flow" stroke="var(--indigo)" stroke-width="1.5"/>
+          <line id="mg-l-lxmd" x1="358.6" y1="300.7" x2="287.7" y2="288.2" class="mg-flow" stroke="var(--am)" stroke-width="1.5"/>
+          <line id="mg-l-rns" x1="373.0" y1="275.8" x2="326.7" y2="220.7" class="mg-flow" stroke="var(--bl)" stroke-width="1.5"/>
 
           <!-- Waves -->
           <line class="mg-wave mg-wave-rnode" x1="400.0" y1="266.0" x2="400.0" y2="194.0" stroke="url(#mg-wg-rnode)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
           <line class="mg-wave mg-wave-rnode" x1="400.0" y1="266.0" x2="400.0" y2="194.0" stroke="url(#mg-wg-rnode-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
-          <line class="mg-wave mg-wave-mqtt" x1="429.7" y1="278.3" x2="480.6" y2="227.4" stroke="url(#mg-wg-mqtt)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
-          <line class="mg-wave mg-wave-mqtt" x1="429.7" y1="278.3" x2="480.6" y2="227.4" stroke="url(#mg-wg-mqtt-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
-          <line class="mg-wave mg-wave-i2p" x1="442.0" y1="308.0" x2="514.0" y2="308.0" stroke="url(#mg-wg-i2p)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
-          <line class="mg-wave mg-wave-i2p" x1="442.0" y1="308.0" x2="514.0" y2="308.0" stroke="url(#mg-wg-i2p-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
-          <line class="mg-wave mg-wave-radio" x1="429.7" y1="337.7" x2="480.6" y2="388.6" stroke="url(#mg-wg-radio)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
-          <line class="mg-wave mg-wave-radio" x1="429.7" y1="337.7" x2="480.6" y2="388.6" stroke="url(#mg-wg-radio-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
-          <line class="mg-wave mg-wave-voice" x1="400.0" y1="350.0" x2="400.0" y2="422.0" stroke="url(#mg-wg-voice)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
-          <line class="mg-wave mg-wave-voice" x1="400.0" y1="350.0" x2="400.0" y2="422.0" stroke="url(#mg-wg-voice-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
-          <line class="mg-wave mg-wave-rb" x1="370.3" y1="337.7" x2="319.4" y2="388.6" stroke="url(#mg-wg-rb)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
-          <line class="mg-wave mg-wave-rb" x1="370.3" y1="337.7" x2="319.4" y2="388.6" stroke="url(#mg-wg-rb-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
-          <line class="mg-wave mg-wave-nn" x1="358.0" y1="308.0" x2="286.0" y2="308.0" stroke="url(#mg-wg-nn)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
-          <line class="mg-wave mg-wave-nn" x1="358.0" y1="308.0" x2="286.0" y2="308.0" stroke="url(#mg-wg-nn-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
-          <line class="mg-wave mg-wave-rns" x1="370.3" y1="278.3" x2="319.4" y2="227.4" stroke="url(#mg-wg-rns)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
-          <line class="mg-wave mg-wave-rns" x1="370.3" y1="278.3" x2="319.4" y2="227.4" stroke="url(#mg-wg-rns-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
+          <line class="mg-wave mg-wave-mqtt" x1="427.0" y1="275.8" x2="473.3" y2="220.7" stroke="url(#mg-wg-mqtt)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
+          <line class="mg-wave mg-wave-mqtt" x1="427.0" y1="275.8" x2="473.3" y2="220.7" stroke="url(#mg-wg-mqtt-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--purple))"/>
+          <line class="mg-wave mg-wave-i2p" x1="441.4" y1="300.7" x2="512.3" y2="288.2" stroke="url(#mg-wg-i2p)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
+          <line class="mg-wave mg-wave-i2p" x1="441.4" y1="300.7" x2="512.3" y2="288.2" stroke="url(#mg-wg-i2p-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--gr))"/>
+          <line class="mg-wave mg-wave-radio" x1="436.4" y1="329.0" x2="498.7" y2="365.0" stroke="url(#mg-wg-radio)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
+          <line class="mg-wave mg-wave-radio" x1="436.4" y1="329.0" x2="498.7" y2="365.0" stroke="url(#mg-wg-radio-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--pink))"/>
+          <line class="mg-wave mg-wave-voice" x1="414.4" y1="347.5" x2="439.0" y2="415.1" stroke="url(#mg-wg-voice)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
+          <line class="mg-wave mg-wave-voice" x1="414.4" y1="347.5" x2="439.0" y2="415.1" stroke="url(#mg-wg-voice-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--teal))"/>
+          <line class="mg-wave mg-wave-rb" x1="385.6" y1="347.5" x2="361.0" y2="415.1" stroke="url(#mg-wg-rb)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
+          <line class="mg-wave mg-wave-rb" x1="385.6" y1="347.5" x2="361.0" y2="415.1" stroke="url(#mg-wg-rb-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--sky))"/>
+          <line class="mg-wave mg-wave-nn" x1="363.6" y1="329.0" x2="301.3" y2="365.0" stroke="url(#mg-wg-nn)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
+          <line class="mg-wave mg-wave-nn" x1="363.6" y1="329.0" x2="301.3" y2="365.0" stroke="url(#mg-wg-nn-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--indigo))"/>
+          <line class="mg-wave mg-wave-lxmd" x1="358.6" y1="300.7" x2="287.7" y2="288.2" stroke="url(#mg-wg-lxmd)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
+          <line class="mg-wave mg-wave-lxmd" x1="358.6" y1="300.7" x2="287.7" y2="288.2" stroke="url(#mg-wg-lxmd-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--am))"/>
+          <line class="mg-wave mg-wave-rns" x1="373.0" y1="275.8" x2="326.7" y2="220.7" stroke="url(#mg-wg-rns)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
+          <line class="mg-wave mg-wave-rns" x1="373.0" y1="275.8" x2="326.7" y2="220.7" stroke="url(#mg-wg-rns-r)" stroke-width="3" style="filter:drop-shadow(0 0 4px var(--bl))"/>
 
           <!-- Protocol labels -->
           <text x="413.0" y="230.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--am)" text-anchor="middle">LoRa</text>
-          <text x="464.3" y="262.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--purple)" text-anchor="middle">MQTT</text>
-          <text x="478.0" y="321.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--gr)" text-anchor="middle">I2P</text>
-          <text x="446.0" y="372.3" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--pink)" text-anchor="middle">Radio</text>
-          <text x="387.0" y="386.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--teal)" text-anchor="middle">Voice</text>
-          <text x="335.7" y="354.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--sky)" text-anchor="middle">Browser</text>
-          <text x="322.0" y="295.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--indigo)" text-anchor="middle">Nomadnet</text>
-          <text x="354.0" y="243.7" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--bl)" text-anchor="middle">TCP</text>
+          <text x="453.0" y="245.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--purple)" text-anchor="middle">MQTT</text>
+          <text x="481.0" y="294.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--gr)" text-anchor="middle">I2P</text>
+          <text x="471.0" y="349.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--pink)" text-anchor="middle">Radio</text>
+          <text x="428.0" y="385.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--teal)" text-anchor="middle">Voice</text>
+          <text x="372.0" y="385.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--sky)" text-anchor="middle">Browser</text>
+          <text x="329.0" y="349.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--indigo)" text-anchor="middle">Nomadnet</text>
+          <text x="319.0" y="294.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--am)" text-anchor="middle">Prop</text>
+          <text x="347.0" y="245.0" font-family="'JetBrains Mono',monospace" font-size="10" fill="var(--bl)" text-anchor="middle">TCP</text>
 
           <g class="mg-nc" id="mg-n-hub">
             <circle cx="400.0" cy="308.0" r="40" fill="none" stroke="var(--teal)" stroke-width="0.5" style="animation:mg-ring-hub 2s ease-out infinite"/>
@@ -1447,53 +1472,60 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
             <text x="400.0" y="134.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--am)" text-anchor="middle" id="mg-rnode-sub">LoRa 869 MHz</text>
           </g>
           <g class="mg-nc" id="mg-n-mqtt">
-            <circle cx="500.4" cy="207.6" r="26" fill="none" stroke="var(--purple)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
-            <circle cx="500.4" cy="207.6" r="22" fill="var(--s3)" stroke="var(--purple)" stroke-width="2"/>
-            <text x="500.4" y="212.6" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--purple)" text-anchor="middle">MQ</text>
-            <text x="530.4" y="202.6" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">MQTT</text>
-            <text x="530.4" y="216.6" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--purple)" text-anchor="start" id="mg-mqtt-status">broker · —</text>
+            <circle cx="491.3" cy="199.2" r="26" fill="none" stroke="var(--purple)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
+            <circle cx="491.3" cy="199.2" r="22" fill="var(--s3)" stroke="var(--purple)" stroke-width="2"/>
+            <text x="491.3" y="204.2" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--purple)" text-anchor="middle">MQ</text>
+            <text x="521.3" y="194.2" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">MQTT</text>
+            <text x="521.3" y="208.2" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--purple)" text-anchor="start" id="mg-mqtt-status">broker · —</text>
           </g>
           <g class="mg-nc" id="mg-n-i2p">
-            <circle cx="542.0" cy="308.0" r="26" fill="none" stroke="var(--gr)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.6s"/>
-            <circle cx="542.0" cy="308.0" r="22" fill="var(--s3)" stroke="var(--gr)" stroke-width="2"/>
-            <text x="542.0" y="313.0" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--gr)" text-anchor="middle">I2P</text>
-            <text x="572.0" y="303.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">I2P</text>
-            <text x="572.0" y="317.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--gr)" text-anchor="start" id="mg-i2p-status">i2pd · —</text>
+            <circle cx="539.8" cy="283.3" r="26" fill="none" stroke="var(--gr)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.6s"/>
+            <circle cx="539.8" cy="283.3" r="22" fill="var(--s3)" stroke="var(--gr)" stroke-width="2"/>
+            <text x="539.8" y="288.3" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--gr)" text-anchor="middle">I2P</text>
+            <text x="569.8" y="278.3" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">I2P</text>
+            <text x="569.8" y="292.3" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--gr)" text-anchor="start" id="mg-i2p-status">i2pd · —</text>
           </g>
           <g class="mg-nc" id="mg-n-radio">
-            <circle cx="500.4" cy="408.4" r="26" fill="none" stroke="var(--pink)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.65s"/>
-            <circle cx="500.4" cy="408.4" r="22" fill="var(--s3)" stroke="var(--pink)" stroke-width="2"/>
-            <text x="500.4" y="413.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--pink)" text-anchor="middle">RD</text>
-            <text x="530.4" y="403.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">Radio</text>
-            <text x="530.4" y="417.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--pink)" text-anchor="start" id="mg-radio-status">noema-radio · —</text>
+            <circle cx="523.0" cy="379.0" r="26" fill="none" stroke="var(--pink)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.65s"/>
+            <circle cx="523.0" cy="379.0" r="22" fill="var(--s3)" stroke="var(--pink)" stroke-width="2"/>
+            <text x="523.0" y="384.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--pink)" text-anchor="middle">RD</text>
+            <text x="553.0" y="374.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">Radio</text>
+            <text x="553.0" y="388.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--pink)" text-anchor="start" id="mg-radio-status">noema-radio · —</text>
           </g>
           <g class="mg-nc" id="mg-n-voice">
-            <circle cx="400.0" cy="450.0" r="26" fill="none" stroke="var(--teal)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.7s"/>
-            <circle cx="400.0" cy="450.0" r="22" fill="var(--s3)" stroke="var(--teal)" stroke-width="2"/>
-            <text x="400.0" y="455.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--teal)" text-anchor="middle">VO</text>
-            <text x="400.0" y="490.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="middle">Voice</text>
-            <text x="400.0" y="504.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--teal)" text-anchor="middle" id="mg-voice-status">noema-voice · —</text>
+            <circle cx="448.6" cy="441.4" r="26" fill="none" stroke="var(--teal)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.7s"/>
+            <circle cx="448.6" cy="441.4" r="22" fill="var(--s3)" stroke="var(--teal)" stroke-width="2"/>
+            <text x="448.6" y="446.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--teal)" text-anchor="middle">VO</text>
+            <text x="432.0" y="481.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="start">Voice</text>
+            <text x="432.0" y="495.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--teal)" text-anchor="start" id="mg-voice-status">noema-voice · —</text>
           </g>
           <g class="mg-nc" id="mg-n-rb">
-            <circle cx="299.6" cy="408.4" r="26" fill="none" stroke="var(--sky)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.8s"/>
-            <circle cx="299.6" cy="408.4" r="22" fill="var(--s3)" stroke="var(--sky)" stroke-width="2"/>
-            <text x="299.6" y="413.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--sky)" text-anchor="middle">RB</text>
-            <text x="269.6" y="403.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">rBrowser</text>
-            <text x="269.6" y="417.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--sky)" text-anchor="end" id="mg-rb-status">rbrowser · —</text>
+            <circle cx="351.4" cy="441.4" r="26" fill="none" stroke="var(--sky)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.8s"/>
+            <circle cx="351.4" cy="441.4" r="22" fill="var(--s3)" stroke="var(--sky)" stroke-width="2"/>
+            <text x="351.4" y="446.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--sky)" text-anchor="middle">RB</text>
+            <text x="368.0" y="481.4" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">rBrowser</text>
+            <text x="368.0" y="495.4" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--sky)" text-anchor="end" id="mg-rb-status">rbrowser · —</text>
           </g>
           <g class="mg-nc" id="mg-n-nn">
-            <circle cx="258.0" cy="308.0" r="26" fill="none" stroke="var(--indigo)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.4s"/>
-            <circle cx="258.0" cy="308.0" r="22" fill="var(--s3)" stroke="var(--indigo)" stroke-width="2"/>
-            <text x="258.0" y="313.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--indigo)" text-anchor="middle">NN</text>
-            <text x="228.0" y="303.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">Nomadnet</text>
-            <text x="228.0" y="317.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--indigo)" text-anchor="end" id="mg-nn-status">nomadnet · —</text>
+            <circle cx="277.0" cy="379.0" r="26" fill="none" stroke="var(--indigo)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.4s"/>
+            <circle cx="277.0" cy="379.0" r="22" fill="var(--s3)" stroke="var(--indigo)" stroke-width="2"/>
+            <text x="277.0" y="384.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--indigo)" text-anchor="middle">NN</text>
+            <text x="247.0" y="374.0" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">Nomadnet</text>
+            <text x="247.0" y="388.0" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--indigo)" text-anchor="end" id="mg-nn-status">nomadnet · —</text>
+          </g>
+          <g class="mg-nc" id="mg-n-lxmd">
+            <circle cx="260.2" cy="283.3" r="26" fill="none" stroke="var(--am)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.55s"/>
+            <circle cx="260.2" cy="283.3" r="22" fill="var(--s3)" stroke="var(--am)" stroke-width="2"/>
+            <text x="260.2" y="288.3" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--am)" text-anchor="middle">PN</text>
+            <text x="230.2" y="278.3" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">lxmd</text>
+            <text x="230.2" y="292.3" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--am)" text-anchor="end" id="mg-lxmd-status">lxmd · —</text>
           </g>
           <g class="mg-nc" id="mg-n-rns">
-            <circle cx="299.6" cy="207.6" r="26" fill="none" stroke="var(--bl)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
-            <circle cx="299.6" cy="207.6" r="22" fill="var(--s3)" stroke="var(--bl)" stroke-width="2"/>
-            <text x="299.6" y="212.6" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--bl)" text-anchor="middle">NET</text>
-            <text x="269.6" y="202.6" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">Internet</text>
-            <text x="269.6" y="216.6" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--bl)" text-anchor="end" id="mg-rns-status">TCP · prop nodes</text>
+            <circle cx="308.7" cy="199.2" r="26" fill="none" stroke="var(--bl)" stroke-width="0.5" class="mg-ring" style="animation-duration:2.5s"/>
+            <circle cx="308.7" cy="199.2" r="22" fill="var(--s3)" stroke="var(--bl)" stroke-width="2"/>
+            <text x="308.7" y="204.2" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="var(--bl)" text-anchor="middle">NET</text>
+            <text x="278.7" y="194.2" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="var(--tx)" text-anchor="end">Internet</text>
+            <text x="278.7" y="208.2" font-family="'JetBrains Mono',monospace" font-size="9.5" fill="var(--bl)" text-anchor="end" id="mg-rns-status">TCP · prop nodes</text>
           </g>
         </svg>
         </div>
@@ -1662,6 +1694,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           <input id="wardrive-beacon" type="text" spellcheck="false" autocomplete="off"
             placeholder="paste from the phone"
             data-i18n-placeholder="wardrive_beacon_ph"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();applyWardriveBeacon();}"
             class="wd-beacon-input">
           <div class="wd-toolbar-btns">
             <button type="button" class="sys-btn" onclick="applyWardriveBeacon()" data-i18n="wardrive_beacon_apply">Show</button>
@@ -1670,13 +1703,138 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           </div>
         </div>
       </div>
+      <div class="wd-saved-bar" id="wardrive-saved-bar" style="display:none"></div>
       <iframe id="wardrive-frame" title="Wardrive coverage map" style="width:100%;flex:1;min-height:0;border:0;background:var(--bg)"></iframe>
       <script>
         // Default 5001; overwritten from /etc/reticulum/wardrive_map.json via API so a
         // manual port change (e.g. 8082 when 5001 is taken) still drives the iframe.
         var _wardriveHost = "http://"+window.location.hostname+":5001";
         var _WD_BEACON_KEY = "noema-wardrive-beacon";
+        var _WD_BEACONS_LIST_KEY = "noema-wardrive-beacons";
         function _normBeaconHash(h){ return String(h||"").replace(/[^0-9a-fA-F]/g,"").toLowerCase(); }
+        function _shortBeaconHash(h){
+          return h.length > 14 ? (h.slice(0,8) + "…" + h.slice(-6)) : h;
+        }
+        function _loadSavedBeacons(){
+          try{
+            var raw = JSON.parse(localStorage.getItem(_WD_BEACONS_LIST_KEY) || "[]");
+            if(!Array.isArray(raw)) return [];
+            var seen = {}, out = [];
+            raw.forEach(function(item){
+              var isStr = (typeof item === "string");
+              var h = _normBeaconHash(isStr ? item : (item && item.hash));
+              var name = isStr ? "" : String((item && (item.name || item.label)) || "").trim().slice(0, 32);
+              if(h.length >= 8 && !seen[h]){ seen[h] = 1; out.push({hash: h, name: name}); }
+            });
+            return out;
+          }catch(e){ return []; }
+        }
+        function _storeSavedBeacons(list){
+          try{ localStorage.setItem(_WD_BEACONS_LIST_KEY, JSON.stringify(list)); }catch(e){}
+        }
+        function _addSavedBeacon(h){
+          if(!h || h.length < 8) return;
+          var list = _loadSavedBeacons();
+          if(!list.some(function(x){ return x.hash === h; })){
+            list.push({hash: h, name: ""});
+            _storeSavedBeacons(list);
+          }
+        }
+        function _renameSavedBeacon(h, name){
+          var clean = String(name || "").trim().slice(0, 32);
+          var list = _loadSavedBeacons().map(function(x){
+            return x.hash === h ? {hash: x.hash, name: clean} : x;
+          });
+          _storeSavedBeacons(list);
+          _renderSavedBeacons();
+        }
+        function _renderSavedBeacons(){
+          var bar = document.getElementById("wardrive-saved-bar");
+          if(!bar) return;
+          var list = _loadSavedBeacons();
+          var active = _normBeaconHash(localStorage.getItem(_WD_BEACON_KEY)||"");
+          if(active && active.length >= 8 && !list.some(function(x){ return x.hash === active; })){
+            list.push({hash: active, name: ""});
+            _storeSavedBeacons(list);
+          }
+          bar.innerHTML = "";
+          if(!list.length){ bar.style.display = "none"; return; }
+          bar.style.display = "flex";
+          var lbl = document.createElement("span");
+          lbl.className = "wd-saved-lbl";
+          lbl.textContent = (typeof t==="function" ? t("wardrive_saved_label") : "") || "Saved";
+          bar.appendChild(lbl);
+          list.forEach(function(item){
+            var h = item.hash;
+            var chip = document.createElement("div");
+            chip.className = "wd-beacon-chip" + (h === active ? " active" : "");
+            chip.title = item.name ? (item.name + " · " + h) : h;
+            chip.addEventListener("click", function(){ selectSavedBeacon(h); });
+            var txt = document.createElement("span");
+            txt.textContent = item.name || _shortBeaconHash(h);
+            chip.appendChild(txt);
+            var edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "wd-beacon-edit";
+            edit.title = (typeof t==="function" ? t("wardrive_beacon_rename") : "") || "Rename";
+            edit.textContent = "✎";
+            edit.addEventListener("click", function(ev){
+              ev.stopPropagation();
+              var inp = document.createElement("input");
+              inp.type = "text";
+              inp.className = "wd-beacon-name-inp";
+              inp.value = item.name || "";
+              inp.maxLength = 32;
+              inp.placeholder = (typeof t==="function" ? t("wardrive_beacon_name_ph") : "") || "Name";
+              inp.addEventListener("click", function(e){ e.stopPropagation(); });
+              var done = false;
+              function commit(){
+                if(done) return;
+                done = true;
+                _renameSavedBeacon(h, inp.value);
+              }
+              inp.addEventListener("keydown", function(e){
+                if(e.key === "Enter"){ e.preventDefault(); commit(); }
+                else if(e.key === "Escape"){ e.preventDefault(); done = true; _renderSavedBeacons(); }
+              });
+              inp.addEventListener("blur", commit);
+              chip.replaceChild(inp, txt);
+              edit.style.display = "none";
+              inp.focus();
+              inp.select();
+            });
+            chip.appendChild(edit);
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "wd-beacon-del";
+            del.title = (typeof t==="function" ? t("wardrive_beacon_del") : "") || "Remove";
+            del.textContent = "×";
+            del.addEventListener("click", function(ev){
+              ev.stopPropagation();
+              deleteSavedBeacon(h);
+            });
+            chip.appendChild(del);
+            bar.appendChild(chip);
+          });
+        }
+        function selectSavedBeacon(h){
+          var el = document.getElementById("wardrive-beacon");
+          if(el) el.value = h;
+          localStorage.setItem(_WD_BEACON_KEY, h);
+          _renderSavedBeacons();
+          var frame = document.getElementById("wardrive-frame");
+          if(frame) frame.src = wardriveMapUrl();
+        }
+        function deleteSavedBeacon(h){
+          var list = _loadSavedBeacons().filter(function(x){ return x.hash !== h; });
+          _storeSavedBeacons(list);
+          var active = _normBeaconHash(localStorage.getItem(_WD_BEACON_KEY)||"");
+          if(active === h){
+            clearWardriveBeacon();
+          }else{
+            _renderSavedBeacons();
+          }
+        }
         function wardriveMapUrl(){
           var h = _normBeaconHash(localStorage.getItem(_WD_BEACON_KEY)||"");
           return h ? (_wardriveHost+"/?sender="+encodeURIComponent(h)) : _wardriveHost;
@@ -1684,12 +1842,19 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
         function _fillWardriveBeaconInput(){
           var el = document.getElementById("wardrive-beacon");
           if(el) el.value = _normBeaconHash(localStorage.getItem(_WD_BEACON_KEY)||"");
+          _renderSavedBeacons();
         }
         function applyWardriveBeacon(){
           var el = document.getElementById("wardrive-beacon");
           var h = _normBeaconHash(el && el.value);
-          if(h) localStorage.setItem(_WD_BEACON_KEY, h); else localStorage.removeItem(_WD_BEACON_KEY);
+          if(h){
+            localStorage.setItem(_WD_BEACON_KEY, h);
+            _addSavedBeacon(h);
+          }else{
+            localStorage.removeItem(_WD_BEACON_KEY);
+          }
           if(el) el.value = h;
+          _renderSavedBeacons();
           var frame = document.getElementById("wardrive-frame");
           if(frame) frame.src = wardriveMapUrl();
         }
@@ -1697,6 +1862,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           localStorage.removeItem(_WD_BEACON_KEY);
           var el = document.getElementById("wardrive-beacon");
           if(el) el.value = "";
+          _renderSavedBeacons();
           var frame = document.getElementById("wardrive-frame");
           if(frame) frame.src = _wardriveHost;
         }
@@ -1811,6 +1977,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               <button type="button" class="on" data-unit="dashboard">dashboard</button>
               <button type="button" data-unit="noema_lxmf_bridge">noema_lxmf_bridge</button>
               <button type="button" data-unit="nomadnet">nomadnet</button>
+              <button type="button" data-unit="lxmd">lxmd</button>
               <button type="button" data-unit="rbrowser">rbrowser</button>
               <button type="button" data-unit="wardrive_bot">wardrive_bot</button>
               <button type="button" data-unit="wardrive_map">wardrive_map</button>
@@ -2023,10 +2190,18 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
         <div style="display:flex;flex-direction:column;gap:0;min-height:0;min-width:0;overflow:hidden">
 
           <!-- Header -->
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-shrink:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;flex-shrink:0">
             <div class="section-lbl" style="margin:0" data-i18n="sec_rns_interfaces">RNS Interfaces</div>
-            <div style="display:flex;gap:4px">
-              <button class="sys-btn" style="padding:3px 9px;font-size:10px" onclick="_rnsIfacesLoad()" title="Refresh">
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+              <div title="enable_transport" style="display:inline-flex;align-items:center;gap:5px;background:var(--s1);border:1px solid var(--bd);border-radius:6px;padding:2px 4px 2px 7px">
+                <div id="rns-transport-dot" style="width:6px;height:6px;border-radius:50%;background:var(--mu);flex-shrink:0"></div>
+                <span style="font-size:9px;color:var(--mu);font-family:var(--mono)">transport</span>
+                <span id="rns-transport-val" style="font-size:10px;font-weight:600;color:var(--tx);font-family:var(--mono)">—</span>
+                <button id="rns-transport-btn" class="sys-btn" style="padding:1px 7px;font-size:9px;flex-shrink:0" onclick="_rnsToggleTransport()">…</button>
+              </div>
+              <button class="sys-btn" id="prof-toggle" style="padding:3px 9px;font-size:10px" onclick="profToggle()" data-i18n="prof_btn">Profiles</button>
+              <button class="sys-btn" id="disc-toggle" style="padding:3px 9px;font-size:10px" onclick="discToggle()" data-i18n="disc_btn">Discovered</button>
+              <button class="sys-btn" style="padding:3px 8px;font-size:10px" onclick="_rnsIfacesLoad()" title="Refresh">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               </button>
               <button class="sys-btn teal" style="padding:3px 10px;font-size:10px;font-weight:600" onclick="_rnsIfaceShowAdd()">+ ADD</button>
@@ -2040,32 +2215,44 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
             <button class="sys-btn" style="padding:3px 10px;font-size:10px;border-color:rgba(169,220,240,.5);color:var(--am);flex-shrink:0" onclick="_rnsRestartDaemon()">RESTART</button>
           </div>
 
-          <!-- interface profiles -->
-          <div id="prof-card" style="background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;flex-shrink:0">
-            <div class="dg-t" data-i18n="prof_title">Interface profiles</div>
+          <!-- interface profiles drawer (collapsed by default) -->
+          <div id="prof-card" style="display:none;background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;flex-shrink:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+              <div class="dg-t" style="margin:0" data-i18n="prof_title">Interface profiles</div>
+              <button class="sys-btn" style="padding:1px 7px;font-size:10px" onclick="profToggle(false)">×</button>
+            </div>
             <div class="dg-a" style="margin:0 0 8px" data-i18n="prof_hint">A profile is a set of interfaces that are on together. Applying it turns all other interfaces off. The configuration is backed up first; restart the dashboard afterwards.</div>
             <div id="prof-chips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
             <div id="prof-detail" style="margin-top:8px"></div>
           </div>
 
-          <!-- interfaces announced by other nodes (RNS 1.6+) -->
-          <div id="disc-card" style="background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;flex-shrink:0">
+          <!-- interfaces announced by other nodes drawer (collapsed by default) -->
+          <div id="disc-card" style="display:none;background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;flex-shrink:0">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
               <div class="dg-t" style="margin:0" data-i18n="disc_title">Discovered interfaces</div>
-              <button class="sys-btn" id="disc-toggle" onclick="discToggle()">▾</button>
+              <button class="sys-btn" style="padding:1px 7px;font-size:10px" onclick="discToggle(false)">×</button>
             </div>
-            <div id="disc-body" style="display:none;margin-top:6px"></div>
+            <div id="disc-body" style="display:block;margin-top:6px"></div>
           </div>
 
-          <!-- enable_transport pill -->
-          <div id="rns-transport-pill" style="background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:8px;flex-shrink:0">
-            <div style="display:flex;align-items:center;gap:8px">
-              <div id="rns-transport-dot" style="width:7px;height:7px;border-radius:50%;background:var(--mu);flex-shrink:0"></div>
-              <div style="flex:1;min-width:0">
-                <div style="font-size:9px;color:var(--mu);font-family:var(--mono);letter-spacing:.04em">enable_transport</div>
-                <div id="rns-transport-val" style="font-size:12px;font-weight:600;color:var(--tx)">—</div>
-              </div>
-              <button id="rns-transport-btn" class="sys-btn" style="padding:3px 10px;font-size:10px;flex-shrink:0" onclick="_rnsToggleTransport()">…</button>
+          <!-- Category filter tabs + quick search -->
+          <div id="rns-iface-toolbar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;flex-shrink:0">
+            <div id="rns-iface-tabs" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+              <button class="sys-btn active" data-ifacetab="all" style="padding:3px 8px;font-size:10px;border-radius:var(--radius)" onclick="_rnsSetIfaceTab('all')"><span data-i18n="filter_all">All</span> <span class="iface-tab-cnt" data-cnt="all" style="opacity:.7"></span></button>
+              <button class="sys-btn" data-ifacetab="other" style="padding:3px 8px;font-size:10px;border-radius:var(--radius)" onclick="_rnsSetIfaceTab('other')"><span data-i18n="ifg_other">Local</span> <span class="iface-tab-cnt" data-cnt="other" style="opacity:.7"></span></button>
+              <button class="sys-btn" data-ifacetab="radio" style="padding:3px 8px;font-size:10px;border-radius:var(--radius)" onclick="_rnsSetIfaceTab('radio')"><span data-i18n="ifg_radio">Radio</span> <span class="iface-tab-cnt" data-cnt="radio" style="opacity:.7"></span></button>
+              <button class="sys-btn" data-ifacetab="net" style="padding:3px 8px;font-size:10px;border-radius:var(--radius)" onclick="_rnsSetIfaceTab('net')"><span data-i18n="ifg_net">Network</span> <span class="iface-tab-cnt" data-cnt="net" style="opacity:.7"></span></button>
+              <button class="sys-btn" data-ifacetab="on" style="padding:3px 8px;font-size:10px;border-radius:var(--radius)" onclick="_rnsSetIfaceTab('on')"><span data-i18n="ifg_on">Active</span> <span class="iface-tab-cnt" data-cnt="on" style="opacity:.7"></span></button>
+            </div>
+            <div style="position:relative;flex:1;min-width:110px">
+              <input id="rns-iface-search" type="text" placeholder="Filter interfaces…"
+                oninput="document.getElementById('rns-iface-search-clr').style.display=this.value?'flex':'none';_rnsRenderFilteredCards()"
+                style="width:100%;box-sizing:border-box;background:var(--s1);border:1px solid var(--bd);border-radius:7px;color:var(--tx);font-family:var(--fn);font-size:11px;padding:4px 22px 4px 8px;outline:none"
+                data-i18n-placeholder="ph_iface_search">
+              <button id="rns-iface-search-clr" type="button"
+                onclick="var el=document.getElementById('rns-iface-search');el.value='';this.style.display='none';_rnsRenderFilteredCards();el.focus();"
+                style="display:none;position:absolute;right:5px;top:50%;transform:translateY(-50%);width:15px;height:15px;border:0;border-radius:3px;background:transparent;color:var(--mu);font-size:12px;line-height:1;cursor:pointer;align-items:center;justify-content:center;padding:0"
+                title="Clear">×</button>
             </div>
           </div>
 
@@ -2362,9 +2549,18 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
           <button class="sys-btn rd" onclick="uiConfirm({title:t('txt_confirm_title'),body:t('txt_clear_nodes_confirm'),danger:true}).then(ok=>{if(ok)clearNodes()})" data-i18n="btn_clear">Clear</button>
       </div>
 
-      <input id="nodes-search" type="text" placeholder="Search by name, hash or type…" oninput="_renderNodesTable()"
-        style="width:100%;box-sizing:border-box;background:var(--s1);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:7px 12px;outline:none;flex-shrink:0"
-        data-i18n-placeholder="ph_nodes_search">
+      <div style="position:relative;flex-shrink:0">
+        <input id="nodes-search" type="text" placeholder="Search by name, hash or type…"
+          oninput="document.getElementById('nodes-search-clear').style.display=this.value?'flex':'none';_renderNodesTable()"
+          style="width:100%;box-sizing:border-box;background:var(--s1);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:7px 30px 7px 12px;outline:none"
+          data-i18n-placeholder="ph_nodes_search">
+        <button id="nodes-search-clear" type="button"
+          onclick="var el=document.getElementById('nodes-search');el.value='';this.style.display='none';_renderNodesTable();el.focus();"
+          style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:18px;height:18px;border:0;border-radius:4px;background:transparent;color:var(--mu);font-size:14px;line-height:1;cursor:pointer;align-items:center;justify-content:center;padding:0"
+          onmouseover="this.style.color='var(--tx)';this.style.background='rgba(255,255,255,0.08)'"
+          onmouseout="this.style.color='var(--mu)';this.style.background='transparent'"
+          title="Clear">×</button>
+      </div>
 
       <div id="nodes-filter" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-shrink:0">
         <button class="sys-btn active" style="border-radius:var(--radius)" onclick="setNodeFilter('all',this)" data-i18n="filter_all">All</button>
@@ -2433,16 +2629,16 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
             <button class="sys-btn" style="border-radius:var(--radius);min-width:34px" data-hop="p03" onclick="setAirHopFilter('p03',this)">0–3</button>
           </div>
           <div id="air-table-wrap">
-            <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed">
               <thead>
-                <tr style="color:var(--mu);font-size:11px;text-align:left;border-bottom:1px solid var(--bd)">
-                  <th style="padding:6px 8px;font-weight:600" data-i18n="col_time">Time</th>
-                  <th style="padding:6px 8px;font-weight:600" data-i18n="col_type">Type</th>
-                  <th style="padding:6px 8px;font-weight:600" data-i18n="col_hash">Address</th>
-                  <th style="padding:6px 8px;font-weight:600" data-i18n="col_hops">Hops</th>
-                  <th style="padding:6px 8px;font-weight:600" data-i18n="air_col_via">Via</th>
-                  <th style="padding:6px 8px;font-weight:600" data-i18n="sec_rssi">RSSI</th>
-                  <th style="padding:6px 8px;font-weight:600" data-i18n="sec_snr">SNR</th>
+                <tr style="color:var(--mu);font-size:10px;text-align:left;border-bottom:1px solid var(--bd)">
+                  <th style="width:66px;padding:5px 4px 5px 8px;font-weight:600;white-space:nowrap" data-i18n="col_time">Time</th>
+                  <th style="width:58px;padding:5px 4px;font-weight:600;white-space:nowrap" data-i18n="col_type">Type</th>
+                  <th style="padding:5px 4px;font-weight:600;white-space:nowrap" data-i18n="col_hash">Address</th>
+                  <th style="width:40px;padding:5px 4px;font-weight:600;white-space:nowrap;text-align:center" data-i18n="col_hops">Hops</th>
+                  <th style="width:96px;padding:5px 4px;font-weight:600;white-space:nowrap" data-i18n="air_col_via">Via</th>
+                  <th style="width:58px;padding:5px 4px;font-weight:600;white-space:nowrap;text-align:right" data-i18n="sec_rssi">RSSI</th>
+                  <th style="width:48px;padding:5px 6px 5px 4px;font-weight:600;white-space:nowrap;text-align:right" data-i18n="sec_snr">SNR</th>
                 </tr>
               </thead>
               <tbody id="air-tbody">
@@ -2587,6 +2783,7 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
             <div class="chat-set-lbl" data-i18n="txt_propagation_node">LXMF Propagation Node</div>
             <div class="chat-set-row">
               <input id="chat-propagation-node" type="text" placeholder="hex destination hash" data-i18n-placeholder="ph_hex_lxmf" maxlength="32">
+              <button class="sys-btn" onclick="useOwnLxmdPropagation()" data-i18n="btn_use_own_lxmd" title="Use this gateway's lxmd">lxmd</button>
               <button class="sys-btn teal" onclick="saveChatPropagationNode()" data-i18n="btn_save">Save</button>
             </div>
             <div class="chat-set-hint" data-i18n="txt_propagation_node_hint">Where offline messages are picked up from. Pick any node from the PropNode tab in Nodes — takes effect immediately, no restart needed.</div>
@@ -3066,7 +3263,7 @@ const I18N = {
     btn_voice_create: "CREATE ROOM", btn_bt_find: "FIND HEADSET", btn_bt_scan: "FIND HEADSET", btn_bt_unpair: "FORGET",
     toast_voice_room_created: "Room created — voice server restarted", toast_voice_room_deleted: "Room deleted",
     toast_copied: "Copied",
-    nav_chat: "Chat", nav_logs: "Logs", nav_system: "System", nav_wardrive: "Wardrive map", wardrive_map_hint: "coverage points received by this gateway", wardrive_beacon_label: "Beacon hash", wardrive_beacon_ph: "paste from the phone", wardrive_beacon_apply: "Show", wardrive_beacon_clear: "All",
+    nav_chat: "Chat", nav_logs: "Logs", nav_system: "System", nav_wardrive: "Wardrive map", wardrive_map_hint: "coverage points received by this gateway", wardrive_beacon_label: "Beacon hash", wardrive_beacon_ph: "paste from the phone", wardrive_beacon_apply: "Show", wardrive_beacon_clear: "All", wardrive_saved_label: "Saved", wardrive_beacon_del: "Delete", wardrive_beacon_rename: "Rename", wardrive_beacon_name_ph: "Beacon name",
     wardrive_db_clear: "Clear DB", wardrive_db_clear_confirm: "Delete all coverage points from the wardrive database on this gateway?", wardrive_db_clear_done: "Deleted {n} points",
     nav_group_network: "Network", nav_group_monitoring: "Monitoring",
     nav_group_apps: "Apps", nav_group_settings: "Settings",
@@ -3207,6 +3404,10 @@ const I18N = {
     txt_lxmf_bridge: "LXMF Bridge", txt_i2p_address: "I2P Address (b32)",
     txt_nn_node: "Nomadnet Node", txt_nn_chat: "Nomadnet Chat", txt_noema_chat: "NOEMA Chat",
     txt_voice_room: "NOEMA Voice", txt_voice_dialin: "Voice dial-in",
+    txt_lxmd_prop: "lxmd Propagation",
+    txt_lxmd_prop_missing: "Start lxmd first so its propagation address is created",
+    btn_use_own_lxmd: "Own lxmd",
+    toast_lxmd_nomadnet_off: "lxmd started (Nomadnet propagation node disabled to avoid conflict)",
     txt_nn_display_name: "Node name", ph_nn_node_name: "NOEMA RNSGate",
     txt_nn_node_name_hint: "Visible to other peers in announces — helps tell multiple gateways apart",
     toast_nn_name_saved: "Node name saved", toast_nn_name_error: "Could not save node name",
@@ -3217,8 +3418,9 @@ const I18N = {
     txt_addr_noema_chat_desc: "LXMF address of the gateway chat. Add as a contact in any LXMF client to message the gateway directly.",
     txt_addr_voice_room_desc: "Live voice rooms on this gateway. Connect with a Reticulum voice client using this hash.",
     txt_addr_voice_dialin_desc: "Phone / rnphone dial-in number. Callers land in the Talk room.",
+    txt_addr_lxmd_prop_desc: "Dedicated LXMF store-and-forward propagation node (lxmd).",
     ifg_radio: "Radio", ifg_net: "Network", ifg_other: "Local", ifg_off: "Disabled ({n})",
-    prof_title: "Interface profiles", prof_hint: "A profile is a set of interfaces that are on together. Applying it turns all other interfaces off. The configuration is backed up first; restart the dashboard afterwards.",
+    prof_title: "Interface profiles", prof_btn: "Profiles", disc_btn: "Discovered", ifg_on: "Active", ph_iface_search: "Filter interfaces…", prof_hint: "A profile is a set of interfaces that are on together. Applying it turns all other interfaces off. The configuration is backed up first; restart the dashboard afterwards.",
     prof_def_home: "Home", prof_def_hike: "Hike",
     prof_new: "+ New", prof_will: "Applying “{name}”:", prof_on: "turn on: {list}", prof_off: "turn off: {list}", prof_same: "Nothing to change: the interfaces already match this profile.",
     prof_apply: "Apply", prof_edit: "Edit", prof_delete: "Delete", prof_confirm: "Change the interface settings and write the Reticulum config? A backup copy is made first.",
@@ -3402,7 +3604,7 @@ const I18N = {
     btn_voice_create: "СОЗДАТЬ КОМНАТУ", btn_bt_find: "НАЙТИ ГАРНИТУРУ", btn_bt_scan: "НАЙТИ ГАРНИТУРУ", btn_bt_unpair: "ЗАБЫТЬ",
     toast_voice_room_created: "Комната создана — голосовой сервер перезапущен", toast_voice_room_deleted: "Комната удалена",
     toast_copied: "Скопировано",
-    nav_chat: "Чат", nav_logs: "Логи", nav_system: "Система", nav_wardrive: "Карта wardrive", wardrive_map_hint: "точки покрытия, принятые этим шлюзом", wardrive_beacon_label: "Адрес маяка", wardrive_beacon_ph: "вставьте с телефона", wardrive_beacon_apply: "Показать", wardrive_beacon_clear: "Все",
+    nav_chat: "Чат", nav_logs: "Логи", nav_system: "Система", nav_wardrive: "Карта wardrive", wardrive_map_hint: "точки покрытия, принятые этим шлюзом", wardrive_beacon_label: "Адрес маяка", wardrive_beacon_ph: "вставьте с телефона", wardrive_beacon_apply: "Показать", wardrive_beacon_clear: "Все", wardrive_saved_label: "Сохранённые", wardrive_beacon_del: "Удалить", wardrive_beacon_rename: "Задать имя", wardrive_beacon_name_ph: "Имя маяка",
     wardrive_db_clear: "Очистить БД", wardrive_db_clear_confirm: "Удалить все точки покрытия из базы wardrive на этом шлюзе?", wardrive_db_clear_done: "Удалено точек: {n}",
     sec_quick_commands: "Быстрые команды", sec_maintenance: "Обслуживание", sec_system: "Система",
     sec_backup_restore: "Резервная копия", sec_versions: "Версии", sec_chat_settings: "Настройки чата",
@@ -3541,6 +3743,10 @@ const I18N = {
     txt_lxmf_bridge: "LXMF Bridge", txt_i2p_address: "I2P адрес (b32)",
     txt_nn_node: "Nomadnet Node", txt_nn_chat: "Nomadnet Chat", txt_noema_chat: "NOEMA Chat",
     txt_voice_room: "NOEMA Voice", txt_voice_dialin: "Голос dial-in",
+    txt_lxmd_prop: "lxmd Propagation",
+    txt_lxmd_prop_missing: "Сначала запустите lxmd, чтобы создался адрес Propagation Node",
+    btn_use_own_lxmd: "Свой lxmd",
+    toast_lxmd_nomadnet_off: "lxmd запущен (узел распространения Nomadnet отключён во избежание конфликта)",
     txt_nn_display_name: "Имя узла", ph_nn_node_name: "NOEMA RNSGate",
     txt_nn_node_name_hint: "Видно другим узлам в анонсах — помогает различать несколько шлюзов",
     toast_nn_name_saved: "Имя узла сохранено", toast_nn_name_error: "Не удалось сохранить имя узла",
@@ -3551,8 +3757,9 @@ const I18N = {
     txt_addr_noema_chat_desc: "LXMF-адрес чата шлюза. Добавьте как контакт в любом LXMF-клиенте чтобы написать шлюзу напрямую.",
     txt_addr_voice_room_desc: "Живые голосовые комнаты на этом шлюзе. Подключайтесь голосовым клиентом Reticulum по этому хешу.",
     txt_addr_voice_dialin_desc: "Номер для звонка (rnphone). Звонящие попадают в комнату Talk.",
+    txt_addr_lxmd_prop_desc: "Выделенный узел распространения LXMF (store-and-forward) на базе lxmd.",
     ifg_radio: "Радио", ifg_net: "Сеть", ifg_other: "Локальные", ifg_off: "Отключённые ({n})",
-    prof_title: "Профили интерфейсов", prof_hint: "Профиль это набор интерфейсов, которые включены вместе. При применении все остальные интерфейсы выключаются. Сначала делается резервная копия конфигурации; после этого перезапустите дашборд.",
+    prof_title: "Профили интерфейсов", prof_btn: "Профили", disc_btn: "Найденные", ifg_on: "Вкл", ph_iface_search: "Поиск интерфейса…", prof_hint: "Профиль это набор интерфейсов, которые включены вместе. При применении все остальные интерфейсы выключаются. Сначала делается резервная копия конфигурации; после этого перезапустите дашборд.",
     prof_def_home: "Дом", prof_def_hike: "Поход",
     prof_new: "+ Новый", prof_will: "Применение «{name}»:", prof_on: "включить: {list}", prof_off: "выключить: {list}", prof_same: "Менять нечего: интерфейсы уже соответствуют этому профилю.",
     prof_apply: "Применить", prof_edit: "Изменить", prof_delete: "Удалить", prof_confirm: "Изменить настройки интерфейсов и записать конфигурацию Reticulum? Сначала будет сделана резервная копия.",
@@ -3759,11 +3966,12 @@ const SVC_ADDR = {
   dashboard: [["ap-chat-addr","txt_noema_chat"]],
   noema_lxmf_bridge: [["ap-lxmf-bridge","txt_lxmf_bridge"]],
   nomadnet: [["ap-nn-node","txt_nn_node"],["ap-nn-chat","txt_nn_chat"]],
+  lxmd: [["ap-lxmd-prop","txt_lxmd_prop"]],
   i2pd: [["ap-i2p","txt_i2p_address"]],
   "noema-voice": [["ap-voice-room","txt_voice_room"],["ap-voice-dialin","txt_voice_dialin"]]
 };
-const ADDR_DESC = {txt_noema_chat:"txt_addr_noema_chat_desc", txt_lxmf_bridge:"txt_addr_bridge_desc", txt_nn_node:"txt_addr_nn_node_desc", txt_nn_chat:"txt_addr_nn_chat_desc", txt_i2p_address:"txt_addr_i2p_desc", txt_voice_room:"txt_addr_voice_room_desc", txt_voice_dialin:"txt_addr_voice_dialin_desc"};
-const ADDR_ICON = {txt_noema_chat:"💬", txt_lxmf_bridge:"🔹", txt_nn_node:"🌐", txt_nn_chat:"💬", txt_i2p_address:"🔹", txt_voice_room:"🎙", txt_voice_dialin:"📞"};
+const ADDR_DESC = {txt_noema_chat:"txt_addr_noema_chat_desc", txt_lxmf_bridge:"txt_addr_bridge_desc", txt_nn_node:"txt_addr_nn_node_desc", txt_nn_chat:"txt_addr_nn_chat_desc", txt_lxmd_prop:"txt_addr_lxmd_prop_desc", txt_i2p_address:"txt_addr_i2p_desc", txt_voice_room:"txt_addr_voice_room_desc", txt_voice_dialin:"txt_addr_voice_dialin_desc"};
+const ADDR_ICON = {txt_noema_chat:"💬", txt_lxmf_bridge:"🔹", txt_nn_node:"🌐", txt_nn_chat:"💬", txt_lxmd_prop:"📦", txt_i2p_address:"🔹", txt_voice_room:"🎙", txt_voice_dialin:"📞"};
 const AP = {};   // address texts by element id, so a re-rendered service list keeps them
 function apSet(id, val){ AP[id] = val; const e = document.getElementById(id); if(e){ e.textContent = val; e.title = val; } }
 
@@ -3789,13 +3997,14 @@ async function loadServices(){
     </div>${(SVC_ADDR[s.name]||[]).map(([id,k])=>`
     <div class="svc-addr" title="${esc(t(ADDR_DESC[k]))}">
       <div class="addr-top"><span class="addr-k">${ADDR_ICON[k]||""} ${esc(t(k))}</span><span class="addr-d">${esc(t(ADDR_DESC[k]))}</span></div>
-      <div class="addr-row"><span class="addr-v" id="${id}" title="${esc(AP[id]||"")}">${esc(AP[id]||"—")}</span><button class="sys-btn teal" onclick="apCopy('${id}')" title="${esc(t("btn_copy"))}"><span class="b-i">⧉</span><span class="b-t">${esc(t("btn_copy"))}</span></button></div>
+      <div class="addr-row"><span class="addr-v" id="${id}" title="${esc(AP[id]||"")}">${esc(AP[id]||"—")}</span><button class="sys-btn teal" onclick="apCopy('${id}')" title="${esc(t("btn_copy"))}"><span class="b-i">⧉</span><span class="b-t">${esc(t("btn_copy"))}</span></button></div>${id==="ap-lxmd-prop"?`<div id="ap-lxmd-stats" style="font-family:var(--mono);font-size:10.5px;color:var(--mu);margin-top:4px">${esc(AP["ap-lxmd-stats"]||"")}</div>`:""}
     </div>`).join("")}
     </div>`).join("");
 }
 
 async function svcAction(name,action){
-  await fetch(API+`/api/services/${name}/${action}`,{method:"POST"}).catch(()=>{});
+  const r = await fetch(API+`/api/services/${name}/${action}`,{method:"POST"}).catch(()=>null);
+  const d = r ? await r.json().catch(()=>({})) : {};
   if(name === "dashboard" && action === "restart"){
     toast("Dashboard restarting…");
     const tryReload = (n) => {
@@ -3804,8 +4013,16 @@ async function svcAction(name,action){
     setTimeout(()=>tryReload(20), 2500);
     return;
   }
-  toast(name+" "+action);
+  if(d && d.nomadnet_node_disabled){
+    toast(t("toast_lxmd_nomadnet_off"));
+  } else {
+    toast(name+" "+action);
+  }
   loadServices();
+  if(name === "lxmd"){
+    loadAddressesPanel();
+    setTimeout(loadAddressesPanel, 4000);
+  }
 }
 
 async function restartAll(){
@@ -3878,6 +4095,20 @@ async function saveChatPropagationNode(){
     const d = await r.json();
     if(d.ok) toast("✓ Propagation node updated");
     else toast("✕ " + (d.error || "failed"), false);
+  } catch(e){ toast("✕ " + e.message, false); }
+}
+
+async function useOwnLxmdPropagation(){
+  try {
+    const d = await fetch(API+"/api/addresses").then(r=>r.json());
+    const hash = d.lxmd_propagation || AP["ap-lxmd-prop"] || "";
+    if(!hash || hash.length !== 32){
+      toast(t("txt_lxmd_prop_missing"), false);
+      return;
+    }
+    const el = document.getElementById("chat-propagation-node");
+    if(el) el.value = hash;
+    await saveChatPropagationNode();
   } catch(e){ toast("✕ " + e.message, false); }
 }
 
@@ -3961,12 +4192,12 @@ async function checkGitUpdate(){
       if(count) count.textContent = d.behind;
       if(notes) notes.textContent = t("txt_noema_update_notes");
     }
-    else if(d.error==="git-missing" || d.error==="git-failed"){
+    else if(d.error==="git-missing"){
       wrap.style.display="flex";
       badge.style.display="none";
       if(notes){
         notes.removeAttribute("href");
-        notes.textContent = d.error==="git-missing" ? t("txt_git_missing") : t("txt_git_failed");
+        notes.textContent = t("txt_git_missing");
       }
     }
     else { wrap.style.display="none"; badge.style.display=""; }
@@ -4299,6 +4530,21 @@ async function updateTopology(){
       document.getElementById("mg-l-radio")?.classList.toggle("off",!radioOn);
       const rsEl=document.getElementById("mg-radio-status");
       if(rsEl) rsEl.textContent="noema-radio · "+radioLbl;
+    }catch(e){}
+    try{
+      const lxmdSvc=sv.find(s=>s.name==="lxmd");
+      const lxmdOn=!!(lxmdSvc&&lxmdSvc.status==="active");
+      document.getElementById("mg-n-lxmd")?.classList.toggle("dim",!lxmdOn);
+      document.getElementById("mg-l-lxmd")?.classList.toggle("off",!lxmdOn);
+      let lxmdLbl=lxmdOn?"active":"lxmd · stopped";
+      if(lxmdOn){
+        try{
+          const ls=await fetch(API+"/api/lxmd/stats").then(r=>r.json());
+          if(ls && typeof ls.messages==="number") lxmdLbl=`${ls.messages} msgs · ${ls.peers||0} peers`;
+        }catch(_e){}
+      }
+      const lsEl=document.getElementById("mg-lxmd-status");
+      if(lsEl) lsEl.textContent=lxmdLbl;
     }catch(e){}
   }catch(e){}
 }
@@ -7828,12 +8074,13 @@ function _renderAir(){
     const tm = r.ts ? new Date(r.ts*1000).toLocaleTimeString() : "";
     const typ = t("air_"+(r.type||"other")) || r.type || "";
     const tone = airTone[r.type] || airTone.other;
-    const dest = r.dest ? `<span style="font-family:var(--mono);font-size:11px">${r.dest.slice(0,22)}</span>` : "";
+    const dest = r.dest ? `<span style="font-family:var(--mono);font-size:11px" title="${esc(r.dest)}">${esc(r.dest)}</span>` : "";
     const hops = (r.hops===null || r.hops===undefined) ? "" : r.hops;
     const rssi = (r.rssi===null || r.rssi===undefined) ? "" : Math.round(r.rssi);
     const snr = (r.snr===null || r.snr===undefined) ? "" : Math.round(r.snr);
-    const via = r.iface || r.kind || "";
-    return `<tr style="border-bottom:1px solid var(--bd);color:${tone}"><td style="padding:6px 8px 6px 10px;font-family:var(--mono);font-size:11px;box-shadow:inset 3px 0 0 ${tone}">${tm}</td><td style="padding:6px 8px;font-weight:600">${typ}</td><td style="padding:6px 8px">${dest}</td><td style="padding:6px 8px">${hops}</td><td style="padding:6px 8px;font-size:11px">${via}</td><td style="padding:6px 8px;font-family:var(--mono)">${rssi}</td><td style="padding:6px 8px;font-family:var(--mono)">${snr}</td></tr>`;
+    const rawVia = r.iface || r.kind || "";
+    const via = /^local\s+shared\s+instance$/i.test(rawVia) ? "Local" : rawVia;
+    return `<tr style="border-bottom:1px solid var(--bd);color:${tone}"><td style="padding:5px 4px 5px 8px;font-family:var(--mono);font-size:11px;white-space:nowrap;box-shadow:inset 3px 0 0 ${tone}">${tm}</td><td style="padding:5px 4px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${typ}</td><td style="padding:5px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${dest}</td><td style="padding:5px 4px;text-align:center;font-family:var(--mono)">${hops}</td><td style="padding:5px 4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(rawVia)}">${esc(via)}</td><td style="padding:5px 4px;font-family:var(--mono);text-align:right">${rssi}</td><td style="padding:5px 6px 5px 4px;font-family:var(--mono);text-align:right">${snr}</td></tr>`;
   }).join("");
 }
 
@@ -7949,10 +8196,19 @@ async function i2pAddInterface(){
   }
 }
 
+function _fmtBytes(b){
+  if(!b) return "0 B";
+  if(b<1024) return b+" B";
+  if(b<1048576) return (b/1024).toFixed(1)+" KB";
+  return (b/1048576).toFixed(1)+" MB";
+}
+
 async function loadAddressesPanel(){
   try{
     const d = await fetch(API+"/api/addresses").then(r=>r.json());
     if(d.lxmf_bridge) apSet("ap-lxmf-bridge", d.lxmf_bridge);
+    if(d.lxmd_propagation) apSet("ap-lxmd-prop", d.lxmd_propagation);
+    if(d.lxmd_stats) apSet("ap-lxmd-stats", `msgs: ${d.lxmd_stats.messages||0} (${_fmtBytes(d.lxmd_stats.bytes||0)}) · peers: ${d.lxmd_stats.peers||0}`);
     if(d.voice_room) apSet("ap-voice-room", d.voice_room);
     if(d.voice_dialin) apSet("ap-voice-dialin", d.voice_dialin);
   }catch(e){}
@@ -9009,9 +9265,10 @@ async function _rnsIfacesLoad() {
         </div>
         ${editBlock}
       </div>`;
-      return {i, type, on: enabled || pendingOff, editing: isEditing, html};
+      return {i, name: iface.name, type, on: enabled || pendingOff, editing: isEditing, html};
     });
-    el.innerHTML = _rnsGroupCards(_cards);
+    _rnsLastCards = _cards;
+    _rnsRenderFilteredCards();
 
     // Баннер: сохранённый конфиг ждёт рестарта, либо выключенный iface ещё live
     const pb = document.getElementById("rns-pending-bar");
@@ -9046,24 +9303,67 @@ async function _rnsRestartDaemon() {
 
 /* interfaces are shown in groups (radio, network, other); the switched-off ones of a group are folded into one line */
 let _rnsOffOpen = {};
+let _rnsGroupFold = {};
+let _rnsIfaceTab = "all";
+let _rnsLastCards = [];
 function _rnsGroupOf(type){
   const x = String(type || "");
   if(/rnode|lora|kiss|serial|weave|ble/i.test(x)) return "radio";
   if(/tcp|backbone|udp|i2p/i.test(x)) return "net";
   return "other";
 }
-function _rnsToggleOff(key){ _rnsOffOpen[key] = !_rnsOffOpen[key]; _rnsIfacesLoad(); }
+function _rnsToggleOff(key){ _rnsOffOpen[key] = !_rnsOffOpen[key]; _rnsRenderFilteredCards(); }
+function _rnsToggleGroupFold(key){ _rnsGroupFold[key] = !_rnsGroupFold[key]; _rnsRenderFilteredCards(); }
+function _rnsSetIfaceTab(tab){
+  _rnsIfaceTab = tab || "all";
+  document.querySelectorAll("#rns-iface-tabs [data-ifacetab]").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-ifacetab") === _rnsIfaceTab);
+  });
+  _rnsRenderFilteredCards();
+}
+function _rnsRenderFilteredCards(){
+  const el = document.getElementById("rns-iface-toggles");
+  if(!el) return;
+  const cards = _rnsLastCards || [];
+  const counts = {
+    all: cards.length,
+    other: cards.filter(c => _rnsGroupOf(c.type) === "other").length,
+    radio: cards.filter(c => _rnsGroupOf(c.type) === "radio").length,
+    net: cards.filter(c => _rnsGroupOf(c.type) === "net").length,
+    on: cards.filter(c => c.on).length,
+  };
+  document.querySelectorAll("#rns-iface-tabs [data-cnt]").forEach(s => {
+    const k = s.getAttribute("data-cnt");
+    s.textContent = counts[k] ? `(${counts[k]})` : "";
+  });
+  const q = String((document.getElementById("rns-iface-search") || {}).value || "").trim().toLowerCase();
+  let list = cards;
+  if(_rnsIfaceTab === "on") list = list.filter(c => c.on);
+  else if(_rnsIfaceTab !== "all") list = list.filter(c => _rnsGroupOf(c.type) === _rnsIfaceTab);
+  if(q) list = list.filter(c => String(c.name || "").toLowerCase().includes(q) || String(c.type || "").toLowerCase().includes(q));
+  if(!list.length){
+    el.innerHTML = `<div style="color:var(--mu);font-size:12px;text-align:center;padding:20px 0">—</div>`;
+    return;
+  }
+  if(_rnsIfaceTab !== "all" || q){
+    el.innerHTML = '<div style="display:flex;flex-direction:column;gap:6px">' + list.map(c => c.html).join("") + '</div>';
+    return;
+  }
+  el.innerHTML = _rnsGroupCards(list);
+}
 function _rnsGroupCards(cards){
   const groups = [["other", "ifg_other"], ["radio", "ifg_radio"], ["net", "ifg_net"]];     // local (Default Interface) first, then radio, then network
   return groups.map(([key, label]) => {
     const all = cards.filter(c => _rnsGroupOf(c.type) === key); if(!all.length) return "";
     const on = all.filter(c => c.on), off = all.filter(c => !c.on), nOn = on.length;
+    const folded = !!_rnsGroupFold[key] && !all.some(c => c.editing);
     const open = _rnsOffOpen[key] || off.some(c => c.editing);
     if(off.length === 1){ on.push(off[0]); off.length = 0; }       // a single switched-off interface is simply shown (no fold for one card)
-    return '<div style="display:flex;align-items:center;gap:8px;margin:10px 0 6px"><span class="dg-t" style="margin:0">' + esc(t(label)) + '</span><span style="font-family:var(--mono);font-size:10px;color:var(--mu)">' + nOn + "/" + all.length + '</span><span style="flex:1;border-top:1px solid var(--bd)"></span></div>' +
+    const body = folded ? "" :
       '<div style="display:flex;flex-direction:column;gap:6px">' + on.map(c => c.html).join("") + '</div>' +
       (off.length ? '<button class="sys-btn" style="width:100%;margin-top:6px;font-size:10px;padding:4px 8px;text-align:left" onclick="_rnsToggleOff(\'' + key + '\')">' + (open ? "▾ " : "▸ ") + esc(t("ifg_off").replace("{n}", off.length)) + '</button>' +
         (open ? '<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' + off.map(c => c.html).join("") + '</div>' : "") : "");
+    return '<div onclick="_rnsToggleGroupFold(\'' + key + '\')" style="display:flex;align-items:center;gap:8px;margin:10px 0 6px;cursor:pointer;user-select:none"><span style="font-size:10px;color:var(--mu)">' + (folded ? "▸" : "▾") + '</span><span class="dg-t" style="margin:0">' + esc(t(label)) + '</span><span style="font-family:var(--mono);font-size:10px;color:var(--mu)">' + nOn + "/" + all.length + '</span><span style="flex:1;border-top:1px solid var(--bd)"></span></div>' + body;
   }).join("");
 }
 
@@ -9859,10 +10159,21 @@ async function _discPost(path, body){
   const r = await fetch(API + "/api/discovered" + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   return r.json();
 }
-function discToggle(){
-  const b = document.getElementById("disc-body"), open = b.style.display === "none";
-  b.style.display = open ? "block" : "none"; document.getElementById("disc-toggle").textContent = open ? "▴" : "▾";
-  if(open) discLoad();
+function profToggle(force){
+  const c = document.getElementById("prof-card"), b = document.getElementById("prof-toggle");
+  if(!c) return;
+  const open = typeof force === "boolean" ? force : (c.style.display === "none");
+  c.style.display = open ? "block" : "none";
+  if(b) b.classList.toggle("active", open);
+  if(open) discToggle(false);
+}
+function discToggle(force){
+  const c = document.getElementById("disc-card"), b = document.getElementById("disc-toggle");
+  if(!c) return;
+  const open = typeof force === "boolean" ? force : (c.style.display === "none");
+  c.style.display = open ? "block" : "none";
+  if(b) b.classList.toggle("active", open);
+  if(open){ profToggle(false); discLoad(); }
 }
 async function discLoad(){
   try{ _disc = await fetch(API + "/api/discovered").then(r => r.json()); }catch(e){ _disc = null; }
