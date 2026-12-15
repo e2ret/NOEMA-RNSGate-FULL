@@ -605,19 +605,19 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
     }
     #hover-tip {
       position: fixed; pointer-events: none; z-index: 700; display: none;
-      background: var(--bg); border: 1px solid var(--border2); border-radius: 3px;
-      padding: 4px 6px;
+      background: var(--bg); border: 1px solid var(--border2); border-radius: 6px;
+      padding: 6px 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.55);
     }
-    .hover-row { display: flex; gap: 4px; align-items: center; }
-    .hover-row > .vbar-col { font-size: 7px; font-family: 'Courier New', monospace; white-space: nowrap; position: relative; top: 2px; }
-    #hover-bars-dl.with-divider { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--border2); }
+    .hover-row { display: flex; gap: 7px; align-items: center; }
+    .hover-row > .vbar-col { font-size: 12px; font-weight: 600; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; white-space: nowrap; }
+    #hover-bars-dl.with-divider { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border2); }
     .vbar-wrap {
-      width: 4px; height: 18px; position: relative; border-radius: 2px; overflow: hidden;
+      width: 6px; height: 28px; position: relative; border-radius: 3px; overflow: hidden;
       background: linear-gradient(to top, #f87171, #fbbf24, #34d399);
     }
     .vbar-mask { position: absolute; top: 0; width: 100%; background: var(--mask-bg); }
     .vbar-col { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-    .vbar-lbl { font-size: 7px; color: var(--text-muted); font-family: 'Courier New', monospace; position: relative; top: -2px; }
+    .vbar-lbl { font-size: 9px; font-weight: 500; color: var(--text-muted); font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
     #status {
       padding: 8px 12px; font-size: 11px; color: var(--text-muted);
       border-top: 1px solid var(--border); flex-shrink: 0;
