@@ -834,6 +834,19 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
       /* The row grew with the community buttons; on a phone it ran off the left edge. */
       flex-wrap: wrap; justify-content: flex-end; max-width: 100%;
     }
+    .cov-style-group {
+      display: inline-flex; align-items: center;
+      border: 1px solid var(--border2); border-radius: 6px; overflow: hidden;
+      background: var(--bg2);
+    }
+    .cov-style-btn {
+      background: transparent; color: var(--text-dim); border: 0;
+      border-right: 1px solid var(--border); padding: 4px 8px;
+      font: 11px/1.2 inherit; cursor: pointer; transition: background .15s, color .15s;
+    }
+    .cov-style-btn:last-child { border-right: 0; }
+    .cov-style-btn:hover { background: var(--bg3); color: var(--text); }
+    .cov-style-btn.active { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; font-weight: 600; }
     @media (max-width: 720px) {
       #map-topbar { min-height: 52px; align-content: center; flex-wrap: wrap; padding: 6px 8px; gap: 6px; }
       /* Full-width map; bottom sheet for beacons sits under it */
@@ -1047,6 +1060,11 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
   <button id="file-publish" class="overlay-btn" data-i18n-title="pub.hint" title="Share the opened file on the community overlay"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 9l5 -5l5 5"/><path d="M12 4l0 12"/></svg> <span data-i18n="pub.button">Share</span></button>
 {% endif %}
   <button id="heatmap-toggle" class="overlay-btn"><svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18l0 -3"/><path d="M10 18l0 -6"/><path d="M14 18l0 -9"/><path d="M18 18l0 -12"/></svg> Signal Overlay</button>
+  <div class="cov-style-group" id="cov-style-group">
+    <button type="button" class="cov-style-btn" data-cov="heat" data-i18n="cov.heat">Heat</button>
+    <button type="button" class="cov-style-btn" data-cov="hex" data-i18n="cov.hex">Hex</button>
+    <button type="button" class="cov-style-btn" data-cov="zone" data-i18n="cov.zone">Zone</button>
+  </div>
   <button id="lang-toggle" class="overlay-btn" data-i18n-title="title.lang" title="Language">EN</button>
 </div>
 </div>
@@ -1325,18 +1343,16 @@ map.touchZoomRotate.disableRotation();
 // leaflet.heat blurred points onto a 2D canvas; MapLibre's heatmap layer is a GPU
 // kernel, so radius/intensity here approximate the old radius:20 / blur:15 /
 // minOpacity:0.4 / maxZoom:17 rather than reproducing them exactly. Tune here.
-const HEAT_RADIUS    = 20;
-const HEAT_INTENSITY = ['interpolate', ['linear'], ['zoom'], 0, 0.6, toMapZoom(17), 1.4];
-// The 0.05 stop stands in for leaflet.heat's minOpacity floor, which kept sparse
-// points visible instead of fading them to nothing.
-// Red = weak / sparse, green = strong / dense — same logic as the RSSI gauges.
+const HEAT_RADIUS    = ['interpolate', ['linear'], ['zoom'], 10, 18, 13, 36, 16, 68, 18, 92];
+const HEAT_INTENSITY = ['interpolate', ['linear'], ['zoom'], 0, 0.55, toMapZoom(17), 1.25];
+// Soft edge tint + smooth RF ramp so isolated strong points don't get a harsh red halo.
 const HEAT_UL_COLOR = ['interpolate', ['linear'], ['heatmap-density'],
-  0,    'rgba(239,68,68,0)',
-  0.05, 'rgba(239,68,68,0.55)',
-  0.35, '#f97316',
-  0.55, '#eab308',
-  0.75, '#84cc16',
-  1,    '#16a34a'];
+  0,    'rgba(56,189,248,0)',
+  0.04, 'rgba(56,189,248,0.16)',
+  0.22, 'rgba(249,115,22,0.38)',
+  0.48, 'rgba(234,179,8,0.56)',
+  0.74, 'rgba(132,204,22,0.72)',
+  1,    'rgba(22,163,74,0.86)'];
 const HEAT_DL_COLOR = ['interpolate', ['linear'], ['heatmap-density'],
   0,    'rgba(220,38,38,0)',
   0.05, 'rgba(220,38,38,0.55)',
@@ -1380,10 +1396,112 @@ function heatFeature(lat, lon, i) {
 }
 function emptyFC() { return { type: 'FeatureCollection', features: [] }; }
 
+function buildHexFeatures(points) {
+  if (!points || !points.length) return [];
+  const rLat = 0.00050; // ~55 m hex radius
+  const bins = new Map();
+  const sqrt3 = Math.sqrt(3);
+  for (const f of points) {
+    const lon = f.geometry.coordinates[0];
+    const lat = f.geometry.coordinates[1];
+    const intensity = (f.properties && f.properties.i) || 0.35;
+    const cosLat = Math.max(0.2, Math.cos(lat * Math.PI / 180));
+    const rLon = rLat / cosLat;
+    const x = lon / rLon;
+    const y = lat / rLat;
+    const qf = (sqrt3 / 3 * x - 1 / 3 * y);
+    const rf = (2 / 3 * y);
+    const sf = -qf - rf;
+    let rq = Math.round(qf), rr = Math.round(rf), rs = Math.round(sf);
+    const dq = Math.abs(rq - qf), dr = Math.abs(rr - rf), ds = Math.abs(rs - sf);
+    if (dq > dr && dq > ds) rq = -rr - rs;
+    else if (dr > ds) rr = -rq - rs;
+    const key = rq + ',' + rr;
+    const cur = bins.get(key);
+    if (!cur) bins.set(key, { q: rq, r: rr, maxI: intensity, count: 1, cosLat });
+    else {
+      if (intensity > cur.maxI) cur.maxI = intensity;
+      cur.count += 1;
+    }
+  }
+  const out = [];
+  for (const b of bins.values()) {
+    const rLon = rLat / b.cosLat;
+    const cx = sqrt3 * (b.q + b.r / 2) * rLon;
+    const cy = 1.5 * b.r * rLat;
+    const ring = [];
+    for (let k = 0; k < 6; k++) {
+      const ang = (Math.PI / 180) * (60 * k + 30);
+      ring.push([cx + rLon * Math.cos(ang), cy + rLat * Math.sin(ang)]);
+    }
+    ring.push(ring[0]);
+    out.push({
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [ring] },
+      properties: { i: b.maxI, count: b.count },
+    });
+  }
+  return out;
+}
+
+function buildZoneFeatures(points) {
+  if (!points || !points.length) return [];
+  const pts = points.map(f => ({
+    x: f.geometry.coordinates[0],
+    y: f.geometry.coordinates[1],
+    i: (f.properties && f.properties.i) || 0.35,
+  }));
+  const avgI = pts.reduce((s, p) => s + p.i, 0) / pts.length;
+  const padLat = 0.00075; // ~83 m reception buffer
+  const refLat = pts[0].y;
+  const padLon = padLat / Math.max(0.2, Math.cos(refLat * Math.PI / 180));
+  if (pts.length < 3) {
+    return pts.map(p => {
+      const ring = [];
+      for (let k = 0; k < 24; k++) {
+        const a = (2 * Math.PI * k) / 24;
+        ring.push([p.x + padLon * Math.cos(a), p.y + padLat * Math.sin(a)]);
+      }
+      ring.push(ring[0]);
+      return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { i: p.i } };
+    });
+  }
+  const sorted = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower = [];
+  for (const p of sorted) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper = [];
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const p = sorted[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  const hull = lower.slice(0, -1).concat(upper.slice(0, -1));
+  if (hull.length < 3) return [];
+  const cx = hull.reduce((s, p) => s + p.x, 0) / hull.length;
+  const cy = hull.reduce((s, p) => s + p.y, 0) / hull.length;
+  const ring = hull.map(p => {
+    const dx = p.x - cx, dy = p.y - cy;
+    const len = Math.hypot(dx / padLon, dy / padLat) || 1;
+    return [p.x + (dx / (len * padLon)) * padLon, p.y + (dy / (len * padLat)) * padLat];
+  });
+  ring.push(ring[0]);
+  return [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { i: avgI } }];
+}
+
 function syncHeat() {
   if (!styleReady) return;
   map.getSource('heat-ul').setData({ type: 'FeatureCollection', features: heatUlFeatures });
   map.getSource('heat-dl').setData({ type: 'FeatureCollection', features: heatDlFeatures });
+  if (map.getSource('heat-hex')) {
+    map.getSource('heat-hex').setData({ type: 'FeatureCollection', features: buildHexFeatures(heatUlFeatures) });
+  }
+  if (map.getSource('heat-zone')) {
+    map.getSource('heat-zone').setData({ type: 'FeatureCollection', features: buildZoneFeatures(heatUlFeatures) });
+  }
   map.getSource('file-miss').setData({ type: 'FeatureCollection', features: fileMissFeatures });
   if (COMMUNITY) {
     map.getSource('comm-ul').setData({ type: 'FeatureCollection', features: commUl });
@@ -1403,11 +1521,31 @@ map.on('style.load', () => {
     if (!map.getSource('heat-ul')) {
       map.addSource('heat-ul', { type: 'geojson', data: emptyFC() });
       map.addSource('heat-dl', { type: 'geojson', data: emptyFC() });
+      map.addSource('heat-hex', { type: 'geojson', data: emptyFC() });
+      map.addSource('heat-zone', { type: 'geojson', data: emptyFC() });
       map.addSource('file-miss', { type: 'geojson', data: emptyFC() });
       if (COMMUNITY) {
         map.addSource('comm-ul', { type: 'geojson', data: emptyFC() });
         map.addSource('comm-dl', { type: 'geojson', data: emptyFC() });
       }
+    }
+    if (!map.getLayer('heat-zone-fill')) {
+      map.addLayer({ id: 'heat-zone-fill', type: 'fill', source: 'heat-zone', paint: {
+        'fill-color': 'rgba(56, 189, 248, 0.14)',
+        'fill-opacity': 1 } });
+      map.addLayer({ id: 'heat-zone-line', type: 'line', source: 'heat-zone', paint: {
+        'line-color': '#38bdf8',
+        'line-width': 2,
+        'line-opacity': 0.72 } });
+    }
+    if (!map.getLayer('heat-hex-fill')) {
+      map.addLayer({ id: 'heat-hex-fill', type: 'fill', source: 'heat-hex', paint: {
+        'fill-color': ['interpolate', ['linear'], ['get', 'i'],
+          0.15, '#ef4444', 0.35, '#f97316', 0.6, '#eab308', 0.8, '#84cc16', 1, '#16a34a'],
+        'fill-opacity': 0.38 } });
+      map.addLayer({ id: 'heat-hex-line', type: 'line', source: 'heat-hex', paint: {
+        'line-color': 'rgba(125, 211, 252, 0.55)',
+        'line-width': 1 } });
     }
     if (!map.getLayer('heat-ul')) {
       map.addLayer({ id: 'heat-ul', type: 'heatmap', source: 'heat-ul', paint: heatPaint(HEAT_UL_COLOR) });
@@ -1528,6 +1666,9 @@ const I18N = {
     'stream.filtered': 'Список маяков (фильтр)',
     'overlay.off':     'Наложение сигнала',
     'overlay.on':      'Наложение сигнала',
+    'cov.heat':        'Тепло',
+    'cov.hex':         'Гексы',
+    'cov.zone':        'Зона',
     'filter.day':      'День',
     'filter.week':     'Неделя',
     'filter.month':    'Месяц',
@@ -1732,26 +1873,56 @@ function setPanelTitle(iconHtml, text) {
 const ICON_FILE = '<svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2"/></svg>';
 const SIGNAL_ICON = '<svg class="ico" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18l0 -3"/><path d="M10 18l0 -6"/><path d="M14 18l0 -9"/><path d="M18 18l0 -12"/></svg>';
 
+let coverageStyle = localStorage.getItem('coverage-style') || 'heat';
+if (!['heat', 'hex', 'zone'].includes(coverageStyle)) coverageStyle = 'heat';
+
 function applyOverlayMode() {
   const m = OVERLAY_MODES[overlayModeIdx];
+  const on = !!(m.ul || m.dl);
   heatBtn.innerHTML = SIGNAL_ICON + ' ';
   heatBtn.appendChild(document.createTextNode(t(m.key, m.en)));
-  heatBtn.classList.toggle('active', m.ul || m.dl);
+  heatBtn.classList.toggle('active', on);
+  document.querySelectorAll('#cov-style-group .cov-style-btn').forEach(b => {
+    b.classList.toggle('active', on && b.getAttribute('data-cov') === coverageStyle);
+  });
   if (!styleReady) return;   // map 'load' calls this again once the layers exist
-  map.setLayoutProperty('heat-ul', 'visibility', m.ul ? 'visible' : 'none');
+  const showHeat = on && (coverageStyle === 'heat' || coverageStyle === 'zone');
+  const showHex  = on && coverageStyle === 'hex';
+  const showZone = on && coverageStyle === 'zone';
+  map.setLayoutProperty('heat-ul', 'visibility', showHeat ? 'visible' : 'none');
   map.setLayoutProperty('heat-dl', 'visibility', 'none');
+  if (map.getLayer('heat-hex-fill')) {
+    map.setLayoutProperty('heat-hex-fill', 'visibility', showHex ? 'visible' : 'none');
+    map.setLayoutProperty('heat-hex-line', 'visibility', showHex ? 'visible' : 'none');
+  }
+  if (map.getLayer('heat-zone-fill')) {
+    map.setLayoutProperty('heat-zone-fill', 'visibility', showZone ? 'visible' : 'none');
+    map.setLayoutProperty('heat-zone-line', 'visibility', showZone ? 'visible' : 'none');
+  }
   if (map.getLayer('heat-ul-dots')) {
-    map.setLayoutProperty('heat-ul-dots', 'visibility', m.ul ? 'visible' : 'none');
+    map.setLayoutProperty('heat-ul-dots', 'visibility', on ? 'visible' : 'none');
   }
   if (map.getLayer('heat-dl-dots')) {
     map.setLayoutProperty('heat-dl-dots', 'visibility', 'none');
   }
   if (COMMUNITY) {
-    map.setLayoutProperty('comm-ul', 'visibility', commOn && m.ul ? 'visible' : 'none');
+    map.setLayoutProperty('comm-ul', 'visibility', commOn && on ? 'visible' : 'none');
     map.setLayoutProperty('comm-dl', 'visibility', 'none');
   }
 }
 applyOverlayMode();
+
+document.querySelectorAll('#cov-style-group .cov-style-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    coverageStyle = btn.getAttribute('data-cov') || 'heat';
+    localStorage.setItem('coverage-style', coverageStyle);
+    if (overlayModeIdx === 0) {
+      overlayModeIdx = 1;
+      localStorage.setItem('overlay-mode', overlayModeIdx);
+    }
+    applyOverlayMode();
+  });
+});
 
 heatBtn.addEventListener('click', () => {
   const wasOff = overlayModeIdx === 0;

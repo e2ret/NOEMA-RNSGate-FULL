@@ -10,7 +10,7 @@
 
 ### Changed
 - **Air table (`Via` & columns).** Shortened `Local shared instance` to `Local`, switched the Air table to `table-layout: fixed` with ellipsis on `Address` and `Via` so all 7 columns fit without horizontal scrolling or empty mid-table gaps.
-- **Wardrive map bars & mobile list.** Styled `RSSI`, `SNR`, `Q` bars and source pills in the NOEMA gateway palette, and expanded the mobile bottom-sheet beacon list (`66–68vh`) with a compact date filter bar.
+- **Wardrive map bars & mobile list.** Styled `RSSI`, `SNR`, `Q` bars and source pills in the NOEMA gateway palette, expanded the mobile bottom-sheet beacon list (`66–68vh`) with a compact date filter bar, and added **Heat / Hex / Zone** coverage mode toggle with zoom-adaptive heatmap radius.
 - **Configs → RNS Interfaces.** Moved `enable_transport`, **Profiles**, and **Discovered** into compact header buttons/drawers, added category filter tabs (`All` / `Local` / `Radio` / `Network` / `Active`) + quick search (`×`), and made interface group headers collapsible.
 - **GitHub update indicator.** Hid the `Git could not reach GitHub` notice when offline; the update badge now appears only when an update is available (or if `git` is missing).
 
