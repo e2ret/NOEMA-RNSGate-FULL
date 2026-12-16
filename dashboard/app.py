@@ -2646,10 +2646,21 @@ def nodes_monitor_save():
 
 @app.route("/api/rnprobe", methods=["POST"])
 def rnprobe():
+    import re as _re
     addr = (request.get_json(silent=True) or {}).get("addr","").strip()
     if not addr: return jsonify({"error":"no address"}), 400
-    out, rc = sh(f"{_RNS_BIN}/rnprobe lxmf.delivery {addr} -n 3 -t 10 2>&1")
-    return jsonify({"output": out, "rc": rc})
+    if not _re.fullmatch(r"[0-9a-fA-F]{32}", addr):
+        return jsonify({"error": "invalid address"}), 400
+    try:
+        r = subprocess.run(
+            [f"{_RNS_BIN}/rnprobe", "lxmf.delivery", addr, "-n", "3", "-t", "10"],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=20,
+        )
+        return jsonify({"output": r.stdout, "rc": r.returncode})
+    except subprocess.TimeoutExpired:
+        return jsonify({"output": "timeout", "rc": 124})
+    except Exception as e:
+        return jsonify({"output": str(e), "rc": 1})
 
 def _lxmd_stats():
     """Return message count, storage bytes, and synced peers count from ~/.lxmd/storage."""
@@ -5494,10 +5505,14 @@ def scripts_list():
     except:
         return jsonify([])
 
+def _valid_script_name(name):
+    import re as _re
+    return bool(name) and ".." not in name and bool(_re.fullmatch(r"[A-Za-z0-9_.-]+\.py", name))
+
 @app.route("/api/scripts/<name>")
 def script_read(name):
-    if not name.endswith(".py") or "/" in name:
-        return jsonify({"ok": False, "error": "Invalid name"})
+    if not _valid_script_name(name):
+        return jsonify({"ok": False, "error": "Invalid name"}), 400
     path = os.path.join(SCRIPTS_DIR, name)
     try:
         return jsonify({"content": open(path).read(), "path": path})
@@ -5506,8 +5521,8 @@ def script_read(name):
 
 @app.route("/api/scripts/<name>", methods=["POST"])
 def script_save(name):
-    if not name.endswith(".py") or "/" in name:
-        return jsonify({"ok": False, "error": "Invalid name"})
+    if not _valid_script_name(name):
+        return jsonify({"ok": False, "error": "Invalid name"}), 400
     content = (request.get_json(silent=True) or {}).get("content", "")
     path = os.path.join(SCRIPTS_DIR, name)
     try:
@@ -5519,8 +5534,8 @@ def script_save(name):
 
 @app.route("/api/scripts/<name>", methods=["DELETE"])
 def script_delete(name):
-    if not name.endswith(".py") or "/" in name:
-        return jsonify({"ok": False, "error": "Invalid name"})
+    if not _valid_script_name(name):
+        return jsonify({"ok": False, "error": "Invalid name"}), 400
     path = os.path.join(SCRIPTS_DIR, name)
     try:
         os.remove(path)
@@ -5530,20 +5545,20 @@ def script_delete(name):
 
 @app.route("/api/scripts/<name>/run", methods=["POST"])
 def script_run(name):
-    if not name.endswith(".py") or "/" in name:
-        return jsonify({"ok": False, "error": "Invalid name"})
+    if not _valid_script_name(name):
+        return jsonify({"ok": False, "error": "Invalid name"}), 400
     path = os.path.join(SCRIPTS_DIR, name)
     try:
         venv_python = f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/python3"
-        out, rc = sh(f"{venv_python} {path} 2>&1")
-        return jsonify({"ok": rc == 0, "output": out})
+        r = subprocess.run([venv_python, path], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=30)
+        return jsonify({"ok": r.returncode == 0, "output": r.stdout})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)})
 
 @app.route("/api/scripts/<name>/cron")
 def script_cron_get(name):
-    if not name.endswith(".py") or "/" in name:
-        return jsonify({"ok": False, "error": "Invalid name"})
+    if not _valid_script_name(name):
+        return jsonify({"ok": False, "error": "Invalid name"}), 400
     path = os.path.join(SCRIPTS_DIR, name)
     try:
         venv_python = f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/python3"
@@ -5561,11 +5576,16 @@ def script_cron_get(name):
 
 @app.route("/api/scripts/<name>/cron", methods=["POST"])
 def script_cron_set(name):
-    if not name.endswith(".py") or "/" in name:
-        return jsonify({"ok": False, "error": "Invalid name"})
+    import re as _re
+    if not _valid_script_name(name):
+        return jsonify({"ok": False, "error": "Invalid name"}), 400
     path = os.path.join(SCRIPTS_DIR, name)
     data = request.get_json(silent=True) or {}
     schedule = data.get("schedule")  # None = disable
+    if schedule is not None:
+        schedule = str(schedule).strip()
+        if schedule and not _re.fullmatch(r"[0-9*,/-]+(?:\s+[0-9*,/-]+){4}", schedule):
+            return jsonify({"ok": False, "error": "Invalid cron schedule"}), 400
     try:
         venv_python = f"{_HOME}/NOEMA-RNSGate-FULL/.venv/bin/python3"
         marker = f"# noema-script:{name}"
@@ -5578,9 +5598,9 @@ def script_cron_set(name):
         with tempfile.NamedTemporaryFile(mode='w', suffix='.cron', delete=False) as f:
             f.write(new_crontab)
             tmp = f.name
-        sh(f"crontab {tmp}")
+        subprocess.run(["crontab", tmp], check=False)
         os.unlink(tmp)
-        return jsonify({"ok": True, "schedule": schedule, "enabled": schedule is not None})
+        return jsonify({"ok": True, "schedule": schedule, "enabled": bool(schedule)})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)})
 
@@ -5665,14 +5685,23 @@ def ble_serial_ports():
 
 @app.route("/api/ble/pair", methods=["POST"])
 def ble_pair():
-    import json
+    import json, re as _re
     data = request.get_json(silent=True) or {}
     port = data.get("port", "").strip()
     if not port:
         return jsonify({"ok": False, "error": "no serial port given"}), 400
+    if ".." in port or not _re.fullmatch(r"/dev/[A-Za-z0-9_./:-]+", port):
+        return jsonify({"ok": False, "error": "invalid serial port"}), 400
 
     script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ble_autopair.py")
-    out, code = sh(f"{_RNS_BIN}/python3 {script} --port {port} --timeout 30")
+    try:
+        r = subprocess.run(
+            [f"{_RNS_BIN}/python3", script, "--port", port, "--timeout", "30"],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=45,
+        )
+        out, code = r.stdout, r.returncode
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500
 
     last_line = (out or "").strip().splitlines()[-1] if out else ""
     try:
