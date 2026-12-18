@@ -966,6 +966,26 @@ body.light-theme #filter-apply:hover { background: #d5edf7; color: #104d6b; }
       font: 12px monospace; text-align: center; padding: 7px 36px 7px 12px;
       box-shadow: 0 2px 8px rgba(0,0,0,.4);
     }
+    .wd-dd-btn {
+      flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      background: var(--bg2); border: 1px solid var(--border2); border-radius: 4px;
+      color: var(--text); font: 11px monospace; padding: 4px 7px; cursor: pointer; text-align: left;
+    }
+    .wd-dd-btn:hover, .wd-dd-btn.open { border-color: var(--accent); }
+    .wd-dd-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wd-dd-menu {
+      position: fixed; z-index: 9999; box-sizing: border-box;
+      padding: 4px; border-radius: 6px; border: 1px solid var(--border2);
+      background: #0c101e; box-shadow: 0 10px 28px rgba(0,0,0,.72);
+      max-height: 240px; overflow-y: auto;
+    }
+    .wd-dd-menu button {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      width: 100%; text-align: left; background: transparent; border: 0; border-radius: 4px;
+      color: var(--text); font: 11px/1.35 monospace; padding: 6px 8px; cursor: pointer;
+    }
+    .wd-dd-menu button:hover { background: rgba(61,173,220,.14); color: var(--accent); }
+    .wd-dd-menu button.sel { background: rgba(61,173,220,.18); color: var(--accent); font-weight: bold; }
   </style>
 </head>
 <body>
@@ -3871,6 +3891,73 @@ document.getElementById('geo-city').addEventListener('change', () => {
   renderDiscovery();
   renderNodesList();
 });
+
+let _wdDdActive = null;
+function _wdCloseDd() {
+  if (!_wdDdActive) return;
+  _wdDdActive.menu.remove();
+  _wdDdActive.btn.classList.remove('open');
+  _wdDdActive = null;
+}
+function _wdEnhanceSelect(sel) {
+  if (!sel || sel.dataset.wdDd === '1') return;
+  sel.dataset.wdDd = '1';
+  sel.style.display = 'none';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'wd-dd-btn';
+  btn.innerHTML = '<span class="wd-dd-lbl"></span><span style="opacity:.7;flex-shrink:0">▾</span>';
+  sel.parentNode.insertBefore(btn, sel.nextSibling);
+  const syncLabel = () => {
+    const opt = sel.options[sel.selectedIndex];
+    const lbl = btn.querySelector('.wd-dd-lbl');
+    if (lbl) lbl.textContent = opt ? opt.textContent : (sel.value || '');
+  };
+  sel.addEventListener('change', syncLabel);
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(syncLabel).observe(sel, { childList: true, subtree: true, attributes: true });
+  }
+  syncLabel();
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (_wdDdActive && _wdDdActive.btn === btn) { _wdCloseDd(); return; }
+    _wdCloseDd();
+    const rect = btn.getBoundingClientRect();
+    const menu = document.createElement('div');
+    menu.className = 'wd-dd-menu';
+    const mw = Math.max(rect.width, 150);
+    menu.style.minWidth = mw + 'px';
+    menu.style.maxWidth = 'calc(100vw - 16px)';
+    menu.style.left = Math.min(rect.left, window.innerWidth - mw - 8) + 'px';
+    Array.from(sel.options).forEach((opt) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      const isSel = opt.value === sel.value;
+      if (isSel) item.className = 'sel';
+      item.textContent = opt.textContent + (isSel ? ' ✓' : '');
+      item.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        sel.value = opt.value;
+        syncLabel();
+        _wdCloseDd();
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      menu.appendChild(item);
+    });
+    document.body.appendChild(menu);
+    const mh = menu.offsetHeight;
+    if (window.innerHeight - rect.bottom - 8 < mh && rect.top > mh + 8) {
+      menu.style.top = (rect.top - mh - 4) + 'px';
+    } else {
+      menu.style.top = (rect.bottom + 4) + 'px';
+    }
+    btn.classList.add('open');
+    _wdDdActive = { btn, menu };
+  });
+}
+document.addEventListener('click', _wdCloseDd);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') _wdCloseDd(); });
+['geo-country', 'geo-state', 'geo-city'].forEach((id) => _wdEnhanceSelect(document.getElementById(id)));
 
 document.getElementById('nodes-close').addEventListener('click', () => {
   document.getElementById('nodes-panel').style.display = 'none';

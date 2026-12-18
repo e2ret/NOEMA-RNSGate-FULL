@@ -1,3 +1,21 @@
+## 1.2.5
+
+### Added
+- **Echo / Signal bot (`/ping`, `/signal`).** Added an **Echo /ping** toggle (`~/dashboard/chat_echo.json`, `/api/chat/echo`) in NOEMA Chat that automatically replies to `/ping` or `/signal` with `PONG · Via: <iface> · Hops: <n> · RSSI: <dBm> · SNR: <dB>` (omitting RSSI/SNR for non-LoRa links) for LoRa and mesh field testing.
+- **Built-in Micron Page Composer v1.0.** Replaced the external link on Nomadnet → Pages with an offline visual WYSIWYG editor (`#mc-modal`) supporting headings, styled text (`B`/`I`/`U`/text color/background fill/alignment), lists, links, dividers, reverse `.mu` parsing, and live compilation into `.mu`.
+- **LXMF Group Hub mode in Common Room.** Added `hub_enabled` mode (`chat_room.json`, `_room_hub_handle()`) with parallel per-member delivery, a quick `⚙` Room Settings modal directly in Chat, and a separate **Room messages** (`notify_room`) Telegram notification toggle.
+
+### Changed
+- **LXMF Bridge welcome hint.** `noema_lxmf_bridge.py` now includes the gateway's `NOEMA Chat` address (and `/join` group chat hint) in its first-message welcome reply without affecting MQTT/Home Assistant or `/ask`.
+- **Chat message timestamps.** Chat message bubbles now display both date and time (`toLocaleString`) instead of time only.
+- **Custom NOEMA dropdowns.** Replaced all native OS `<select>` menus across `dashboard/index.html` (RNS Interfaces add/edit/discovered, BLE pairing, SDR, System, NomadNet) and `wardrive/map/map_server.py` (country/region/city filters) with custom dark NOEMA-styled dropdowns.
+
+### Fixed
+- **New chat senders visibility.** `/api/chat/contacts` now auto-syncs unknown senders from `chat_history.json` immediately so incoming messages from new peers appear in Chat without restarting `dashboard`.
+- **Nomadnet page save.** Removed the unnecessary `systemctl restart nomadnet` on `POST /api/nomadnet/pages/<name>` so editing `.mu` pages no longer drops active links or triggers `Path not found`.
+- **Full-backup & restore.** Added NOEMA Voice (`~/dashboard/noema-voice-state`), NOEMA Radio (`~/dashboard/noema-radio`), Common Room (`chat_room.json`, `chat_room_history.json`), and Echo `/ping` (`chat_echo.json`) to `/api/backup/download` and `/api/backup/restore`.
+- **Nomadnet pages + `lxmd` conflict guard.** `_disable_nomadnet_propagation()` now sets `disable_propagation = yes` (and keeps `enable_node = yes`) in `~/.nomadnetwork/config` so NomadNet page hosting (`/page/index.mu`) stays active alongside dedicated `lxmd`.
+
 ## 1.2.4
 
 ### Added

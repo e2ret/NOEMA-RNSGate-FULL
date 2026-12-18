@@ -240,10 +240,16 @@ def welcome(sender, message):
     if not _is_allowed(sender):
         print(f"[ACCESS] Blocked first message from {sender} (not whitelisted)")
         return True
+    chat_addr = ""
+    try:
+        chat_addr = open(os.path.join(os.path.expanduser("~"), "dashboard", "chat_lxmf", "address")).read().strip()
+    except Exception:
+        pass
+    chat_hint = f"\n💬 Chat & Group (/join): {chat_addr}" if chat_addr else ""
     bot.send(sender,
         "👋 NOEMA LXMF Bridge\n\n"
         "Commands: /status /ping /info" + (" /ask" if LLM_ENABLED else "") + "\n"
-        "Messages are forwarded to Home Assistant via MQTT."
+        "Messages are forwarded to Home Assistant via MQTT." + chat_hint
     )
     return False
 

@@ -251,6 +251,85 @@ body{
 }
 .chat-img-menu button:hover{background:rgba(61,173,220,.12);color:var(--teal)}
 .chat-img-menu button.sel{color:var(--teal)}
+.noema-dd-btn{
+  width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--bg);border:1px solid var(--bd);border-radius:8px;
+  color:var(--tx);font-family:var(--fn);font-size:12px;padding:6px 10px;
+  cursor:pointer;text-align:left;transition:border-color .15s,background .15s;
+}
+.noema-dd-btn:hover,.noema-dd-btn.open{border-color:var(--bd-hi);background:var(--s2)}
+.noema-dd-btn .dd-chev{opacity:.7;flex-shrink:0;transition:transform .15s}
+.noema-dd-btn.open .dd-chev{transform:rotate(180deg);color:var(--teal);opacity:1}
+.noema-dd-menu{
+  position:fixed;z-index:9999;box-sizing:border-box;
+  padding:5px;border-radius:10px;border:1px solid var(--bd-hi);
+  background:#0c101e;box-shadow:0 12px 32px rgba(0,0,0,.72);
+  max-height:260px;overflow-y:auto;
+}
+.noema-dd-menu button{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  width:100%;text-align:left;background:transparent;border:0;border-radius:7px;
+  color:var(--tx);font:12px/1.35 var(--fn);padding:8px 10px;cursor:pointer;
+}
+.noema-dd-menu button:hover{background:rgba(61,173,220,.12);color:var(--teal)}
+.noema-dd-menu button.sel{background:rgba(61,173,220,.14);color:var(--teal);font-weight:600}
+#mc-modal{
+  display:none;position:fixed;inset:0;z-index:2500;
+  background:rgba(4,7,14,.82);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
+}
+#mc-modal.open{display:flex}
+.mc-shell{
+  width:min(1180px,100%);height:min(88vh,860px);
+  background:var(--s1);border:1px solid var(--bd-hi);border-radius:14px;
+  box-shadow:0 24px 64px rgba(0,0,0,.75);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.mc-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--bd);background:var(--s2);flex-shrink:0;
+}
+.mc-toolbar{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  padding:10px 16px;border-bottom:1px solid var(--bd);background:rgba(10,16,30,.65);flex-shrink:0;
+}
+.mc-body{
+  flex:1;min-height:0;display:grid;grid-template-columns:1.35fr 0.85fr;gap:0;overflow:hidden;
+}
+@media(max-width:860px){
+  .mc-body{grid-template-columns:1fr;grid-template-rows:1.2fr 0.8fr}
+}
+.mc-left{
+  display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--bd);background:var(--bg);
+}
+.mc-right{
+  display:flex;flex-direction:column;min-height:0;background:#070b14;
+}
+.mc-editor{
+  flex:1;min-height:0;overflow-y:auto;padding:16px 18px;
+  font-family:var(--mono,monospace);font-size:13px;line-height:1.55;
+  color:var(--tx);outline:none;white-space:pre-wrap;word-break:break-word;
+}
+.mc-editor h1{font-size:19px;font-weight:700;margin:6px 0}
+.mc-editor h2{font-size:16px;font-weight:700;margin:5px 0}
+.mc-editor h3{font-size:14px;font-weight:700;margin:4px 0}
+.mc-editor ul{margin:4px 0;padding-left:22px}
+.mc-editor hr{border:0;border-top:1px solid var(--bd-hi);margin:10px 0}
+.mc-editor a.mc-link{
+  display:inline-block;padding:1px 7px;border-radius:6px;
+  border:1px solid rgba(61,173,220,.45);background:rgba(61,173,220,.12);
+  color:var(--teal);text-decoration:none;cursor:pointer;
+}
+.mc-swatch{
+  width:15px;height:15px;border-radius:4px;border:1px solid rgba(255,255,255,.22);
+  cursor:pointer;padding:0;flex-shrink:0;
+}
+.mc-swatch:hover{transform:scale(1.12)}
+.mc-sep{width:1px;height:18px;background:var(--bd);margin:0 2px}
+.mc-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:10px 16px;border-top:1px solid var(--bd);background:var(--s2);flex-shrink:0;
+}
 .main{overflow-y:auto;padding:20px 20px;background:transparent;display:flex;flex-direction:column;flex:1;min-height:0}
 #nodes-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.9fr);gap:16px;flex:1;min-height:0;overflow:hidden;align-items:stretch}
 #nodes-main{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;overflow:hidden}
@@ -1643,7 +1722,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
           <button class="sys-btn rd" id="nn-delete-btn" onclick="nnDelete()" style="display:none" data-i18n="btn_delete">DELETE</button>
           <button class="sys-btn am" id="nn-run-btn" onclick="nnRun()" style="display:none" data-i18n="btn_run">RUN</button>
           <button class="sys-btn" onclick="nnNewFile()" data-i18n="btn_new">+ NEW</button>
-          <a id="nn-micron-btn" href="https://fr33n0w.github.io/micron-composer/" target="_blank" class="sys-btn" style="text-decoration:none">MICRON COMPOSER</a>
+          <button type="button" id="nn-micron-btn" onclick="mcOpen()" class="sys-btn" data-i18n="btn_micron_composer">MICRON COMPOSER</button>
         </div>
 
         <!-- Cron block (scripts only) -->
@@ -1917,6 +1996,16 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
                 onkeydown="if(event.key==='Enter')saveChatDisplayName()">
               <button class="sys-btn teal" style="padding:2px 6px;font-size:10px;flex-shrink:0" onclick="saveChatDisplayName()">✓</button>
             </div>
+            <button id="chat-echo-btn" type="button" class="sys-btn" onclick="toggleChatEcho()"
+              data-i18n-title="tip_echo_bot"
+              title="Auto-reply to /ping or /signal with RSSI, SNR, hops and interface"
+              style="width:100%;margin-top:6px;padding:4px 8px;font-size:10px;display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <span style="display:inline-flex;align-items:center;gap:5px">
+                <span id="chat-echo-dot" style="width:6px;height:6px;border-radius:50%;background:var(--off);flex-shrink:0"></span>
+                <span data-i18n="btn_echo_bot">Echo /ping</span>
+              </span>
+              <span id="chat-echo-state" style="font-family:var(--mono);font-size:9px;color:var(--mu)">OFF</span>
+            </button>
           </div>
         </div>
         <!-- Messages -->
@@ -1928,6 +2017,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
               <div id="chat-peer-addr" style="font-size:10px;color:var(--mu);font-family:var(--fn)"></div>
               <div id="chat-peer-hops" style="font-size:10px;color:var(--mu);font-family:var(--fn);margin-top:2px;display:none"></div>
             </div>
+            <button id="chat-room-gear" type="button" class="sys-btn" style="display:none;padding:3px 9px;font-size:12px;flex-shrink:0" onclick="openRoomModal()" data-i18n-title="sec_chat_room" title="Common room">⚙</button>
           </div>
           <div id="chat-messages" style="flex:1;min-height:0;min-width:0;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px" ondragover="event.preventDefault();this.style.outline='2px dashed var(--teal)'" ondragleave="this.style.outline=''" ondrop="this.style.outline='';if(event.dataTransfer.files[0]){const fi=document.getElementById('chat-file-input');const dt=new DataTransfer();dt.items.add(event.dataTransfer.files[0]);fi.files=dt.files;uploadChatFile(fi);}">
             <div style="color:var(--mu);font-size:12px;text-align:center;margin-top:40px" data-i18n="txt_select_contact">Select a contact</div>
@@ -2816,6 +2906,13 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
             <div class="chat-set-hint" data-i18n="txt_room_name_hint">Title of the shared room in the chat list on this gateway.</div>
           </div>
           <div class="chat-set-block">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--tx)">
+              <input type="checkbox" id="room-hub-toggle" style="width:16px;height:16px;cursor:pointer">
+              <span data-i18n="txt_room_hub">Group Hub mode (/join, /leave, /who, /history)</span>
+            </label>
+            <div class="chat-set-hint" data-i18n="txt_room_hub_hint">Allows Sideband, Columba and MeshChat users to join the room via LXMF commands and relays their messages to all members.</div>
+          </div>
+          <div class="chat-set-block">
             <div class="chat-set-lbl" data-i18n="txt_room_members">Peer gateways</div>
             <div class="chat-set-hint" style="margin:0 0 8px" data-i18n="txt_room_members_hint">LXMF addresses of other gateways. A post in the room is sent to each of them.</div>
             <div id="room-members-list" class="chat-set-list"></div>
@@ -2942,6 +3039,9 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
           </label>
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx);cursor:pointer">
             <input type="checkbox" id="tg-notify-chat" checked> <span data-i18n="txt_tg_chat_msgs">Chat messages</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx);cursor:pointer">
+            <input type="checkbox" id="tg-notify-room" checked> <span data-i18n="txt_tg_room_msgs">Room messages</span>
           </label>
           <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tx);cursor:pointer">
             <input type="checkbox" id="tg-notify-voice" checked> <span data-i18n="txt_tg_voice_calls">Voice calls</span>
@@ -3261,6 +3361,8 @@ const I18N = {
     vp_music_low: "Music, low", vp_music_med: "Music, mid", vp_music_high: "Music, high",
     ph_voice_room_name: "Room name", ph_voice_room_pass: "Password (optional)", ph_voice_room_desc: "Description (optional)",
     btn_voice_create: "CREATE ROOM", btn_bt_find: "FIND HEADSET", btn_bt_scan: "FIND HEADSET", btn_bt_unpair: "FORGET",
+    btn_echo_bot: "Echo /ping", tip_echo_bot: "Auto-reply to /ping or /signal with RSSI, SNR, hops and interface",
+    toast_echo_on: "Echo /ping bot enabled", toast_echo_off: "Echo /ping bot disabled",
     toast_voice_room_created: "Room created — voice server restarted", toast_voice_room_deleted: "Room deleted",
     toast_copied: "Copied",
     nav_chat: "Chat", nav_logs: "Logs", nav_system: "System", nav_wardrive: "Wardrive map", wardrive_map_hint: "coverage points received by this gateway", wardrive_beacon_label: "Beacon hash", wardrive_beacon_ph: "paste from the phone", wardrive_beacon_apply: "Show", wardrive_beacon_clear: "All", wardrive_saved_label: "Saved", wardrive_beacon_del: "Delete", wardrive_beacon_rename: "Rename", wardrive_beacon_name_ph: "Beacon name",
@@ -3283,12 +3385,14 @@ const I18N = {
     txt_propagation_node: "LXMF Propagation Node", txt_propagation_node_hint: "Where offline messages are picked up from. Pick any node from the PropNode tab in Nodes — takes effect immediately, no restart needed.",
     txt_room_name: "Room name",
     txt_room_name_hint: "Title of the shared room in the chat list on this gateway.",
+    txt_room_hub: "Group Hub mode (/join, /leave, /who, /history)",
+    txt_room_hub_hint: "Allows Sideband, Columba and MeshChat users to join the room via LXMF commands and relays their messages to all members.",
     txt_room_send_partial: "Room delivery problem:",
-    txt_room_members: "Peer gateways",
-    txt_room_members_hint: "LXMF addresses of other gateways. A post in the room is sent to each of them.",
-    txt_room_empty_members: "No other gateways yet.",
+    txt_room_members: "Members",
+    txt_room_members_hint: "LXMF addresses of room members (gateways or clients). A post in the room is sent to each of them.",
+    txt_room_empty_members: "No members yet.",
     txt_room_default: "Common",
-    txt_room_peers: "{n} peers",
+    txt_room_peers: "{n} members",
     txt_room_badge: "Room",
     txt_chat_storage: "History and files",
     txt_rate_limit: "Rate limit (msgs/min)",
@@ -3461,6 +3565,18 @@ const I18N = {
     btn_pages: "PAGES", btn_scripts: "SCRIPTS", btn_open_rbrowser: "OPEN RBROWSER",
     btn_nomadnet_chat: "NOMADNET CHAT", btn_save_caps: "SAVE", btn_delete: "DELETE",
     btn_run: "RUN", btn_new: "+ NEW", txt_schedule: "Schedule",
+    btn_micron_composer: "MICRON COMPOSER",
+    mc_title: "Micron Page Composer v1.0", mc_add_h: "+ Heading", mc_add_txt: "+ Text",
+    mc_add_list: "+ List", mc_add_link: "+ Link", mc_add_nav: "+ Nav Bar",
+    mc_add_div: "+ Divider", mc_add_raw: "+ Raw / ASCII", mc_clear: "Clear",
+    mc_preview: "Preview", mc_code: "Micron (.mu)", mc_copy: "Copy",
+    mc_apply: "Apply to Editor", mc_apply_save: "Apply & Save",
+    mc_blk_heading: "Heading", mc_blk_text: "Text", mc_blk_list: "List",
+    mc_blk_link: "Link", mc_blk_nav: "Nav Bar", mc_blk_divider: "Divider", mc_blk_raw: "Raw / ASCII",
+    mc_ph_heading: "Section title...", mc_ph_text: "Readable text...",
+    mc_ph_list: "One item per line...", mc_ph_label: "Button label", mc_ph_url: "/page/index.mu",
+    mc_ph_raw: "ASCII art or raw Micron...", mc_empty: "Add blocks above to compose your NomadNet page visually.",
+    mc_copied: "Micron code copied", mc_fg: "Text:", mc_bg: "Fill:",
     opt_disabled: "— disabled —", opt_every_5min: "Every 5 min", opt_every_15min: "Every 15 min",
     opt_every_30min: "Every 30 min", opt_every_hour: "Every hour", opt_every_6h: "Every 6 hours",
     opt_every_day: "Every day", btn_apply: "APPLY",
@@ -3509,7 +3625,7 @@ const I18N = {
     th_component: "Component", th_installed: "Installed", th_latest: "Latest",
     txt_allowed_lxmf: "Allowed LXMF addresses", ph_hex_lxmf: "hex LXMF address",
     txt_bot_token: "Bot Token", txt_chat_id: "Chat ID",
-    txt_tg_bridge_msgs: "LXMF Bridge messages", txt_tg_chat_msgs: "Chat messages", txt_tg_voice_calls: "Voice calls",
+    txt_tg_bridge_msgs: "LXMF Bridge messages", txt_tg_chat_msgs: "Chat messages", txt_tg_room_msgs: "Room messages", txt_tg_voice_calls: "Voice calls",
     btn_test: "Test", txt_enabled: "Enabled",
     txt_notif_sound: "Notification sound", txt_volume: "Volume", txt_sound_phone: "Plays from the phone speaker when a chat message arrives.", btn_add_lc: "Add",
     txt_hop: "hop", txt_hops: "hops", txt_hops_away: "away", txt_path_searching: "Looking for path…",
@@ -3602,6 +3718,8 @@ const I18N = {
     vp_music_low: "Музыка, низко", vp_music_med: "Музыка, средне", vp_music_high: "Музыка, высоко",
     ph_voice_room_name: "Имя комнаты", ph_voice_room_pass: "Пароль (необязательно)", ph_voice_room_desc: "Описание (необязательно)",
     btn_voice_create: "СОЗДАТЬ КОМНАТУ", btn_bt_find: "НАЙТИ ГАРНИТУРУ", btn_bt_scan: "НАЙТИ ГАРНИТУРУ", btn_bt_unpair: "ЗАБЫТЬ",
+    btn_echo_bot: "Эхо /ping", tip_echo_bot: "Автоответ на /ping или /signal с RSSI, SNR, хопами и интерфейсом",
+    toast_echo_on: "Эхо-бот /ping включён", toast_echo_off: "Эхо-бот /ping выключен",
     toast_voice_room_created: "Комната создана — голосовой сервер перезапущен", toast_voice_room_deleted: "Комната удалена",
     toast_copied: "Скопировано",
     nav_chat: "Чат", nav_logs: "Логи", nav_system: "Система", nav_wardrive: "Карта wardrive", wardrive_map_hint: "точки покрытия, принятые этим шлюзом", wardrive_beacon_label: "Адрес маяка", wardrive_beacon_ph: "вставьте с телефона", wardrive_beacon_apply: "Показать", wardrive_beacon_clear: "Все", wardrive_saved_label: "Сохранённые", wardrive_beacon_del: "Удалить", wardrive_beacon_rename: "Задать имя", wardrive_beacon_name_ph: "Имя маяка",
@@ -3622,12 +3740,14 @@ const I18N = {
     txt_propagation_node: "LXMF Propagation Node", txt_propagation_node_hint: "Откуда забираются сообщения, пришедшие пока вы были офлайн. Скопируйте любой адрес из вкладки PropNode в Nodes — применяется сразу, без перезапуска.",
     txt_room_name: "Имя комнаты",
     txt_room_name_hint: "Заголовок общей комнаты в списке чата на этом шлюзе.",
+    txt_room_hub: "Режим группового хаба (/join, /leave, /who, /history)",
+    txt_room_hub_hint: "Позволяет пользователям Sideband, Columba и MeshChat подключаться к комнате по LXMF-командам и ретранслирует их сообщения всем участникам.",
     txt_room_send_partial: "Проблема доставки в комнату:",
-    txt_room_members: "Шлюзы-участники",
-    txt_room_members_hint: "LXMF-адреса других шлюзов. Сообщение из комнаты уходит на каждый из них.",
-    txt_room_empty_members: "Пока нет других шлюзов.",
+    txt_room_members: "Участники",
+    txt_room_members_hint: "LXMF-адреса участников комнаты (шлюзов и клиентов). Сообщение из комнаты уходит на каждый из них.",
+    txt_room_empty_members: "Пока нет участников.",
     txt_room_default: "Общая",
-    txt_room_peers: "{n} шлюзов",
+    txt_room_peers: "{n} участников",
     txt_room_badge: "Комната",
     txt_chat_storage: "История и файлы",
     txt_rate_limit: "Лимит (сообщ./мин)",
@@ -3800,6 +3920,18 @@ const I18N = {
     btn_pages: "СТРАНИЦЫ", btn_scripts: "СКРИПТЫ", btn_open_rbrowser: "ОТКРЫТЬ RBROWSER",
     btn_nomadnet_chat: "ЧАТ NOMADNET", btn_save_caps: "СОХРАНИТЬ", btn_delete: "УДАЛИТЬ",
     btn_run: "ЗАПУСК", btn_new: "+ НОВЫЙ", txt_schedule: "Расписание",
+    btn_micron_composer: "MICRON COMPOSER",
+    mc_title: "Micron Page Composer v1.0", mc_add_h: "+ Заголовок", mc_add_txt: "+ Текст",
+    mc_add_list: "+ Список", mc_add_link: "+ Ссылка", mc_add_nav: "+ Навигация",
+    mc_add_div: "+ Разделитель", mc_add_raw: "+ Сырой / ASCII", mc_clear: "Очистить",
+    mc_preview: "Предпросмотр", mc_code: "Микрокод (.mu)", mc_copy: "Копировать",
+    mc_apply: "В редактор", mc_apply_save: "Применить и сохранить",
+    mc_blk_heading: "Заголовок", mc_blk_text: "Текст", mc_blk_list: "Список",
+    mc_blk_link: "Ссылка", mc_blk_nav: "Навигация", mc_blk_divider: "Разделитель", mc_blk_raw: "Сырой / ASCII",
+    mc_ph_heading: "Текст заголовка...", mc_ph_text: "Читаемый текст...",
+    mc_ph_list: "По одному пункту на строку...", mc_ph_label: "Текст кнопки", mc_ph_url: "/page/index.mu",
+    mc_ph_raw: "ASCII-арт или сырой микрокод...", mc_empty: "Добавь блоки сверху, чтобы собрать страницу в читаемом виде.",
+    mc_copied: "Микрокод скопирован", mc_fg: "Цвет:", mc_bg: "Заливка:",
     opt_disabled: "— выключено —", opt_every_5min: "Каждые 5 мин", opt_every_15min: "Каждые 15 мин",
     opt_every_30min: "Каждые 30 мин", opt_every_hour: "Каждый час", opt_every_6h: "Каждые 6 часов",
     opt_every_day: "Каждый день", btn_apply: "ПРИМЕНИТЬ",
@@ -3848,7 +3980,7 @@ const I18N = {
     th_component: "Компонент", th_installed: "Установлено", th_latest: "Последняя",
     txt_allowed_lxmf: "Разрешённые LXMF-адреса", ph_hex_lxmf: "hex LXMF адрес",
     txt_bot_token: "Bot Token", txt_chat_id: "Chat ID",
-    txt_tg_bridge_msgs: "Сообщения LXMF Bridge", txt_tg_chat_msgs: "Сообщения чата", txt_tg_voice_calls: "Голосовой вызов",
+    txt_tg_bridge_msgs: "Сообщения LXMF Bridge", txt_tg_chat_msgs: "Сообщения чата", txt_tg_room_msgs: "Сообщения комнаты", txt_tg_voice_calls: "Голосовой вызов",
     btn_test: "Тест", txt_enabled: "Включено",
     txt_notif_sound: "Звук уведомления", txt_volume: "Громкость", txt_sound_phone: "Играет из динамика телефона, когда в чат приходит сообщение.", btn_add_lc: "Добавить",
     txt_hop: "хоп", txt_hops: "хопов", txt_hops_away: "отсюда", txt_path_searching: "Ищем путь…",
@@ -4904,8 +5036,42 @@ async function loadChatPanel(){
     setChatMyAddr(d.address||"");
   }catch(e){}
   _loadChatDisplayName();
+  loadChatEcho();
   await loadRoomSettings();
   await loadChatContacts();
+}
+
+let _chatEchoOn = false;
+function _renderChatEcho(){
+  const btn = document.getElementById("chat-echo-btn");
+  const dot = document.getElementById("chat-echo-dot");
+  const st  = document.getElementById("chat-echo-state");
+  if(btn) btn.classList.toggle("teal", _chatEchoOn);
+  if(dot) dot.style.background = _chatEchoOn ? "var(--gr)" : "var(--off)";
+  if(st){ st.textContent = _chatEchoOn ? "ON" : "OFF"; st.style.color = _chatEchoOn ? "var(--gr)" : "var(--mu)"; }
+}
+async function loadChatEcho(){
+  try{
+    const r = await fetch(API+"/api/chat/echo");
+    const d = await r.json();
+    _chatEchoOn = !!d.enabled;
+    _renderChatEcho();
+  }catch(e){}
+}
+async function toggleChatEcho(){
+  try{
+    const next = !_chatEchoOn;
+    const r = await fetch(API+"/api/chat/echo", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({enabled: next})
+    });
+    const d = await r.json();
+    if(d.ok){
+      _chatEchoOn = !!d.enabled;
+      _renderChatEcho();
+      if(typeof toast === "function") toast(t(_chatEchoOn ? "toast_echo_on" : "toast_echo_off"));
+    }
+  }catch(e){}
 }
 
 async function loadChatContacts(){
@@ -5026,9 +5192,12 @@ function renderChatContacts(){
   const roomBadge = _roomUnread > 0 ? `<span style="background:#eaf9ff;color:#060a1a;border-radius:12px;padding:1px 5px;font-size:9px;margin-left:4px">${_roomUnread}</span>` : '';
   const roomActive = chatMode === "room";
   let html = `<div data-chat-room="1" style="padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--bd);border-left:2px solid ${roomActive?'var(--teal)':'transparent'};background:${roomActive?'var(--s3)':'transparent'}">
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <div style="font-size:12px;font-weight:700;color:var(--tx)">${esc(roomName)}</div>
-        ${roomBadge}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+        <div style="font-size:12px;font-weight:700;color:var(--tx);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(roomName)}</div>
+        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+          ${roomBadge}
+          <button type="button" onclick="event.stopPropagation();openRoomModal()" title="${esc(t("sec_chat_room"))}" style="background:none;border:1px solid var(--bd);border-radius:6px;color:var(--mu);font-size:11px;padding:1px 6px;cursor:pointer;line-height:1.3">⚙</button>
+        </div>
       </div>
       <div style="font-size:9px;color:var(--mu);margin-top:2px">${t("txt_room_badge")} · ${t("txt_room_peers").replace("{n}", (roomCfg.members||[]).length)}</div>
     </div>`;
@@ -5083,6 +5252,8 @@ async function openRoom(){
   document.getElementById("chat-peer-name").textContent = roomCfg.name || t("txt_room_default");
   document.getElementById("chat-peer-addr").textContent = t("txt_room_peers").replace("{n}", (roomCfg.members||[]).length);
   document.getElementById("chat-peer-hops").style.display = "none";
+  const rg = document.getElementById("chat-room-gear");
+  if(rg) rg.style.display = "";
   const fileBtn = document.getElementById("chat-file-btn");
   if(fileBtn) fileBtn.style.display = "";
   chatHideEmoji();
@@ -5097,6 +5268,8 @@ async function openChat(addr, name){
   chatCurrentAddr = addr;
   clearUnread(addr);
   chatShowMessages();
+  const rg = document.getElementById("chat-room-gear");
+  if(rg) rg.style.display = "none";
   const fileBtn = document.getElementById("chat-file-btn");
   if(fileBtn) fileBtn.style.display = "";
   chatHideEmoji();
@@ -5147,7 +5320,7 @@ function renderChatMsgs(msgs, forceScroll){
   try{
   html = msgs.filter(m => m && (m.text || m.file_id)).map((m, i) => {
     const isOut = m.direction==="out";
-    const time = new Date(m.ts*1000).toLocaleTimeString(_uiLocale(),{hour:"2-digit",minute:"2-digit",hour12:false});
+    const time = new Date(m.ts*1000).toLocaleString(_uiLocale(),{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
     let body = "";
     if(m.file_id){
       const isImg = m.file_mime && m.file_mime.startsWith("image/");
@@ -5574,6 +5747,7 @@ async function loadTgSettings(){
     if(d.chat_id)   document.getElementById("tg-chatid").value = d.chat_id;
     if(document.getElementById("tg-notify-bridge")) document.getElementById("tg-notify-bridge").checked = d.notify_bridge !== false;
     if(document.getElementById("tg-notify-chat"))   document.getElementById("tg-notify-chat").checked   = d.notify_chat   !== false;
+    if(document.getElementById("tg-notify-room"))   document.getElementById("tg-notify-room").checked   = d.notify_room   !== false;
     if(document.getElementById("tg-notify-voice"))  document.getElementById("tg-notify-voice").checked  = d.notify_voice  !== false;
     const st = document.getElementById("tg-status");
     if(d.enabled){ st.textContent="✓ "+t("txt_enabled"); st.style.display="inline"; }
@@ -5619,8 +5793,9 @@ async function saveTgSettings(){
   try{
     const notify_bridge = document.getElementById("tg-notify-bridge")?.checked ?? true;
     const notify_chat   = document.getElementById("tg-notify-chat")?.checked ?? true;
+    const notify_room   = document.getElementById("tg-notify-room")?.checked ?? true;
     const notify_voice  = document.getElementById("tg-notify-voice")?.checked ?? true;
-    const r = await fetch(API+"/api/telegram/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bot_token:token,chat_id:chatid,notify_bridge,notify_chat,notify_voice})});
+    const r = await fetch(API+"/api/telegram/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bot_token:token,chat_id:chatid,notify_bridge,notify_chat,notify_room,notify_voice})});
     const d = await r.json();
     if(d.ok){ st.textContent="✓ Saved"; st.style.color="var(--teal)"; }
     else { st.textContent="✕ Error"; st.style.color="var(--rd)"; }
@@ -5840,12 +6015,14 @@ function renderRoomMembersEdit(){
     box.innerHTML = '<div style="font-size:11px;color:var(--mu)">'+esc(t("txt_room_empty_members"))+'</div>';
     return;
   }
-  box.innerHTML = _roomMembersEdit.map((addr,i) =>
-    `<div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:5px 8px">
-      <span style="font-family:var(--fn);font-size:11px;color:var(--tx);flex:1;word-break:break-all">${esc(addr)}</span>
+  box.innerHTML = _roomMembersEdit.map((addr,i) => {
+    const c = (typeof chatContacts !== "undefined" && Array.isArray(chatContacts)) ? chatContacts.find(x => x.addr === addr) : null;
+    const nick = c && c.name && c.name !== addr.slice(0,8) ? `<span style="color:var(--teal);font-weight:600">${esc(c.name)}</span> · ` : "";
+    return `<div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:5px 8px">
+      <span style="font-family:var(--fn);font-size:11px;color:var(--tx);flex:1;word-break:break-all">${nick}${esc(addr)}</span>
       <button class="sys-btn rd" style="padding:2px 8px;font-size:10px" onclick="roomMemberRemove(${i})">✕</button>
-    </div>`
-  ).join("");
+    </div>`;
+  }).join("");
 }
 
 function roomMemberAdd(){
@@ -5860,6 +6037,123 @@ function roomMemberAdd(){
 function roomMemberRemove(i){
   _roomMembersEdit.splice(i,1);
   renderRoomMembersEdit();
+  renderRoomModalMembers();
+}
+
+function _ensureRoomModal(){
+  if(document.getElementById("room-modal")) return;
+  const el = document.createElement("div");
+  el.id = "room-modal";
+  el.style.cssText = "display:none;position:fixed;inset:0;z-index:2500;background:rgba(4,7,14,.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
+  el.innerHTML = `
+    <div onclick="event.stopPropagation()" style="width:min(520px,100%);max-height:86vh;background:var(--s1);border:1px solid var(--bd-hi);border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,.75);display:flex;flex-direction:column;overflow:hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bd);background:var(--s2)">
+        <span style="font-size:13px;font-weight:700;color:var(--teal)">${esc(t("sec_chat_room"))}</span>
+        <button type="button" class="sys-btn" style="padding:3px 10px" onclick="closeRoomModal()">✕</button>
+      </div>
+      <div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0">
+        <div>
+          <div style="font-size:11px;color:var(--mu);margin-bottom:4px">${esc(t("txt_room_name"))}</div>
+          <input id="rm-name-input" type="text" maxlength="64" style="width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:6px 10px">
+        </div>
+        <div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--tx)">
+            <input type="checkbox" id="rm-hub-toggle" style="width:16px;height:16px;cursor:pointer">
+            <span>${esc(t("txt_room_hub"))}</span>
+          </label>
+          <div style="font-size:10.5px;color:var(--mu);margin-top:4px">${esc(t("txt_room_hub_hint"))}</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--mu);margin-bottom:6px">${esc(t("txt_room_members"))}</div>
+          <div id="rm-members-list" style="display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto;margin-bottom:8px"></div>
+          <div style="display:flex;gap:6px">
+            <input id="rm-member-new" type="text" placeholder="${esc(t("ph_hex_lxmf"))}" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:6px 10px">
+            <button type="button" class="sys-btn" onclick="roomModalAdd()">${esc(t("btn_add_lc"))}</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--bd);background:var(--s2)">
+        <span id="rm-status" style="font-size:11px;color:var(--teal);display:none"></span>
+        <div style="display:flex;gap:8px;margin-left:auto">
+          <button type="button" class="sys-btn" onclick="closeRoomModal()">${esc(t("btn_cancel")||"Cancel")}</button>
+          <button type="button" class="sys-btn teal" onclick="saveRoomModal()">${esc(t("btn_save"))}</button>
+        </div>
+      </div>
+    </div>`;
+  el.addEventListener("click", closeRoomModal);
+  document.body.appendChild(el);
+}
+
+function renderRoomModalMembers(){
+  const box = document.getElementById("rm-members-list");
+  if(!box) return;
+  if(!_roomMembersEdit.length){
+    box.innerHTML = '<div style="font-size:11px;color:var(--mu)">'+esc(t("txt_room_empty_members"))+'</div>';
+    return;
+  }
+  box.innerHTML = _roomMembersEdit.map((addr,i) => {
+    const c = (typeof chatContacts !== "undefined" && Array.isArray(chatContacts)) ? chatContacts.find(x => x.addr === addr) : null;
+    const nick = c && c.name && c.name !== addr.slice(0,8) ? `<span style="color:var(--teal);font-weight:600">${esc(c.name)}</span> · ` : "";
+    return `<div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:5px 8px">
+      <span style="font-family:var(--fn);font-size:11px;color:var(--tx);flex:1;word-break:break-all">${nick}${esc(addr)}</span>
+      <button type="button" class="sys-btn rd" style="padding:2px 8px;font-size:10px" onclick="roomMemberRemove(${i})">✕</button>
+    </div>`;
+  }).join("");
+}
+
+function roomModalAdd(){
+  const inp = document.getElementById("rm-member-new");
+  const val = _normLxmfAddr(inp && inp.value);
+  if(val.length !== 32){ toast(t("toast_need_32_hex"), false); return; }
+  if(!_roomMembersEdit.includes(val)) _roomMembersEdit.push(val);
+  if(inp) inp.value = "";
+  renderRoomMembersEdit();
+  renderRoomModalMembers();
+}
+
+async function openRoomModal(){
+  _ensureRoomModal();
+  await loadRoomSettings();
+  const n = document.getElementById("rm-name-input");
+  if(n) n.value = roomCfg.name || "Common";
+  const h = document.getElementById("rm-hub-toggle");
+  if(h) h.checked = roomCfg.hub_enabled !== false;
+  renderRoomModalMembers();
+  document.getElementById("room-modal").style.display = "flex";
+}
+
+function closeRoomModal(){
+  const m = document.getElementById("room-modal");
+  if(m) m.style.display = "none";
+}
+
+async function saveRoomModal(){
+  const name = (document.getElementById("rm-name-input")||{}).value || "Common";
+  const hub_enabled = !!((document.getElementById("rm-hub-toggle")||{}).checked);
+  const st = document.getElementById("rm-status");
+  try{
+    const r = await fetch(API+"/api/chat/room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name, members:_roomMembersEdit, hub_enabled})});
+    const d = await r.json();
+    if(d.ok){
+      roomCfg = d;
+      _roomMembersEdit = (d.members || []).slice();
+      const sn = document.getElementById("room-name-input"); if(sn) sn.value = d.name || "Common";
+      const sh = document.getElementById("room-hub-toggle"); if(sh) sh.checked = d.hub_enabled !== false;
+      renderRoomMembersEdit();
+      renderRoomModalMembers();
+      renderChatContacts();
+      if(chatMode==="room"){
+        document.getElementById("chat-peer-name").textContent = roomCfg.name || t("txt_room_default");
+        document.getElementById("chat-peer-addr").textContent = t("txt_room_peers").replace("{n}", (roomCfg.members||[]).length);
+      }
+      closeRoomModal();
+      toast("✓ " + (t("btn_save")||"Saved"));
+    } else if(st){
+      st.textContent = "✕ Error"; st.style.color = "var(--rd)"; st.style.display = "inline";
+    }
+  }catch(e){
+    if(st){ st.textContent = "✕ Error"; st.style.color = "var(--rd)"; st.style.display = "inline"; }
+  }
 }
 
 async function loadRoomSettings(){
@@ -5869,6 +6163,8 @@ async function loadRoomSettings(){
     _roomMembersEdit = (d.members || []).slice();
     const nameEl = document.getElementById("room-name-input");
     if(nameEl) nameEl.value = d.name || "Common";
+    const hubEl = document.getElementById("room-hub-toggle");
+    if(hubEl) hubEl.checked = d.hub_enabled !== false;
     renderRoomMembersEdit();
     renderChatContacts();
   }catch(e){}
@@ -5878,7 +6174,8 @@ async function saveRoomSettings(){
   const st = document.getElementById("room-settings-status");
   try{
     const name = (document.getElementById("room-name-input")||{}).value || "Common";
-    const r = await fetch(API+"/api/chat/room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name, members:_roomMembersEdit})});
+    const hub_enabled = !!((document.getElementById("room-hub-toggle")||{}).checked);
+    const r = await fetch(API+"/api/chat/room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name, members:_roomMembersEdit, hub_enabled})});
     const d = await r.json();
     if(d.ok){
       roomCfg = d;
@@ -8393,6 +8690,353 @@ async function nnNewFile(){
 async function nnSavePage(){
   await nnSave();
 }
+
+const MC_COLORS = [
+  { code: "", hex: "#dbe6f2", name: "Default" },
+  { code: "0ac", hex: "#00aacc", name: "Teal" },
+  { code: "3df", hex: "#33ddff", name: "Cyan" },
+  { code: "3d8", hex: "#33dd88", name: "Green" },
+  { code: "fc4", hex: "#ffcc44", name: "Amber" },
+  { code: "f55", hex: "#ff5555", name: "Red" },
+  { code: "fff", hex: "#ffffff", name: "White" },
+  { code: "89a", hex: "#8899aa", name: "Muted" }
+];
+
+const MC_BG_COLORS = [
+  { code: "", hex: "", name: "No Fill" },
+  { code: "012", hex: "#001122", name: "Navy" },
+  { code: "123", hex: "#112233", name: "Slate" },
+  { code: "034", hex: "#003344", name: "Teal Dark" },
+  { code: "032", hex: "#003322", name: "Green Dark" },
+  { code: "320", hex: "#332200", name: "Amber Dark" },
+  { code: "311", hex: "#331111", name: "Red Dark" },
+  { code: "213", hex: "#221133", name: "Purple Dark" }
+];
+
+function _mcEnsureModal(){
+  if(document.getElementById("mc-modal")) return;
+  const el = document.createElement("div");
+  el.id = "mc-modal";
+  const swatches = MC_COLORS.map(c =>
+    `<button type="button" class="mc-swatch" title="${c.name}" style="background:${c.code?c.hex:'linear-gradient(135deg,#222 45%,#f55 50%,#222 55%)'}" onmousedown="event.preventDefault()" onclick="mcFmtColor('${c.code?c.hex:''}')"></button>`
+  ).join("");
+  const bgSwatches = MC_BG_COLORS.map(c =>
+    `<button type="button" class="mc-swatch" title="${c.name}" style="background:${c.code?c.hex:'linear-gradient(135deg,#222 45%,#f55 50%,#222 55%)'}" onmousedown="event.preventDefault()" onclick="mcFmtBg('${c.hex}')"></button>`
+  ).join("");
+  el.innerHTML = `
+    <div class="mc-shell" onclick="event.stopPropagation()">
+      <div class="mc-head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:13px;font-weight:700;color:var(--teal)">${esc(t("mc_title"))}</span>
+          <span id="mc-filename" style="font-size:11px;color:var(--mu);background:var(--bg);padding:2px 8px;border-radius:6px;border:1px solid var(--bd)">index.mu</span>
+        </div>
+        <button type="button" class="sys-btn" style="padding:3px 10px" onclick="mcClose()">✕</button>
+      </div>
+      <div class="mc-toolbar">
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcFmtBlock('h1')">H1</button>
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcFmtBlock('h2')">H2</button>
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcFmtBlock('h3')">H3</button>
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcFmtBlock('div')">P</button>
+        <span class="mc-sep"></span>
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcCmd('bold')"><b>B</b></button>
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcCmd('italic')"><i>I</i></button>
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcCmd('underline')"><u>U</u></button>
+        <span class="mc-sep"></span>
+        <button type="button" class="sys-btn" title="Left" onmousedown="event.preventDefault()" onclick="mcCmd('justifyLeft')">⫷</button>
+        <button type="button" class="sys-btn" title="Center" onmousedown="event.preventDefault()" onclick="mcCmd('justifyCenter')">⫼</button>
+        <button type="button" class="sys-btn" title="Right" onmousedown="event.preventDefault()" onclick="mcCmd('justifyRight')">⫸</button>
+        <span class="mc-sep"></span>
+        <div style="display:flex;align-items:center;gap:4px"><span style="font-size:10px;color:var(--mu)">${esc(t("mc_fg"))}</span>${swatches}</div>
+        <span class="mc-sep"></span>
+        <div style="display:flex;align-items:center;gap:4px"><span style="font-size:10px;color:var(--mu)">${esc(t("mc_bg"))}</span>${bgSwatches}</div>
+        <span class="mc-sep"></span>
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcCmd('insertUnorderedList')">${esc(t("mc_add_list"))}</button>
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcInsertLink()">${esc(t("mc_add_link"))}</button>
+        <button type="button" class="sys-btn" onmousedown="event.preventDefault()" onclick="mcCmd('insertHorizontalRule')">${esc(t("mc_add_div"))}</button>
+        <span style="flex:1"></span>
+        <button type="button" class="sys-btn rd" onclick="mcClear()">${esc(t("mc_clear"))}</button>
+      </div>
+      <div class="mc-body">
+        <div class="mc-left">
+          <div id="mc-editor" class="mc-editor" contenteditable="true" spellcheck="false" oninput="mcSyncCode()"></div>
+        </div>
+        <div class="mc-right">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--bd);background:var(--s2)">
+            <span style="font-size:11px;font-weight:600;color:var(--teal)">${esc(t("mc_code"))}</span>
+            <button type="button" class="sys-btn" onclick="mcCopyCode()">${esc(t("mc_copy"))}</button>
+          </div>
+          <textarea id="mc-code-pane" readonly style="flex:1;width:100%;box-sizing:border-box;background:#070b14;color:var(--teal);border:0;padding:14px 16px;font-family:var(--mono,monospace);font-size:12px;line-height:1.5;resize:none;outline:none"></textarea>
+        </div>
+      </div>
+      <div class="mc-foot">
+        <button type="button" class="sys-btn" onclick="mcClose()">${esc(t("btn_cancel")||"Cancel")}</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="sys-btn" onclick="mcApply(false)">${esc(t("mc_apply"))}</button>
+          <button type="button" class="sys-btn teal" onclick="mcApply(true)">${esc(t("mc_apply_save"))}</button>
+        </div>
+      </div>
+    </div>`;
+  el.addEventListener("click", mcClose);
+  document.body.appendChild(el);
+}
+
+function mcOpen(){
+  _mcEnsureModal();
+  document.getElementById("mc-filename").textContent = nnCurrentFile || "index.mu";
+  const raw = document.getElementById("nn-editor")?.value || "";
+  const ed = document.getElementById("mc-editor");
+  ed.innerHTML = _mcMicronToHtml(raw);
+  mcSyncCode();
+  document.getElementById("mc-modal").classList.add("open");
+  ed.focus();
+}
+
+function mcClose(){
+  const m = document.getElementById("mc-modal");
+  if(m) m.classList.remove("open");
+}
+
+function mcCmd(cmd, val){
+  const ed = document.getElementById("mc-editor");
+  if(ed) ed.focus();
+  document.execCommand(cmd, false, val || null);
+  mcSyncCode();
+}
+
+function mcFmtBlock(tag){
+  mcCmd("formatBlock", "<" + tag + ">");
+}
+
+function mcFmtColor(hex){
+  const ed = document.getElementById("mc-editor");
+  if(ed) ed.focus();
+  if(!hex){
+    document.execCommand("removeFormat", false, null);
+  } else {
+    document.execCommand("styleWithCSS", false, false);
+    document.execCommand("foreColor", false, hex);
+  }
+  mcSyncCode();
+}
+
+function mcFmtBg(hex){
+  const ed = document.getElementById("mc-editor");
+  if(ed) ed.focus();
+  document.execCommand("styleWithCSS", false, true);
+  if(!document.execCommand("hiliteColor", false, hex || "transparent")){
+    document.execCommand("backColor", false, hex || "transparent");
+  }
+  mcSyncCode();
+}
+
+function mcInsertLink(){
+  const ed = document.getElementById("mc-editor");
+  if(ed) ed.focus();
+  const sel = window.getSelection();
+  const selTxt = sel ? sel.toString().trim() : "";
+  const label = prompt(t("mc_ph_label"), selTxt || "Link");
+  if(label === null) return;
+  const url = prompt(t("mc_ph_url"), "/page/index.mu");
+  if(!url) return;
+  const a = `<a class="mc-link" href="#" data-mu-url="${esc(url)}" onclick="return false">${esc(label || url)}</a>&nbsp;`;
+  document.execCommand("insertHTML", false, a);
+  mcSyncCode();
+}
+
+function mcClear(){
+  const ed = document.getElementById("mc-editor");
+  if(ed) ed.innerHTML = "<div><br></div>";
+  mcSyncCode();
+}
+
+function _mcHex3ToCss(c){
+  if(!c || !/^[0-9a-fA-F]{3}$/.test(c)) return "";
+  return "#" + c[0]+c[0] + c[1]+c[1] + c[2]+c[2];
+}
+
+function _mcCssToHex3(col){
+  if(!col) return "";
+  const s = String(col).trim().toLowerCase();
+  if(/^#[0-9a-f]{3}$/.test(s)) return s.slice(1);
+  if(/^#[0-9a-f]{6}$/.test(s)) return s[1] + s[3] + s[5];
+  const m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if(m){
+    const h = (n) => Math.round(Math.max(0, Math.min(255, +n)) / 17).toString(16);
+    return h(m[1]) + h(m[2]) + h(m[3]);
+  }
+  return "";
+}
+
+function _mcMicronToHtml(mu){
+  const rows = String(mu || "").split(/\r?\n/);
+  if(!mu || !mu.trim()) return "<div><br></div>";
+  let align = "left";
+  let bold = false, italic = false, under = false, fg = "", bg = "";
+  const out = [];
+  for(const rawLine of rows){
+    let line = rawLine;
+    if(line.trim().startsWith("#")) continue;
+    let hTag = "div";
+    const hm = line.match(/^(>{1,3})(.*)$/);
+    if(hm){ hTag = "h" + hm[1].length; line = hm[2]; }
+    if(/^(`F[0-9a-fA-F]{3})?[-=─]{3,}(`f)?$/.test(line.trim())){
+      out.push("<hr>");
+      continue;
+    }
+    let html = "";
+    let i = 0;
+    const wrapOpen = () => {
+      let pre = "", post = "";
+      if(bg){ pre += `<span style="background-color:${bg}">`; post = `</span>` + post; }
+      if(fg){ pre += `<font color="${fg}">`; post = `</font>` + post; }
+      if(bold){ pre += `<b>`; post = `</b>` + post; }
+      if(italic){ pre += `<i>`; post = `</i>` + post; }
+      if(under){ pre += `<u>`; post = `</u>` + post; }
+      return [pre, post];
+    };
+    let buf = "";
+    const flush = () => {
+      if(!buf) return;
+      const [pre, post] = wrapOpen();
+      html += pre + esc(buf) + post;
+      buf = "";
+    };
+    while(i < line.length){
+      if(line[i] === "`" && i + 1 < line.length){
+        const nx = line[i+1];
+        if(nx === "c"){ flush(); align = "center"; i += 2; continue; }
+        if(nx === "l" || nx === "a"){ flush(); align = "left"; i += 2; continue; }
+        if(nx === "r"){ flush(); align = "right"; i += 2; continue; }
+        if(nx === "!"){ flush(); bold = !bold; i += 2; continue; }
+        if(nx === "*" || nx === "i"){ flush(); italic = !italic; i += 2; continue; }
+        if(nx === "_"){ flush(); under = !under; i += 2; continue; }
+        if(nx === "`"){ flush(); bold = italic = under = false; fg = ""; bg = ""; i += 2; continue; }
+        if(nx === "f"){ flush(); fg = ""; i += 2; continue; }
+        if(nx === "b"){ flush(); bg = ""; i += 2; continue; }
+        if(nx === "F" && /^[0-9a-fA-F]{3}/.test(line.slice(i+2, i+5))){
+          flush(); fg = _mcHex3ToCss(line.slice(i+2, i+5)); i += 5; continue;
+        }
+        if(nx === "B" && /^[0-9a-fA-F]{3}/.test(line.slice(i+2, i+5))){
+          flush(); bg = _mcHex3ToCss(line.slice(i+2, i+5)); i += 5; continue;
+        }
+        if(nx === "["){
+          const end = line.indexOf("]", i+2);
+          if(end !== -1){
+            flush();
+            const inner = line.slice(i+2, end);
+            const btick = inner.indexOf("`");
+            const sep = btick >= 0 ? btick : inner.indexOf(":");
+            let lbl = sep >= 0 ? inner.slice(0, sep) : inner;
+            let url = sep >= 0 ? inner.slice(sep+1) : "";
+            if(btick < 0 && /^https?:$/i.test(lbl)){ lbl = inner; url = inner; }
+            html += `<a class="mc-link" href="#" data-mu-url="${esc(url)}" onclick="return false">${esc(lbl)}</a>`;
+            i = end + 1;
+            continue;
+          }
+        }
+      }
+      buf += line[i++];
+    }
+    flush();
+    out.push(`<${hTag} style="text-align:${align}">${html || "<br>"}</${hTag}>`);
+  }
+  return out.join("") || "<div><br></div>";
+}
+
+function _mcInlineToMicron(node){
+  if(node.nodeType === 3) return node.nodeValue || "";
+  if(node.nodeType !== 1) return "";
+  const tag = node.tagName.toLowerCase();
+  if(tag === "br") return "";
+  if(tag === "a"){
+    const url = node.getAttribute("data-mu-url") || node.getAttribute("href") || "/page/index.mu";
+    const lbl = (node.textContent || "").trim() || url;
+    return "`[" + lbl + "`" + url + "]";
+  }
+  let inner = "";
+  for(const ch of node.childNodes) inner += _mcInlineToMicron(ch);
+  if(!inner) return "";
+  if(tag === "b" || tag === "strong" || (node.style && (+node.style.fontWeight >= 600 || node.style.fontWeight === "bold"))){
+    inner = "`!" + inner + "`!";
+  }
+  if(tag === "i" || tag === "em" || (node.style && node.style.fontStyle === "italic")){
+    inner = "`*" + inner + "`*";
+  }
+  if(tag === "u" || (node.style && node.style.textDecoration && node.style.textDecoration.includes("underline"))){
+    inner = "`_" + inner + "`_";
+  }
+  const col = node.getAttribute("color") || (node.style && node.style.color);
+  const hex3 = _mcCssToHex3(col);
+  if(hex3 && hex3 !== "dde"){
+    inner = "`F" + hex3 + inner + "`f";
+  }
+  const bgCol = node.style && node.style.backgroundColor;
+  if(bgCol && bgCol !== "transparent" && bgCol !== "rgba(0, 0, 0, 0)"){
+    const bg3 = _mcCssToHex3(bgCol);
+    if(bg3) inner = "`B" + bg3 + inner + "`b";
+  }
+  return inner;
+}
+
+function mcCompile(){
+  const ed = document.getElementById("mc-editor");
+  if(!ed) return "";
+  const lines = [];
+  let curAlign = "l";
+  const setAlign = (al) => {
+    const tAl = al === "center" ? "c" : al === "right" ? "r" : "l";
+    if(tAl !== curAlign){ lines.push("`" + tAl); curAlign = tAl; }
+  };
+  for(const node of ed.childNodes){
+    if(node.nodeType === 3){
+      const tVal = (node.nodeValue || "").replace(/\r?\n/g, "");
+      if(tVal) lines.push(tVal);
+      continue;
+    }
+    if(node.nodeType !== 1) continue;
+    const tag = node.tagName.toLowerCase();
+    if(tag === "hr"){
+      if(curAlign !== "l"){ lines.push("`a"); curAlign = "l"; }
+      lines.push("---");
+      continue;
+    }
+    if(tag === "ul" || tag === "ol"){
+      setAlign("left");
+      node.querySelectorAll("li").forEach(li => {
+        const txt = _mcInlineToMicron(li).trim();
+        if(txt) lines.push("• " + txt);
+      });
+      continue;
+    }
+    const al = (node.style && node.style.textAlign) || node.getAttribute("align") || "left";
+    setAlign(al);
+    let prefix = "";
+    if(tag === "h1") prefix = ">";
+    else if(tag === "h2") prefix = ">>";
+    else if(tag === "h3") prefix = ">>>";
+    const content = _mcInlineToMicron(node).replace(/\u00a0/g, " ");
+    lines.push(prefix + content);
+  }
+  if(curAlign !== "l") lines.push("`a");
+  return lines.join("\n");
+}
+
+function mcSyncCode(){
+  const cd = document.getElementById("mc-code-pane");
+  if(cd) cd.value = mcCompile();
+}
+
+function mcCopyCode(){
+  const code = mcCompile();
+  navigator.clipboard?.writeText(code).then(()=>toast(t("mc_copied"))).catch(()=>{});
+}
+
+async function mcApply(andSave){
+  const ed = document.getElementById("nn-editor");
+  if(ed) ed.value = mcCompile();
+  mcClose();
+  if(andSave) await nnSave();
+}
 async function nnAction(action){
   const out = document.getElementById("nn-output");
   if(out){ out.style.display="block"; out.textContent="..."; }
@@ -8767,6 +9411,7 @@ function selectIface(idx) {
       </div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${fieldRows}</div>`;
+  _noemaEnhanceAllSelects(detail);
 }
 
 function collectRnsConfig() {
@@ -8805,7 +9450,97 @@ function deleteRnsIface(idx) {
 
 function showAddIfaceModal() { _rnsIfaceShowAdd(); }
 function hideAddIfaceModal() { _rnsIfaceHideAdd(); }
+let _noemaDdActive = null;
+function _noemaCloseDd(){
+  if(!_noemaDdActive) return;
+  _noemaDdActive.menu.remove();
+  _noemaDdActive.btn.classList.remove("open");
+  _noemaDdActive = null;
+}
+function _noemaEnhanceSelect(sel){
+  if(!sel) return;
+  const syncLabel = () => {
+    const opt = sel.options[sel.selectedIndex];
+    const lbl = sel._noemaBtn && sel._noemaBtn.querySelector(".dd-lbl");
+    if(lbl) lbl.textContent = opt ? opt.textContent : (sel.value || "");
+  };
+  if(sel.dataset.noemaDd === "1"){
+    syncLabel();
+    return;
+  }
+  sel.dataset.noemaDd = "1";
+  sel.style.display = "none";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "noema-dd-btn";
+  if(sel.style.width && sel.style.width !== "100%") btn.style.width = sel.style.width;
+  else if(!sel.style.width) btn.style.width = "auto";
+  if(sel.style.fontSize) btn.style.fontSize = sel.style.fontSize;
+  if(sel.style.padding) btn.style.padding = sel.style.padding;
+  if(sel.style.borderRadius) btn.style.borderRadius = sel.style.borderRadius;
+  if(sel.style.marginBottom) btn.style.marginBottom = sel.style.marginBottom;
+  btn.innerHTML = `<span class="dd-lbl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><svg class="dd-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  sel.parentNode.insertBefore(btn, sel.nextSibling);
+  sel._noemaBtn = btn;
+  sel.addEventListener("change", syncLabel);
+  if(typeof MutationObserver !== "undefined"){
+    new MutationObserver(syncLabel).observe(sel, {childList:true, subtree:true, attributes:true, attributeFilter:["value"]});
+  }
+  syncLabel();
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if(_noemaDdActive && _noemaDdActive.btn === btn){ _noemaCloseDd(); return; }
+    _noemaCloseDd();
+    const rect = btn.getBoundingClientRect();
+    const menu = document.createElement("div");
+    menu.className = "noema-dd-menu";
+    menu.style.minWidth = Math.max(rect.width, 140) + "px";
+    menu.style.maxWidth = "calc(100vw - 16px)";
+    menu.style.left = Math.min(rect.left, window.innerWidth - Math.max(rect.width, 140) - 8) + "px";
+    Array.from(sel.options).forEach((opt) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      const isSel = opt.value === sel.value;
+      if(isSel) item.className = "sel";
+      item.innerHTML = `<span>${esc(opt.textContent)}</span>${isSel?'<span>✓</span>':''}`;
+      item.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        sel.value = opt.value;
+        syncLabel();
+        _noemaCloseDd();
+        sel.dispatchEvent(new Event("change", {bubbles:true}));
+      });
+      menu.appendChild(item);
+    });
+    document.body.appendChild(menu);
+    const mh = menu.offsetHeight;
+    const spaceBelow = window.innerHeight - rect.bottom - 8;
+    if(spaceBelow < mh && rect.top > mh + 8){
+      menu.style.top = (rect.top - mh - 4) + "px";
+    } else {
+      menu.style.top = (rect.bottom + 4) + "px";
+    }
+    btn.classList.add("open");
+    _noemaDdActive = { btn, menu };
+  });
+}
+document.addEventListener("click", _noemaCloseDd);
+document.addEventListener("keydown", (e) => { if(e.key === "Escape") _noemaCloseDd(); });
+function _noemaEnhanceAllSelects(root){
+  const skip = new Set(["rns-main-transport","rns-main-share","rns-main-panic"]);
+  (root || document).querySelectorAll("select").forEach(s => {
+    if(!skip.has(s.id)) _noemaEnhanceSelect(s);
+  });
+}
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", () => _noemaEnhanceAllSelects(document));
+} else {
+  _noemaEnhanceAllSelects(document);
+}
+
 function renderNewIfaceFields() {
+  _noemaCloseDd();
+  _noemaEnhanceSelect(document.getElementById('new-iface-type'));
   updateNewIfaceHint();
   const type = document.getElementById('new-iface-type').value;
   const fields = RNS_IFACE_FIELDS[type] || [];
@@ -8826,6 +9561,7 @@ function renderNewIfaceFields() {
     }
     return `<div><div style="font-size:10px;color:var(--mu);margin-bottom:3px">${esc(f.label)}</div>${input}</div>`;
   }).join('');
+  box.querySelectorAll('select').forEach(_noemaEnhanceSelect);
   if(type === 'RNodeInterface') portFind('new-iface-f-port', 'pf-new', true);
 }
 
@@ -9347,9 +10083,11 @@ function _rnsRenderFilteredCards(){
   }
   if(_rnsIfaceTab !== "all" || q){
     el.innerHTML = '<div style="display:flex;flex-direction:column;gap:6px">' + list.map(c => c.html).join("") + '</div>';
+    _noemaEnhanceAllSelects(el);
     return;
   }
   el.innerHTML = _rnsGroupCards(list);
+  _noemaEnhanceAllSelects(el);
 }
 function _rnsGroupCards(cards){
   const groups = [["other", "ifg_other"], ["radio", "ifg_radio"], ["net", "ifg_net"]];     // local (Default Interface) first, then radio, then network
@@ -10207,6 +10945,7 @@ function discRender(){
       '<div class="dg-a" id="disc-count" style="margin:0 0 6px"></div><div id="disc-list" style="max-height:40vh;overflow-y:auto;overscroll-behavior:contain"></div>';
   }
   b.innerHTML = h + '<div id="disc-msg">' + _discNotice + '</div>';
+  _noemaEnhanceAllSelects(b);
   if(_disc.items.length) discList();
 }
 function discList(){

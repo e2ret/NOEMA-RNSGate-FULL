@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.2.4"
+__version__ = "1.2.5"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -933,14 +933,28 @@ def _ensure_lxmd_unit():
 
 
 def _disable_nomadnet_propagation():
+    """Disable only LXMF propagation in NomadNet while keeping page hosting (enable_node = yes) alive."""
     cfg_path = f"{_HOME}/.nomadnetwork/config"
     if not os.path.isfile(cfg_path):
         return False
     try:
         import re as _re
         raw = open(cfg_path, encoding="utf-8").read()
-        new_raw, count = _re.subn(r"(?m)^(\s*enable_node\s*=\s*)yes\b", r"\1no", raw, flags=_re.I)
-        if count > 0:
+        new_raw = raw
+        changed = False
+        # Restore enable_node = yes if an older conflict guard turned it off
+        new_raw, c1 = _re.subn(r"(?m)^(\s*enable_node\s*=\s*)(?:no|false)\b", r"\1yes", new_raw, flags=_re.I)
+        if c1 > 0:
+            changed = True
+        if _re.search(r"(?m)^\s*disable_propagation\s*=", new_raw):
+            new_raw, c2 = _re.subn(r"(?m)^(\s*disable_propagation\s*=\s*)(?:no|false)\b", r"\1yes", new_raw, flags=_re.I)
+            if c2 > 0:
+                changed = True
+        else:
+            new_raw, c3 = _re.subn(r"(?m)^(\s*enable_node\s*=.*)$", r"\1\ndisable_propagation = yes", new_raw, count=1)
+            if c3 > 0:
+                changed = True
+        if changed:
             open(cfg_path, "w", encoding="utf-8").write(new_raw)
             if _svc_status_pair("nomadnet")[0] == "active":
                 _svc_ctl("nomadnet", "restart")
@@ -2895,6 +2909,29 @@ def chat_propagation_node_set():
     _chat_set_propagation_node(hex_hash)
     return jsonify({"ok": True})
 
+_CHAT_ECHO_FILE = os.path.join(_HOME, "dashboard", "chat_echo.json")
+
+def _chat_echo_enabled():
+    try:
+        with open(_CHAT_ECHO_FILE, encoding="utf-8") as f:
+            return bool(_chat_json.load(f).get("enabled", False))
+    except Exception:
+        return False
+
+def _chat_set_echo_enabled(val):
+    os.makedirs(os.path.dirname(_CHAT_ECHO_FILE), exist_ok=True)
+    with open(_CHAT_ECHO_FILE, "w", encoding="utf-8") as f:
+        _chat_json.dump({"enabled": bool(val)}, f)
+
+@app.route("/api/chat/echo", methods=["GET", "POST"])
+def chat_echo_cfg():
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+        val = bool(data.get("enabled", False))
+        _chat_set_echo_enabled(val)
+        return jsonify({"ok": True, "enabled": val})
+    return jsonify({"enabled": _chat_echo_enabled()})
+
 @app.route("/api/chat/settings", methods=["POST"])
 def chat_settings():
     data = request.get_json(silent=True) or {}
@@ -3073,14 +3110,28 @@ def backup_download():
                 except: pass
                 break
 
-        # Chat history, contacts, files meta
+        # Chat history, contacts, files meta, room & echo settings
         for key, path in [
             ("data/chat_history.json",      f"{_HOME}/dashboard/chat_history.json"),
             ("data/chat_contacts.json",     f"{_HOME}/dashboard/chat_contacts.json"),
             ("data/chat_files_meta.json",   f"{_HOME}/dashboard/chat_files_meta.json"),
+            ("data/chat_room.json",         CHAT_ROOM_CFG),
+            ("data/chat_room_history.json", CHAT_ROOM_HISTORY),
+            ("data/chat_echo.json",         _CHAT_ECHO_FILE),
         ]:
             try: zf.write(path, key)
             except: pass
+
+        # NOEMA Voice & Radio state (identities, addresses, settings)
+        for arc_prefix, src_dir in [
+            ("identity/noema_voice", os.path.join(_HOME, "dashboard/noema-voice-state")),
+            ("identity/noema_radio", os.path.join(_HOME, "dashboard/noema-radio")),
+        ]:
+            for p in _g.glob(f"{src_dir}/**/*", recursive=True):
+                try:
+                    if os.path.isfile(p):
+                        zf.write(p, f"{arc_prefix}/{os.path.relpath(p, src_dir)}")
+                except: pass
 
         # Chat files
         chat_files_dir = os.path.join(_HOME, "dashboard/chat_files")
@@ -3209,16 +3260,32 @@ def backup_restore():
                         break
                     except: pass
 
-            # Chat history, contacts, files meta
+            # Chat history, contacts, files meta, room & echo settings
             chat_restore = {
-                "data/chat_history.json":    f"{_HOME}/dashboard/chat_history.json",
-                "data/chat_contacts.json":   f"{_HOME}/dashboard/chat_contacts.json",
-                "data/chat_files_meta.json": f"{_HOME}/dashboard/chat_files_meta.json",
+                "data/chat_history.json":      f"{_HOME}/dashboard/chat_history.json",
+                "data/chat_contacts.json":     f"{_HOME}/dashboard/chat_contacts.json",
+                "data/chat_files_meta.json":   f"{_HOME}/dashboard/chat_files_meta.json",
+                "data/chat_room.json":         CHAT_ROOM_CFG,
+                "data/chat_room_history.json": CHAT_ROOM_HISTORY,
+                "data/chat_echo.json":         _CHAT_ECHO_FILE,
             }
             for arcname, path in chat_restore.items():
                 if arcname in names:
                     os.makedirs(os.path.dirname(path), exist_ok=True)
                     open(path, "wb").write(zf.read(arcname))
+
+            # NOEMA Voice & Radio state (identities, addresses, settings)
+            for arc_prefix, dst_dir in [
+                ("identity/noema_voice/", os.path.join(_HOME, "dashboard/noema-voice-state")),
+                ("identity/noema_radio/", os.path.join(_HOME, "dashboard/noema-radio")),
+            ]:
+                for n in names:
+                    if n.startswith(arc_prefix):
+                        rel = n[len(arc_prefix):]
+                        if rel and not rel.endswith("/"):
+                            p = os.path.join(dst_dir, rel)
+                            os.makedirs(os.path.dirname(p), exist_ok=True)
+                            open(p, "wb").write(zf.read(n))
 
             # Chat files
             chat_files_dir = os.path.join(_HOME, "dashboard/chat_files")
@@ -3427,7 +3494,7 @@ CHAT_ROOM_MARK = "noema.room"
 _ROOM_HISTORY_MAX = 500
 
 def _room_default_cfg():
-    return {"id": CHAT_ROOM_ID, "name": "Common", "members": []}
+    return {"id": CHAT_ROOM_ID, "name": "Common", "members": [], "hub_enabled": True}
 
 def _room_load_cfg():
     try:
@@ -3440,7 +3507,7 @@ def _room_load_cfg():
             if len(n) == 32 and n not in members:
                 members.append(n)
         name = str(data.get("name") or "Common").strip()[:64] or "Common"
-        return {"id": CHAT_ROOM_ID, "name": name, "members": members}
+        return {"id": CHAT_ROOM_ID, "name": name, "members": members, "hub_enabled": bool(data.get("hub_enabled", True))}
     except Exception:
         return _room_default_cfg()
 
@@ -3450,6 +3517,7 @@ def _room_save_cfg(cfg):
         "id": CHAT_ROOM_ID,
         "name": str(cfg.get("name") or "Common").strip()[:64] or "Common",
         "members": [],
+        "hub_enabled": bool(cfg.get("hub_enabled", True)),
     }
     for x in cfg.get("members") or []:
         n = _chat_norm_addr(x)
@@ -3603,6 +3671,168 @@ def _chat_pull_lxmf_attachment(fields, ts):
     except Exception as e:
         print(f"[CHAT] attachment save failed: {e}")
         return None
+
+def _room_sender_label(addr):
+    n = _chat_norm_addr(addr)
+    try:
+        for c in _load_contacts():
+            if _chat_norm_addr(c.get("addr")) == n and str(c.get("name") or "").strip():
+                return str(c["name"]).strip()
+    except Exception:
+        pass
+    return n[:8]
+
+def _room_set_contact_name(addr, nick):
+    n = _chat_norm_addr(addr)
+    nick = str(nick or "").strip()[:48]
+    if len(n) != 32 or not nick:
+        return
+    try:
+        contacts = _load_contacts()
+        found = False
+        for c in contacts:
+            if _chat_norm_addr(c.get("addr")) == n:
+                c["name"] = nick
+                found = True
+                break
+        if not found:
+            contacts.append({"addr": n, "name": nick})
+        _save_contacts(contacts)
+    except Exception:
+        pass
+
+def _room_send_reply(dest_addr, reply_text):
+    import RNS, LXMF
+    if not _chat_router or not _chat_dest:
+        return
+    def _send():
+        try:
+            identity = _chat_resolve_peer(bytes.fromhex(dest_addr), timeout=45)
+            if not identity:
+                return
+            dest = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
+            lxm = LXMF.LXMessage(dest, _chat_dest, reply_text, desired_method=LXMF.LXMessage.DIRECT)
+            _chat_router.handle_outbound(lxm)
+        except Exception as _re:
+            print(f"[ROOM HUB] reply failed for {dest_addr}: {_re}")
+    _th.Thread(target=_send, daemon=True).start()
+
+def _room_format_history(limit=5):
+    hist = _room_load_history() or []
+    tail = hist[-limit:]
+    if not tail:
+        return "(no recent messages)"
+    lines = []
+    for m in tail:
+        who = "Gateway" if m.get("direction") == "out" else _room_sender_label(m.get("from", ""))
+        body = (m.get("text") or m.get("file_name") or "").replace("\n", " ")[:140]
+        lines.append(f"[{who}]: {body}")
+    return "\n".join(lines)
+
+def _room_hub_handle(src, text, fields, ts):
+    """Handle LXMF group hub commands (/join, /leave, /who, /history) and relay member messages."""
+    global _room_seq
+    cfg = _room_load_cfg()
+    if not cfg.get("hub_enabled", True):
+        return False
+    my = _room_my_addr()
+    src_n = _chat_norm_addr(src)
+    if not src_n or (my and src_n == my):
+        return False
+    stripped = (text or "").strip()
+    low = stripped.lower()
+    if low in ("/ping", "/signal", "ping") or low.startswith("/ping "):
+        return False
+
+    members = list(cfg.get("members") or [])
+    room_name = cfg.get("name") or "Common"
+
+    if low == "/join" or low.startswith("/join "):
+        nick = stripped[5:].strip()[:48]
+        if nick:
+            _room_set_contact_name(src_n, nick)
+        if src_n not in members:
+            members.append(src_n)
+            cfg["members"] = members
+            _room_save_cfg(cfg)
+            print(f"[ROOM HUB] {src_n} joined ({_room_sender_label(src_n)})")
+        hist_txt = _room_format_history(5)
+        _room_send_reply(src_n, f"✓ Joined '{room_name}' ({len(members)} members).\nCommands: /who, /history, /leave\n\n{hist_txt}")
+        return True
+
+    if low == "/leave":
+        if src_n in members:
+            members = [m for m in members if m != src_n]
+            cfg["members"] = members
+            _room_save_cfg(cfg)
+            print(f"[ROOM HUB] {src_n} left")
+            _room_send_reply(src_n, f"✓ Left '{room_name}'.")
+        else:
+            _room_send_reply(src_n, f"You are not in '{room_name}'. Send /join to join.")
+        return True
+
+    if low in ("/who", "/members"):
+        if not members:
+            _room_send_reply(src_n, f"'{room_name}' has no members yet.")
+        else:
+            rows = [f"• {_room_sender_label(m)} ({m[:8]})" for m in members]
+            _room_send_reply(src_n, f"'{room_name}' ({len(members)}):\n" + "\n".join(rows))
+        return True
+
+    if low == "/history":
+        _room_send_reply(src_n, f"Recent in '{room_name}':\n" + _room_format_history(10))
+        return True
+
+    if low in ("/room", "/roomhelp"):
+        _room_send_reply(src_n, f"NOEMA Room '{room_name}':\n/join [nick] — join group\n/leave — leave group\n/who — list members\n/history — last 10 messages")
+        return True
+
+    if src_n not in members:
+        return False
+
+    import uuid as _uid
+    msg_id = _uid.uuid4().hex
+    record = {
+        "ts": ts,
+        "from": src_n,
+        "text": text,
+        "direction": "in",
+        "msg_id": msg_id,
+        "room_id": CHAT_ROOM_ID,
+    }
+    file_meta = _chat_pull_lxmf_attachment(fields, ts)
+    if file_meta:
+        record.update(file_meta)
+    if not (record.get("text") or record.get("file_id")):
+        return False
+    if not _room_save_msg(record):
+        return True
+    _room_seq += 1
+    record["seq"] = _room_seq
+    _room_incoming.append(record)
+    _phone_beep()
+    sender_lbl = _room_sender_label(src_n)
+    try:
+        import html as _html
+        body = _html.escape((record.get("text") or record.get("file_name") or "")[:200])
+        _tg_send(f"💬 <b>NOEMA Room</b>\nОт: <b>{_html.escape(sender_lbl)}</b> (<code>{src_n[:8]}</code>)\n{body}", flag="notify_room")
+    except Exception:
+        pass
+    relay_text = f"[{sender_lbl}]: {record.get('text') or ''}" if record.get("text") else f"[{sender_lbl}]"
+    targets = [m for m in members if m != src_n and m != my]
+    if targets:
+        for peer in targets:
+            _th.Thread(
+                target=_room_send_one,
+                args=(peer, relay_text, msg_id),
+                kwargs={
+                    "file_id": record.get("file_id"),
+                    "file_name": record.get("file_name"),
+                    "file_mime": record.get("file_mime"),
+                },
+                daemon=True,
+            ).start()
+    return True
 
 def _room_handle_inbound(src, text, fields, ts):
     """Store an inbound room message. Returns the saved record, or None if duplicate/ignored."""
@@ -3784,8 +4014,28 @@ def _chat_fail_stale_sending():
         pass
     return n
 
-def _chat_attach_rf(msg, source_hash):
-    """Stamp RSSI/SNR/hops onto an inbound chat message when heard over LoRa."""
+def _pretty_iface_name(raw):
+    import re as _re
+    s = str(raw or "").strip()
+    if not s:
+        return ""
+    if s.startswith("AutoInterface"):
+        return "Wi-Fi (Auto)"
+    if s.startswith("I2P"):
+        return "I2P"
+    m = _re.match(r"^(RNodeInterface|TCPClientInterface|TCPServerInterface|TCPInterface|BackboneInterface)\[([^\]]+)\]$", s)
+    if m:
+        kind, inner = m.group(1), m.group(2).split("/")[0].strip()
+        if kind == "RNodeInterface":
+            return f"LoRa ({inner})"
+        if kind.startswith("TCP"):
+            return f"TCP ({inner})"
+        return f"Backbone ({inner})"
+    return s
+
+
+def _chat_attach_rf(msg, source_hash, message=None):
+    """Stamp RSSI/SNR/hops/iface onto an inbound chat message."""
     import RNS, time as _t
     try:
         hops = RNS.Transport.hops_to(source_hash)
@@ -3793,16 +4043,65 @@ def _chat_attach_rf(msg, source_hash):
         unknown = getattr(RNS.Transport, "PATHFINDER_M", 128)
         if hops is not None and hops < unknown:
             msg["hops"] = int(hops)
+        elif message is not None:
+            pkt = getattr(message, "packet", None)
+            lnk = getattr(message, "incoming_link", None)
+            phops = getattr(pkt, "hops", None)
+            if phops is None and lnk is not None:
+                phops = getattr(lnk, "hops", None)
+            if phops is not None:
+                msg["hops"] = int(phops)
     except Exception:
         pass
-    rssi = snr = None
+    rssi = getattr(message, "rssi", None) if message is not None else None
+    snr = getattr(message, "snr", None) if message is not None else None
+    iface_name = ""
     try:
         rf = _last_rx_rf
         if rf and (_t.time() - float(rf.get("ts") or 0)) < 3.0:
-            rssi, snr = rf.get("rssi"), rf.get("snr")
+            if rssi is None: rssi = rf.get("rssi")
+            if snr is None: snr = rf.get("snr")
+            iface_name = str(rf.get("iface") or "").strip()
     except Exception:
         pass
-    if rssi is None and snr is None:
+    if not iface_name and message is not None:
+        try:
+            pkt = getattr(message, "packet", None)
+            lnk = getattr(message, "incoming_link", None)
+            rif = (
+                getattr(pkt, "receiving_interface", None)
+                or getattr(message, "receiving_interface", None)
+                or getattr(lnk, "attached_interface", None)
+            )
+            if rif is not None:
+                iface_name = str(getattr(rif, "name", None) or rif).strip()
+        except Exception:
+            pass
+    if not iface_name:
+        try:
+            ent = RNS.Transport.path_table.get(source_hash)
+            if ent and len(ent) > 5 and ent[5] is not None:
+                iface_name = str(getattr(ent[5], "name", None) or ent[5]).strip()
+        except Exception:
+            pass
+    if not iface_name:
+        try:
+            for lnk in list(getattr(RNS.Transport, "active_links", []) or []):
+                dest = getattr(lnk, "destination", None)
+                if dest is not None and getattr(dest, "hash", None) == source_hash:
+                    rif = getattr(lnk, "attached_interface", None)
+                    if rif is not None:
+                        iface_name = str(getattr(rif, "name", None) or rif).strip()
+                        break
+        except Exception:
+            pass
+    pretty_iface = _pretty_iface_name(iface_name)
+    if pretty_iface:
+        msg["iface"] = pretty_iface
+    is_non_lora = pretty_iface.startswith("Wi-Fi") or pretty_iface.startswith("TCP") or pretty_iface.startswith("I2P") or pretty_iface.startswith("Backbone")
+    if is_non_lora:
+        rssi = snr = None
+    elif rssi is None and snr is None:
         try:
             with _rnode_rf_stats_lock:
                 for vals in _rnode_last_rf_stats.values():
@@ -3850,9 +4149,11 @@ def _chat_on_receive(message):
                 try:
                     import html as _html
                     body = _html.escape((room_msg.get("text") or room_msg.get("file_name") or "")[:200])
-                    _tg_send(f"💬 <b>NOEMA Room</b>\nОт: <code>{src}</code>\n{body}")
+                    _tg_send(f"💬 <b>NOEMA Room</b>\nОт: <code>{src}</code>\n{body}", flag="notify_room")
                 except Exception:
                     pass
+            return
+        if not fields.get(CHAT_ROOM_FIELD_MARK) and _room_hub_handle(src, text, fields, ts):
             return
         msg = {"ts": ts, "from": src, "to": "me", "text": text, "direction": "in"}
         try:
@@ -3862,7 +4163,7 @@ def _chat_on_receive(message):
         except Exception:
             pass
         try:
-            _chat_attach_rf(msg, message.source_hash)
+            _chat_attach_rf(msg, message.source_hash, message=message)
         except Exception:
             pass
 
@@ -3887,6 +4188,24 @@ def _chat_on_receive(message):
         msg["seq"] = _chat_seq
         _chat_incoming.append(msg)
         _phone_beep()
+        if _chat_echo_enabled() and not msg.get("file_id"):
+            _cmd = text.strip().lower()
+            if _cmd in ("/ping", "/signal", "ping") or _cmd.startswith("/ping "):
+                try:
+                    _my_hex = RNS.hexrep(_chat_dest.hash, delimit=False) if _chat_dest else ""
+                except Exception:
+                    _my_hex = ""
+                if src and src != _my_hex:
+                    _parts = ["PONG"]
+                    if msg.get("iface"):
+                        _parts.append(f"Via: {msg['iface']}")
+                    if msg.get("hops") is not None:
+                        _parts.append(f"Hops: {msg['hops']}")
+                    if msg.get("rssi") is not None:
+                        _parts.append(f"RSSI: {msg['rssi']} dBm")
+                    if msg.get("snr") is not None:
+                        _parts.append(f"SNR: {msg['snr']} dB")
+                    _chat_send_echo_reply(src, " · ".join(_parts))
         # Telegram notification for chat messages
         try:
             import html as _html
@@ -4107,6 +4426,24 @@ def chat_contacts():
             hist = _chat_json.load(open(CHAT_FILE, encoding="utf-8"))
     except Exception:
         hist = {}
+    # Auto-add any new sender from history so inbound messages appear without restart
+    try:
+        known = {c.get("addr") for c in contacts if isinstance(c, dict)}
+        own_addr = ""
+        try:
+            own_addr = open(f"{CHAT_STORAGE}/address").read().strip()
+        except Exception:
+            pass
+        added = False
+        for addr_k in hist:
+            if addr_k and addr_k not in known and addr_k != "me" and addr_k != own_addr:
+                contacts.append({"addr": addr_k, "name": addr_k[:8]})
+                known.add(addr_k)
+                added = True
+        if added:
+            _save_contacts(contacts)
+    except Exception:
+        pass
     now = _nt_time.time()
     out = []
     for c in contacts:
@@ -4286,6 +4623,41 @@ def _chat_resolve_peer(dest_hash, timeout=45):
             pass
         _t.sleep(0.4)
     return RNS.Identity.recall(dest_hash)
+
+def _chat_send_echo_reply(dest_addr, reply_text):
+    """Send an automated Echo/Signal PONG reply asynchronously."""
+    import threading as _th, time as _t, uuid as _uuid
+    if not _chat_router or not _chat_dest:
+        return
+    dest_addr = _chat_norm_addr(dest_addr)
+    if len(dest_addr) != 32:
+        return
+    msg_id = _uuid.uuid4().hex
+    record = {
+        "ts": int(_t.time()), "from": "me", "to": dest_addr, "text": reply_text,
+        "direction": "out", "msg_id": msg_id, "status": "sending", "attempts": 0,
+    }
+    _save_chat_msg(dest_addr, record)
+
+    def _run():
+        try:
+            import RNS, LXMF
+            dest_hash = bytes.fromhex(dest_addr)
+            identity = _chat_resolve_peer(dest_hash, timeout=30)
+            if not identity:
+                _update_chat_msg_status(dest_addr, msg_id, "failed")
+                return
+            dest = RNS.Destination(identity, RNS.Destination.OUT, RNS.Destination.SINGLE, "lxmf", "delivery")
+            lxm = LXMF.LXMessage(dest, _chat_dest, reply_text, desired_method=LXMF.LXMessage.DIRECT)
+            lxm.register_delivery_callback(lambda m: _update_chat_msg_status(dest_addr, msg_id, "delivered"))
+            lxm.register_failed_callback(lambda m: _update_chat_msg_status(dest_addr, msg_id, "failed"))
+            _chat_router.handle_outbound(lxm)
+        except Exception as e:
+            print(f"[ECHO] reply error for {dest_addr}: {e}")
+            _update_chat_msg_status(dest_addr, msg_id, "failed")
+
+    _th.Thread(target=_run, daemon=True).start()
+
 
 @app.route("/api/chat/send", methods=["POST"])
 def chat_send():
@@ -4551,6 +4923,8 @@ def chat_room_settings():
         cfg["name"] = str(data.get("name") or "Common").strip()[:64] or "Common"
     if "members" in data:
         cfg["members"] = data.get("members") or []
+    if "hub_enabled" in data:
+        cfg["hub_enabled"] = bool(data.get("hub_enabled"))
     cfg = _room_save_cfg(cfg)
     cfg["my_addr"] = _room_my_addr()
     return jsonify({"ok": True, **cfg})
@@ -4645,17 +5019,21 @@ def chat_room_send():
     _room_seq += 1
     record["seq"] = _room_seq
     _room_incoming.append(record)
-    errors = []
     for addr in members:
-        err = _room_send_one(
-            addr, text, msg_id, reply_quote=quote,
-            file_id=file_id, file_name=file_name, file_mime=file_mime,
-        )
-        if err:
-            errors.append({"addr": addr, "error": err})
+        _th.Thread(
+            target=_room_send_one,
+            args=(addr, text, msg_id),
+            kwargs={
+                "reply_quote": quote,
+                "file_id": file_id,
+                "file_name": file_name,
+                "file_mime": file_mime,
+            },
+            daemon=True,
+        ).start()
     if not members:
         _room_set_peer_status(msg_id, "", "sent")
-    return jsonify({"ok": True, "ts": ts, "msg_id": msg_id, "errors": errors})
+    return jsonify({"ok": True, "ts": ts, "msg_id": msg_id, "errors": []})
 
 
 # ============================================================
@@ -4936,7 +5314,7 @@ def system_sound_test():
     _phone_beep()
     return jsonify({"ok": True, **saved})
 
-def _tg_send(text):
+def _tg_send(text, flag="notify_chat"):
     """Send Telegram notification using settings from bridge.cfg"""
     try:
         import configparser as _cp2, urllib.request as _ur, urllib.parse as _up
@@ -4946,8 +5324,8 @@ def _tg_send(text):
             return
         token   = _c["telegram"].get("bot_token","").strip()
         chat_id = _c["telegram"].get("chat_id","").strip()
-        notify_chat = _c["telegram"].get("notify_chat","1").strip()
-        if not token or not chat_id or notify_chat == "0":
+        enabled = _c["telegram"].get(flag,"1").strip()
+        if not token or not chat_id or enabled == "0":
             return
         url  = f"https://api.telegram.org/bot{token}/sendMessage"
         data = _up.urlencode({"chat_id": chat_id, "text": text, "parse_mode": "HTML"}).encode()
@@ -5147,6 +5525,7 @@ def telegram_settings():
             parser.set("telegram", "chat_id", data["chat_id"].strip())
         parser.set("telegram", "notify_bridge","1" if data.get("notify_bridge",True) else "0")
         parser.set("telegram", "notify_chat",  "1" if data.get("notify_chat",True)   else "0")
+        parser.set("telegram", "notify_room",  "1" if data.get("notify_room",True)   else "0")
         with open(cfg_path, "w") as f:
             parser.write(f)
         import subprocess as _sp2
@@ -5156,8 +5535,9 @@ def telegram_settings():
     chat_id = parser.get("telegram","chat_id",fallback="")   if parser.has_section("telegram") else ""
     notify_bridge = parser.get("telegram","notify_bridge",fallback="1") if parser.has_section("telegram") else "1"
     notify_chat   = parser.get("telegram","notify_chat",fallback="1")   if parser.has_section("telegram") else "1"
+    notify_room   = parser.get("telegram","notify_room",fallback="1")   if parser.has_section("telegram") else "1"
     return jsonify({"bot_token": token, "chat_id": chat_id, "enabled": bool(token and chat_id),
-                    "notify_bridge": notify_bridge=="1", "notify_chat": notify_chat=="1"})
+                    "notify_bridge": notify_bridge=="1", "notify_chat": notify_chat=="1", "notify_room": notify_room=="1"})
 
 @app.route("/api/git_status")
 def git_status():
@@ -5427,7 +5807,6 @@ def nomadnet_page_save_named(name):
     try:
         os.makedirs(NOMADNET_PAGES_DIR, exist_ok=True)
         open(path, "w").write(content)
-        sh("sudo systemctl restart nomadnet")
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)})
