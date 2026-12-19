@@ -1,0 +1,253 @@
+/* Clean NOEMA styles: service tiles with LED strip + clickable address rows */
+
+.uac-svc-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:6px;
+  flex:0 0 auto !important;
+  overflow-y:visible !important;
+}
+@media(max-width:600px){
+  .uac-svc-grid{ grid-template-columns:1fr; }
+}
+.uac-svc-tile{
+  display:flex;
+  align-items:stretch;
+  background:rgba(15, 34, 68, 0.72);
+  border:1px solid rgba(56, 189, 248, 0.32);
+  border-radius:var(--radius);
+  overflow:hidden;
+  min-width:0;
+}
+.uac-svc-tile.on{ border-color:rgba(52, 211, 153, 0.48); }
+.uac-svc-tile.off{ border-color:rgba(239, 68, 68, 0.48); }
+.uac-svc-main{
+  flex:1;
+  min-width:0;
+  background:transparent;
+  border:0;
+  color:#d9f3ff;
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  padding:7px 9px;
+  text-align:left;
+  cursor:pointer;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.uac-svc-main:hover{ background:rgba(35, 116, 184, 0.32); }
+.uac-svc-rst{
+  background:transparent;
+  border:0;
+  border-left:1px solid rgba(56, 189, 248, 0.22);
+  color:var(--mu);
+  font-size:12px;
+  padding:0 7px;
+  cursor:pointer;
+}
+.uac-svc-rst:hover{ color:#d9f3ff; background:rgba(35, 116, 184, 0.32); }
+.uac-svc-led{
+  width:5px;
+  flex-shrink:0;
+  background:#34d399;
+  box-shadow:0 0 6px #34d399;
+}
+.uac-svc-tile.off .uac-svc-led{
+  background:#ef4444;
+  box-shadow:0 0 6px #ef4444;
+}
+
+.uac-addrs{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  margin-top:8px;
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+}
+.uac-addr-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  width:100%;
+  padding:6px 9px;
+  background:rgba(15, 34, 68, 0.52);
+  border:1px solid rgba(56, 189, 248, 0.26);
+  border-radius:var(--radius);
+  color:#d9f3ff;
+  font-family:var(--mono);
+  font-size:11.5px;
+  cursor:pointer;
+  text-align:left;
+  flex-shrink:0;
+}
+.uac-addr-row:hover{
+  border-color:var(--teal);
+  background:rgba(35, 116, 184, 0.30);
+}
+.uac-addr-k{ color:var(--mu); white-space:nowrap; flex-shrink:0; }
+.uac-addr-v{ font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* RNode: keep device tabs & status chips inline in one compact row */
+#rnode-tabs{ margin-bottom:0 !important; }
+
+/* 1-column service list fills card height evenly without empty space below */
+#svc-compact.uac-svc-grid{
+  display:grid !important;
+  grid-template-columns:1fr !important;
+  gap:7px !important;
+}
+
+/* Architecture diagram + addresses stacked cleanly in right column */
+#home-panel-arch{
+  display:flex !important;
+  flex-direction:column !important;
+  min-height:0;
+}
+#home-panel-arch .svc-arch-diagram{
+  flex:1 1 auto !important;
+  min-height:180px !important;
+}
+#home-panel-arch .uac-addrs{
+  flex:0 0 auto !important;
+  max-height:none !important;
+  margin-top:8px;
+}
+
+/* Custom dark NOEMA tooltip (replaces grey native browser title box) */
+.noema-tip{
+  position:fixed;
+  z-index:99999;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .12s ease;
+  max-width:300px;
+  padding:5px 9px;
+  background:#071022;
+  border:1px solid rgba(56,189,248,.55);
+  border-radius:var(--radius);
+  color:#d9f3ff;
+  font-family:var(--mono);
+  font-size:11.5px;
+  line-height:1.35;
+  box-shadow:0 8px 20px rgba(0,0,0,.65);
+}
+.noema-tip.show{ opacity:1; }
+
+/* Tighten wasted vertical & horizontal padding in top shell/metrics */
+.shell{ padding:34px 16px 14px !important; }
+.pagebar{ padding:8px 14px !important; }
+.hub-shell{ padding:8px !important; gap:8px !important; }
+.main{ padding:10px 12px !important; }
+.metrics{ padding:0 8px !important; }
+.mc{ padding:7px 12px !important; }
+.mc-inner{ margin-bottom:5px !important; }
+.home-panel-bar{ gap:6px; margin-bottom:0; }
+.home-tog{ min-height:26px !important; height:26px !important; padding:0 10px !important; font-size:10.5px !important; }
+
+/* Short service description inside tile */
+.uac-svc-main{
+  display:flex !important;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.uac-svc-name{ flex-shrink:0; }
+.uac-svc-desc{
+  font-family:var(--fn);
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:0;
+  text-transform:none;
+  color:var(--mu);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+/* Network Summary 2x2 grid in Services panel */
+.home-net-summary{
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid rgba(56, 189, 248, 0.22);
+}
+.home-net-hdr{
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--mu);
+  margin-bottom:8px;
+}
+.home-net-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:6px;
+}
+.home-net-cell{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 10px;
+  background:rgba(15, 34, 68, 0.45);
+  border:1px solid rgba(56, 189, 248, 0.24);
+  border-radius:var(--radius);
+  color:#d9f3ff;
+  font-family:var(--mono);
+  text-align:left;
+}
+button.home-net-cell{ cursor:pointer; }
+button.home-net-cell:hover{
+  border-color:var(--teal);
+  background:rgba(35, 116, 184, 0.28);
+}
+.hn-lbl{
+  font-family:var(--fn);
+  font-size:11.5px;
+  color:var(--mu);
+}
+.hn-val{
+  font-size:13px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  color:var(--teal);
+}
+
+/* Unified window look across all tabs (same as Home panels) + remove corner + crosses (::after) */
+.nm-globe-box,
+.nm-card,
+.voice-card,
+.chat-set-card,
+.svc-arch-grid,
+.ui-modal-card,
+#sys-frame,
+#nodes-main,
+#nodes-air,
+.log-box{
+  background: rgba(11, 17, 30, 0.78);
+  border: 1px solid rgba(61, 173, 220, 0.26);
+  border-radius: var(--radius);
+}
+.nm-globe-box::after,
+.nm-card::after,
+.voice-card::after,
+.chat-set-card::after,
+.log-box::after,
+.svc-arch-grid::after,
+.dg-i::after,
+.ui-modal-card::after,
+#sys-frame::after,
+.panel div[style*="background:var(--s1)"][style*="border:1px solid var(--bd)"]::after,
+.panel div[style*="background:var(--s2)"][style*="border:1px solid var(--bd)"]::after,
+.panel div[style*="background:#070911"][style*="border:1px solid var(--bd)"]::after{
+  content: none !important;
+  display: none !important;
+}

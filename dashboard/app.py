@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-__version__ = "1.2.5"
+__version__ = "1.2.6"
 import subprocess, threading, os
 from collections import deque
 from flask import Flask, jsonify, request, send_file, send_from_directory
@@ -5798,6 +5798,40 @@ def nomadnet_page_read(name):
     except:
         return jsonify({"content": "", "path": path})
 
+def _sync_menu_to_static_pages(menu_content: str):
+    """Sync the nav-bar line from menu.mu into static .mu pages (non-Python files)."""
+    menu_lines = [ln for ln in (menu_content or "").splitlines() if ":/page/" in ln]
+    if not menu_lines:
+        return []
+    new_bar = menu_lines[0]
+    synced = []
+    if not os.path.isdir(NOMADNET_PAGES_DIR):
+        return synced
+    for fname in sorted(os.listdir(NOMADNET_PAGES_DIR)):
+        if not fname.endswith(".mu") or fname == "menu.mu":
+            continue
+        fpath = os.path.join(NOMADNET_PAGES_DIR, fname)
+        if not os.path.isfile(fpath):
+            continue
+        try:
+            raw = open(fpath, "r", encoding="utf-8").read()
+            if raw.lstrip().startswith("#!"):
+                continue  # skip Python scripts; they load menu.mu dynamically
+            lines = raw.splitlines()
+            replaced = False
+            for idx, ln in enumerate(lines):
+                if ln.count(":/page/") >= 2:
+                    lines[idx] = new_bar
+                    replaced = True
+                    break
+            if replaced:
+                open(fpath, "w", encoding="utf-8").write("\n".join(lines) + ("\n" if raw.endswith("\n") else ""))
+                synced.append(fname)
+        except Exception:
+            pass
+    return synced
+
+
 @app.route("/api/nomadnet/pages/<name>", methods=["POST"])
 def nomadnet_page_save_named(name):
     if not name.endswith(".mu") or "/" in name:
@@ -5807,7 +5841,8 @@ def nomadnet_page_save_named(name):
     try:
         os.makedirs(NOMADNET_PAGES_DIR, exist_ok=True)
         open(path, "w").write(content)
-        return jsonify({"ok": True})
+        synced = _sync_menu_to_static_pages(content) if name == "menu.mu" else []
+        return jsonify({"ok": True, "synced": synced})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)})
 

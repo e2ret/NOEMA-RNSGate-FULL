@@ -279,7 +279,17 @@ class NomadNetWebBrowser:
             cached_link = self.nomadnet_cached_links.get(destination_hash)
             if cached_link and cached_link.status == RNS.Link.ACTIVE:
                 print("Using existing cached link for page request")
-                return self._request_via_cached_link(cached_link, page_path, form_data)
+                resp = self._request_via_cached_link(cached_link, page_path, form_data)
+                if resp.get("status") == "success":
+                    return resp
+                print("Cached link failed/timed out, evicting and opening a fresh link")
+                self.nomadnet_cached_links.pop(destination_hash, None)
+                try:
+                    cached_link.teardown()
+                except Exception:
+                    pass
+            elif cached_link:
+                self.nomadnet_cached_links.pop(destination_hash, None)
 
             print("Creating new browser instance (no cached link available)")
             browser = NomadNetBrowser(self, node_hash)

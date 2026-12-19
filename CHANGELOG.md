@@ -1,3 +1,17 @@
+## 1.2.6
+
+### Changed
+- **Modular frontend (`dashboard/css/`, `dashboard/js/`).** Extracted inline CSS and JS from `dashboard/index.html` into `css/base.css`, `css/theme-hud.css`, and 7 JS modules (`boot.js`, `wardrive-beacons.js`, `app.js`, `charts.js`, `terminal.js`, `netmap.js`, `tools.js`).
+- **Services tiles & Network summary (`dashboard/`).** Replaced the home services list with 1-column service tiles featuring right-edge green/red LED status strips, inline EN/RU short descriptions, and restart buttons; moved clickable copy-on-click gateway addresses below the Architecture diagram; added a 2×2 **Network summary** (`Nodes`, `LoRa peers`, `Interfaces`, `lxmd queue`) card; and compacted the `RNode` header bar into a single row.
+- **Modern Web UI (`dashboard/js/app.js`, `dashboard/css/base.css`).** Replaced `.innerHTML = ""` and DOM-clearing `while` loops with `replaceChildren()`, migrated array copy-and-sort / copy-and-reverse-find patterns to ES2023 `.toSorted()`, `.toReversed()`, and `.findLast()`, and switched dartboard node grouping to `Object.groupBy()`.
+- **Readability & custom tooltips (`dashboard/`).** Raised `--mu` (`#7eb3cf`) and `--slate` (`#6f9db8`) contrast, bumped small captions/hints (`9–11px` → `11–12px`), and replaced native browser `title` tooltips on service tiles and addresses with a dark `.noema-tip` tooltip.
+- **NomadNet `menu.mu` auto-sync (`dashboard/app.py`).** Saving `menu.mu` via **Nomadnet → Pages** now automatically updates the navigation bar across all static `.mu` pages (`index.mu`, `meteo.mu`, `links.mu`, etc.) while Python `.mu` scripts load `menu.mu` dynamically.
+
+### Fixed
+- **Sidebar vertical jump (`dashboard/index.html`).** Placed the `#diag-btn` indicator inline to the right of `.sb-meta` inside a fixed-height row so toggling interface warnings no longer shifts the sidebar menu.
+- **IME-safe Enter submit (`dashboard/index.html`).** Added `e.isComposing || e.keyCode === 229` guard on `Enter` in the Wardrive saved beacon inline rename input so IME composition is not submitted prematurely.
+- **rBrowser stale cached link auto-recovery (`rBrowser/rbrowser/web_browser.py`).** Evicts dead/timed-out cached links from `nomadnet_cached_links`, tears them down, and automatically retries once with a fresh `NomadNetBrowser` link so `nomadnet` restarts no longer require manually restarting `rbrowser`.
+
 ## 1.2.5
 
 ### Added
