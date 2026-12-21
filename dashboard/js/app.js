@@ -5808,6 +5808,7 @@ function _mcMicronToHtml(mu){
       buf += line[i++];
     }
     flush();
+    if(!html && rawLine.trim() !== "") continue;
     out.push(`<${hTag} style="text-align:${align}">${html || "<br>"}</${hTag}>`);
   }
   return out.join("") || "<div><br></div>";

@@ -12,6 +12,7 @@
 - **IME-safe Enter submit (`dashboard/index.html`).** Added `e.isComposing || e.keyCode === 229` guard on `Enter` in the Wardrive saved beacon inline rename input so IME composition is not submitted prematurely.
 - **rBrowser stale cached link auto-recovery (`rBrowser/rbrowser/web_browser.py`).** Evicts dead/timed-out cached links from `nomadnet_cached_links`, tears them down, and automatically retries once with a fresh `NomadNetBrowser` link so `nomadnet` restarts no longer require manually restarting `rbrowser`.
 - **NomadNet / RNS client lifecycle (`install.sh`, `systemd/*.service`).** Added `PartOf=dashboard.service` to all RNS shared-instance client units (`nomadnet`, `rbrowser`, `noema_lxmf_bridge`, `wardrive_bot`, `wardrive_map`, `noema-voice`, `lxmd`, `noema-radio`) so restarting `dashboard` cleanly restarts clients instead of leaving `nomadnet` with an orphaned `LocalInterface` socket, and lowered `nomadnet` default `announce_interval` from `360` to `15` minutes.
+- **Micron Page Composer blank-line preservation (`dashboard/js/app.js`).** Skipped emitting empty `<div><br></div>` lines for standalone alignment/formatting directive lines (such as `` `c ``, `` `l ``, `` `r ``, `` `a ``) in `_mcParseMicronToHtml()`, preventing extra blank lines from accumulating on each open-and-save round-trip.
 
 ## 1.2.5
 
