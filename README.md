@@ -5,9 +5,8 @@
 **Full-featured Reticulum/LXMF gateway with Radio Observatory dashboard**
 **Reticulum / LXMF / RNode LoRa gateway with web dashboard**
 
-<img width="800" alt="NOEMA RNSGate FULL" src="https://github.com/user-attachments/assets/0e1a1ee3-6a08-4b54-9403-e0680cf26596" />
+<img width="800" alt="NOEMA RNSGate FULL" src="https://github.com/user-attachments/assets/c73fb564-8106-4a80-9702-b4eed8bbb92b" />
 
-> [!IMPORTANT]
 > **Android.** Noema RNS Phone runs this gateway on a phone. Android 8 or newer, arm64, no root. The app unpacks Alpine, installs the gateway, and opens the dashboard full screen. [Download the APK](https://github.com/e2ret/NOEMA-RNSGate-FULL/releases/download/v1.2.3/Noema.RNS.Phone.apk). The same file sits in [`noema-phone/`](noema-phone/). After a reboot, open the app and press Start. A USB RNode does not show up in this build.
 
 [![Translate](https://img.shields.io/badge/Translate-To_Your_Language-red)](https://translate.google.com/translate?sl=auto&u=https://github.com/e2ret/NOEMA-RNSGate-FULL)
@@ -19,7 +18,8 @@ FULL is a sibling to [NOEMA RNSGate Lite](https://github.com/e2ret/NOEMA-RNSGate
 >
 > RNS is rolling out cryptographic **stamps** against spam. This affects every gateway.
 >
-> | Stage | Version | What happens |
+> | Stage | Version | What happens |<img width="2539" height="1106" alt="rns" src="https://github.com/user-attachments/assets/34ab9f25-8331-4c33-93e0-d2a4fb1531a0" />
+
 > |-------|---------|--------------|
 > | 1 | **1.6.0** | Stamps mostly off by default; checked but **not enforced** |
 > | 2 | **1.6.1** *(current)* | Stamp **generation/emission ON** by default; enforcement still off |
