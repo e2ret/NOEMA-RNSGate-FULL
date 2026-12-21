@@ -5574,9 +5574,9 @@ def run_command():
             f'cd {_HOME}/NOEMA-RNSGate-FULL && git -c safe.directory="{_HOME}/NOEMA-RNSGate-FULL" fetch origin 2>&1 && '
             f'git -c safe.directory="{_HOME}/NOEMA-RNSGate-FULL" reset --hard origin/main 2>&1 && '
             f"bash {_HOME}/NOEMA-RNSGate-FULL/scripts/post-update.sh 2>&1 && "
-            "sudo systemctl restart dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map noema-voice 2>/dev/null; "
+            "sudo systemctl restart dashboard noema_lxmf_bridge nomadnet rbrowser wardrive_bot wardrive_map noema-voice 2>/dev/null; "
             "sudo systemctl try-restart noema-radio 2>/dev/null; "
-            "sleep 3 && systemctl is-active dashboard noema_lxmf_bridge nomadnet wardrive_bot wardrive_map"
+            "sleep 3 && systemctl is-active dashboard noema_lxmf_bridge nomadnet rbrowser wardrive_bot wardrive_map"
         ),
         "log_cleanup":     (
             "journalctl --vacuum-size=50M 2>&1 && "

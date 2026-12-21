@@ -106,6 +106,7 @@ if [ -x "$ROOT/.venv/bin/noema-voice-server" ]; then
 [Unit]
 Description=NOEMA Voice server (live rooms)
 After=network-online.target dashboard.service
+PartOf=dashboard.service
 Wants=network-online.target
 
 [Service]
@@ -150,6 +151,7 @@ if [ -f "$WARDRIVE_DIR/bot/wardrive_bot.py" ] && [ -f "$WARDRIVE_DIR/map/map_ser
 [Unit]
 Description=${desc}
 After=${after}
+PartOf=dashboard.service
 
 [Service]
 User=root
@@ -185,6 +187,20 @@ WDEOF
 else
   echo "post-update: wardrive/ sources missing — skip map services" >&2
 fi
+
+# Ensure RNS shared-instance clients (nomadnet, rbrowser, bridge) restart with dashboard
+for _svc in nomadnet rbrowser noema_lxmf_bridge; do
+  _unit="/etc/systemd/system/${_svc}.service"
+  [ -f "$_unit" ] || continue
+  sed -i 's/^After=network\.target rnsd\.service$/After=network.target dashboard.service/' "$_unit" 2>/dev/null || true
+  if ! grep -q '^PartOf=dashboard\.service' "$_unit" 2>/dev/null; then
+    sed -i '/^After=/a PartOf=dashboard.service' "$_unit" 2>/dev/null || true
+  fi
+done
+if [ -f "$HOME_DIR/.nomadnetwork/config" ]; then
+  sed -i 's/^announce_interval = 360/announce_interval = 15/' "$HOME_DIR/.nomadnetwork/config" 2>/dev/null || true
+fi
+systemctl daemon-reload 2>/dev/null || true
 
 # Re-apply Alpine compatibility patch when running inside Noema RNS Phone only.
 if [ -f /root/noema-phone/patch-dashboard.py ]; then
