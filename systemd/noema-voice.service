@@ -1,6 +1,7 @@
 [Unit]
 Description=NOEMA Voice server (live rooms)
 After=network-online.target dashboard.service
+PartOf=dashboard.service
 Wants=network-online.target
 
 [Service]

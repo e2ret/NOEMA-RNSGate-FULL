@@ -1,6 +1,7 @@
 [Unit]
 Description=LXMF Propagation Node (lxmd)
 After=network-online.target dashboard.service
+PartOf=dashboard.service
 Wants=network-online.target
 
 [Service]

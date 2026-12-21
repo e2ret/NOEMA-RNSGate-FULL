@@ -664,7 +664,9 @@ install_service() {
     local WAIT_FOR_DASHBOARD=${6:-""}
 
     local EXECSTARTPRE=""
+    local PARTOF=""
     if [ "$WAIT_FOR_DASHBOARD" = "wait_dashboard" ]; then
+        PARTOF="PartOf=dashboard.service"
         # Actively poll dashboard's own API until it responds, instead of a
         # fixed sleep. systemd's After=dashboard.service only guarantees the
         # PROCESS was started — not that it finished RNS.Reticulum() init
@@ -679,6 +681,7 @@ install_service() {
 [Unit]
 Description=${DESC}
 After=${AFTER}
+${PARTOF}
 
 [Service]
 User=${CURRENT_USER}
@@ -831,6 +834,7 @@ fi
 if [ -f "$NOMADNET_CONFIG" ]; then
     sed -i "s/^enable_node = no/enable_node = yes/" "$NOMADNET_CONFIG"
     sed -i "s|^node_name = None|node_name = ${NN_NODE_NAME_ESCAPED}|" "$NOMADNET_CONFIG"
+    sed -i "s/^announce_interval = 360/announce_interval = 15/" "$NOMADNET_CONFIG"
     echo "      Nomadnet node enabled in config."
 fi
 
@@ -876,6 +880,7 @@ if [ -x "$INSTALL_DIR/.venv/bin/noema-voice-server" ]; then
 [Unit]
 Description=NOEMA Voice server (live rooms)
 After=network-online.target dashboard.service
+PartOf=dashboard.service
 Wants=network-online.target
 
 [Service]
@@ -999,6 +1004,7 @@ cat > /etc/systemd/system/rbrowser.service << SVCEOF
 [Unit]
 Description=rBrowser Nomadnet Browser
 After=network.target dashboard.service
+PartOf=dashboard.service
 Wants=dashboard.service
 
 [Service]

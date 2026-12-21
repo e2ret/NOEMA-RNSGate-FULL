@@ -1,6 +1,7 @@
 [Unit]
 Description=NOEMA Radio (radio-lxst station over LXST)
 After=network-online.target dashboard.service
+PartOf=dashboard.service
 Wants=network-online.target
 
 [Service]
