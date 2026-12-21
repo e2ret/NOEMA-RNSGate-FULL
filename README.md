@@ -18,7 +18,7 @@ FULL is a sibling to [NOEMA RNSGate Lite](https://github.com/e2ret/NOEMA-RNSGate
 >
 > RNS is rolling out cryptographic **stamps** against spam. This affects every gateway.
 >
-> | Stage | Version | What happens |<img width="2539" height="1106" alt="rns" src="https://github.com/user-attachments/assets/34ab9f25-8331-4c33-93e0-d2a4fb1531a0" />
+> | Stage | Version | What happens |
 
 > |-------|---------|--------------|
 > | 1 | **1.6.0** | Stamps mostly off by default; checked but **not enforced** |
