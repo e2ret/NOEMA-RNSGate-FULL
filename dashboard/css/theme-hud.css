@@ -32,7 +32,7 @@
   font-weight:700;
   letter-spacing:.04em;
   text-transform:uppercase;
-  padding:7px 9px;
+  padding:5px 9px;
   text-align:left;
   cursor:pointer;
   overflow:hidden;
@@ -101,7 +101,7 @@
 #svc-compact.uac-svc-grid{
   display:grid !important;
   grid-template-columns:1fr !important;
-  gap:7px !important;
+  gap:5px !important;
 }
 
 /* Architecture diagram + addresses stacked cleanly in right column */
@@ -172,9 +172,10 @@
 }
 
 /* Network Summary 2x2 grid in Services panel */
+#home-panel-svc{ overflow:hidden !important; }
 .home-net-summary{
-  margin-top:12px;
-  padding-top:10px;
+  margin-top:8px;
+  padding-top:8px;
   border-top:1px solid rgba(56, 189, 248, 0.22);
 }
 .home-net-hdr{
@@ -184,19 +185,19 @@
   letter-spacing:.08em;
   text-transform:uppercase;
   color:var(--mu);
-  margin-bottom:8px;
+  margin-bottom:5px;
 }
 .home-net-grid{
   display:grid;
   grid-template-columns:repeat(2, minmax(0, 1fr));
-  gap:6px;
+  gap:5px;
 }
 .home-net-cell{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  padding:8px 10px;
+  padding:6px 10px;
   background:rgba(15, 34, 68, 0.45);
   border:1px solid rgba(56, 189, 248, 0.24);
   border-radius:var(--radius);
