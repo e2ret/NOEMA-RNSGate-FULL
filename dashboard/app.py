@@ -1505,16 +1505,31 @@ threading.Thread(target=_nt_register, daemon=True).start()
 @app.route("/api/diag/interfaces")
 def api_diag_interfaces():
     """Problems of the Reticulum interfaces in plain words (view only)."""
-    if _ifdiag is None:
-        return jsonify({"issues": []})
+    issues = []
+    if _ifdiag is not None:
+        try:
+            stats = _RNS_global.Reticulum.get_instance().get_interface_stats()
+        except Exception:
+            stats = {}
+        try:
+            issues = list(_ifdiag.issues(stats) or [])
+        except Exception:
+            pass
     try:
-        stats = _RNS_global.Reticulum.get_instance().get_interface_stats()
+        inst = _RNS_global.Reticulum.get_instance()
+        if inst is not None and getattr(inst, "is_connected_to_shared_instance", False):
+            issues.append({"kind": "rns_conflict", "iface": "dashboard", "level": "error", "count": 1, "detail": "other"})
     except Exception:
-        stats = {}
+        pass
+    if _cpu_percent >= 90:
+        issues.append({"kind": "high_cpu", "iface": "CPU", "level": "error", "count": int(_cpu_percent), "detail": "other"})
     try:
-        return jsonify({"issues": _ifdiag.issues(stats)})
-    except Exception as e:
-        return jsonify({"issues": [], "error": str(e)})
+        lxmd_msgs = int(_lxmd_stats_cache.get("data", {}).get("messages", 0) or 0)
+        if lxmd_msgs > 20000:
+            issues.append({"kind": "lxmd_bloat", "iface": "lxmd", "level": "warn", "count": lxmd_msgs, "detail": "other"})
+    except Exception:
+        pass
+    return jsonify({"issues": issues})
 
 def _nomadnet_node_name(cfgdir):
     """Name the Nomadnet node announces: [node] node_name of its config, else '<display name>'s Node' like Nomadnet itself."""
@@ -5689,6 +5704,23 @@ def run_command():
         "free_mem":        "LC_ALL=C free -h",
         "disk":            "df -h /",
         "uptime":          "uptime",
+        "health_check":    (
+            "echo '=== SERVICES ==='; "
+            "systemctl is-active dashboard nomadnet rbrowser noema_lxmf_bridge lxmd i2pd 2>/dev/null | "
+            "paste <(printf 'dashboard\\nnomadnet\\nrbrowser\\nnoema_lxmf_bridge\\nlxmd\\ni2pd\\n') -; "
+            "echo ''; echo '=== TOP CPU ==='; "
+            "ps -eo pid,%cpu,%mem,comm --sort=-%cpu | head -n 8; "
+            "echo ''; echo '=== RNS / SYSTEMD CHECK ==='; "
+            "RB_PID=$(pgrep -f rBrowser.py | head -n1); "
+            "if [ -n \"$RB_PID\" ] && ss -tpn 2>/dev/null | grep -q \"pid=$RB_PID,\" && ss -tpn 2>/dev/null | grep \"pid=$RB_PID,\" | grep -qE ':(4242|5201|49553)\\b'; then "
+            "echo '[WARN] rBrowser has direct TCP RNS connections (should use shared instance only)!'; "
+            "else echo '[OK] rBrowser uses shared RNS instance'; fi; "
+            "for u in nomadnet rbrowser noema_lxmf_bridge; do "
+            "if [ -f /etc/systemd/system/${u}.service ] && ! grep -q '^PartOf=dashboard.service' /etc/systemd/system/${u}.service; then "
+            "echo \"[WARN] ${u}.service missing PartOf=dashboard.service\"; fi; done; "
+            "echo \"lxmd messagestore files: $(ls -U /root/.lxmd/storage/lxmf/messagestore 2>/dev/null | wc -l)\"; "
+            "echo ''; echo '=== DISK & LOAD ==='; uptime; df -h / | tail -n 1"
+        ),
         "rns_update":      f"{_RNS_BIN}/pip install --upgrade rns && echo OK",
         "noema_update":    (
             f'cd {_HOME}/NOEMA-RNSGate-FULL && git -c safe.directory="{_HOME}/NOEMA-RNSGate-FULL" fetch origin 2>&1 && '
