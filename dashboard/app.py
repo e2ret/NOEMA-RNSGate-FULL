@@ -5706,8 +5706,8 @@ def run_command():
         "uptime":          "uptime",
         "health_check":    (
             "echo '=== SERVICES ==='; "
-            "systemctl is-active dashboard nomadnet rbrowser noema_lxmf_bridge lxmd i2pd 2>/dev/null | "
-            "paste <(printf 'dashboard\\nnomadnet\\nrbrowser\\nnoema_lxmf_bridge\\nlxmd\\ni2pd\\n') -; "
+            "for s in dashboard nomadnet rbrowser noema_lxmf_bridge lxmd i2pd; do "
+            "printf '%-18s %s\\n' \"$s\" \"$(systemctl is-active \"$s\" 2>/dev/null || true)\"; done; "
             "echo ''; echo '=== TOP CPU ==='; "
             "ps -eo pid,%cpu,%mem,comm --sort=-%cpu | head -n 8; "
             "echo ''; echo '=== RNS / SYSTEMD CHECK ==='; "
