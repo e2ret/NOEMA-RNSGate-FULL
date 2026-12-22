@@ -201,20 +201,39 @@ function diagShort(n){        // "TCPInterface[norilsk/host:4242]" -> "norilsk (
   const m = /^[A-Za-z]+\[([^\]]*)\]$/.exec(n || ""); if(!m) return n || "";
   const p = m[1].split("/"); return p.length > 1 ? p[0] + " (" + p.slice(1).join("/") + ")" : p[0];
 }
+function _diagItemKey(i){ return (i.kind||"") + ":" + (i.iface||"") + ":" + (i.count??""); }
+function _diagDismissedSet(){
+  try{ return new Set(JSON.parse(localStorage.getItem("noema_diag_dismissed") || "[]")); }catch(e){ return new Set(); }
+}
+function _diagActive(){
+  const dis = _diagDismissedSet();
+  return (_diag || []).filter(i => !dis.has(_diagItemKey(i)));
+}
+function diagDismiss(key, ev){
+  if(ev) ev.stopPropagation();
+  const dis = _diagDismissedSet();
+  if(key === "*"){ _diagActive().forEach(i => dis.add(_diagItemKey(i))); }
+  else if(key){ dis.add(key); }
+  try{ localStorage.setItem("noema_diag_dismissed", JSON.stringify([...dis].slice(-60))); }catch(e){}
+  diagRender();
+  if(typeof _updateTopTicker === "function") _updateTopTicker();
+}
 function diagRender(){
   const btn = document.getElementById("diag-btn"), panel = document.getElementById("diag-panel"); if(!btn || !panel) return;
-  btn.style.display = _diag.length ? "" : "none"; document.getElementById("diag-n").textContent = _diag.length;
-  btn.classList.toggle("err", _diag.some(i => i.level === "error"));
-  btn.classList.toggle("blink", _diag.length > 0 && _diagSig() !== _diagSeen());
-  panel.innerHTML = '<div class="dg-t">' + esc(t("diag_title")) + '</div>' + (_diag.length ? _diag.map(i => {
+  const active = _diagActive();
+  btn.style.display = active.length ? "" : "none"; document.getElementById("diag-n").textContent = active.length;
+  btn.classList.toggle("err", active.some(i => i.level === "error"));
+  btn.classList.toggle("blink", active.length > 0 && _diagSig() !== _diagSeen());
+  panel.innerHTML = '<div class="dg-t">' + esc(t("diag_title")) + '</div>' + (active.length ? active.map(i => {
     const why = t("diag_why_" + (i.detail || "other")) || "";
     const net = /^(TCP|Backbone|I2P)/i.test(i.iface || "");               // a network hub has no cable: other advice
     const key = i.kind === "down" && net ? "down_net" : i.kind;
     const head = t("diag_" + key).replace("{name}", diagShort(i.iface)).replace("{n}", i.count).replace("{why}", why);
-    return '<div class="dg-i' + (i.level === "error" ? " err" : "") + '"><div class="dg-h">' + esc(head) + '</div><div class="dg-a">' + esc(t("diag_" + key + "_a")) + '</div></div>';
+    const dk = _diagItemKey(i).replace(/'/g, "\\'");
+    return '<div class="dg-i' + (i.level === "error" ? " err" : "") + '" style="position:relative;padding-right:24px"><button type="button" onclick="diagDismiss(\'' + dk + '\',event)" title="Dismiss" style="position:absolute;top:4px;right:6px;background:none;border:0;color:var(--mu);cursor:pointer;font-size:14px;line-height:1;padding:2px">×</button><div class="dg-h">' + esc(head) + '</div><div class="dg-a">' + esc(t("diag_" + key + "_a")) + '</div></div>';
   }).join("") : '<div class="dg-a">' + esc(t("diag_ok")) + '</div>');
 }
-function _diagSig(){ return _diag.map(i => i.kind + ":" + i.iface).sort().join("|"); }
+function _diagSig(){ return _diagActive().map(i => i.kind + ":" + i.iface).sort().join("|"); }
 function _diagSeen(){ try{ return localStorage.getItem("noema_diag_seen") || ""; }catch(e){ return ""; } }
 function diagToggle(){
   const p = document.getElementById("diag-panel"), b = document.getElementById("diag-btn");

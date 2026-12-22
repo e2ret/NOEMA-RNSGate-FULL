@@ -58,7 +58,7 @@ function _updateTopTicker(){
   const box = document.getElementById("pg-ticker");
   const trk = document.getElementById("pg-ticker-track");
   if(!box || !trk) return;
-  const issues = (typeof _diag !== "undefined" && Array.isArray(_diag)) ? _diag : [];
+  const issues = (typeof _diagActive === "function") ? _diagActive() : ((typeof _diag !== "undefined" && Array.isArray(_diag)) ? _diag : []);
   let cls = "";
   let msg = "";
   if(issues.length){
