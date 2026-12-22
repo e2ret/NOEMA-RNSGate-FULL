@@ -768,7 +768,8 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
 .pg-title{font-family:var(--fn);font-size:15px;font-weight:600;letter-spacing:-.011em;color:var(--tx);text-transform:none}
 .pg-right{display:flex;align-items:center;gap:8px}
 .pg-ticker{position:relative;flex:1;min-width:0;height:24px;display:flex;align-items:center;overflow:hidden;margin:0 12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
-.pg-ticker-track{display:inline-block;white-space:nowrap;font-family:var(--mono);font-size:11.5px;color:var(--mu);letter-spacing:.03em;padding-left:100%;animation:noema-ticker 28s linear infinite;will-change:transform}
+.pg-ticker-track{display:inline-flex;width:max-content;white-space:nowrap;font-family:var(--mono);font-size:11.5px;color:var(--mu);letter-spacing:.03em;animation:noema-ticker 24s linear infinite;will-change:transform}
+.pg-ticker-seg{display:inline-block;padding-right:56px}
 .pg-ticker:hover .pg-ticker-track{animation-play-state:paused}
 .pg-ticker.warn .pg-ticker-track{color:var(--am);font-weight:600}
 .pg-ticker.err .pg-ticker-track{color:var(--rd);font-weight:600}
@@ -776,9 +777,9 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
 .pg-ticker-x{display:none;position:absolute;right:2px;top:50%;transform:translateY(-50%);background:rgba(7,11,22,.85);border:1px solid var(--bd);border-radius:6px;color:var(--mu);font-size:13px;line-height:1;padding:1px 5px;cursor:pointer;z-index:2}
 .pg-ticker-x:hover{color:var(--tx);border-color:var(--bd-hi)}
 .pg-ticker.warn .pg-ticker-x,.pg-ticker.err .pg-ticker-x{display:inline-flex;align-items:center;justify-content:center}
-@keyframes noema-ticker{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+@keyframes noema-ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 @media(max-width:900px){.pg-ticker{display:none}}
-@media(prefers-reduced-motion:reduce){.pg-ticker-track{animation:none;padding-left:0;overflow:hidden;text-overflow:ellipsis}}
+@media(prefers-reduced-motion:reduce){.pg-ticker-track{animation:none;width:100%;overflow:hidden}.pg-ticker-seg[aria-hidden="true"]{display:none}}
 .shell .metrics{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 @media(max-width:900px){
   .shell{grid-template-columns:minmax(0,1fr)}

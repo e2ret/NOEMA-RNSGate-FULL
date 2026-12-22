@@ -84,7 +84,12 @@ function _updateTopTicker(){
       ` · LXMF ${sent}/${recv}`;
   }
   box.className = "pg-ticker" + (cls ? " " + cls : "");
-  if(trk.textContent !== msg) trk.textContent = msg;
+  const segs = trk.querySelectorAll(".pg-ticker-seg");
+  if(segs.length >= 2){
+    if(segs[0].textContent !== msg){ segs[0].textContent = msg; segs[1].textContent = msg; }
+  } else if(trk.textContent !== msg){
+    trk.textContent = msg;
+  }
 }
 setInterval(_updateTopTicker, 4000);
 setTimeout(_updateTopTicker, 1500);

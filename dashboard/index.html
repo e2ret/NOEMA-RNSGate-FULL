@@ -56,7 +56,7 @@
     <button class="sb-burger" onclick="toggleSidebar()" aria-label="Menu">&#9776;</button>
     <div class="pg-title" id="page-title">Services</div>
   </div>
-  <div class="pg-ticker" id="pg-ticker" onclick="if(typeof diagToggle==='function'&&typeof _diagActive==='function'&&_diagActive().length)diagToggle()"><div class="pg-ticker-track" id="pg-ticker-track">NOEMA RNSGate · monitoring...</div><button type="button" class="pg-ticker-x" id="pg-ticker-x" onclick="if(typeof diagDismiss==='function')diagDismiss('*',event)" title="Dismiss">×</button></div>
+  <div class="pg-ticker" id="pg-ticker" onclick="if(typeof diagToggle==='function'&&typeof _diagActive==='function'&&_diagActive().length)diagToggle()"><div class="pg-ticker-track" id="pg-ticker-track"><span class="pg-ticker-seg">NOEMA RNSGate · monitoring...</span><span class="pg-ticker-seg" aria-hidden="true">NOEMA RNSGate · monitoring...</span></div><button type="button" class="pg-ticker-x" id="pg-ticker-x" onclick="if(typeof diagDismiss==='function')diagDismiss('*',event)" title="Dismiss">×</button></div>
   <div class="pg-right"><div class="pill sb-ip" style="display:inline-flex"><div class="dot" id="dot"></div><span class="skel" id="ip-lbl">—</span></div><button class="theme-toggle" onclick="toggleLang()" id="lang-toggle" title="Switch language" aria-label="Switch language" style="font-family:var(--fn);font-size:11px;font-weight:700;width:auto;padding:0 8px">EN</button></div>
 </header>
 <div id="diag-panel" style="display:none;position:fixed;top:54px;left:12px;width:min(440px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;z-index:99998;background:var(--bg);border:1px solid var(--bd-hi);border-radius:12px;box-shadow:var(--shadow-lg);padding:12px 14px"></div>
