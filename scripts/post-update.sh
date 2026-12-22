@@ -62,6 +62,10 @@ LXMD_DIR="$HOME_DIR/.lxmd"
 mkdir -p "$LXMD_DIR"
 if [ ! -f "$LXMD_DIR/config" ] && [ -f "$ROOT/config/lxmd.conf" ]; then
   cp "$ROOT/config/lxmd.conf" "$LXMD_DIR/config"
+elif [ -f "$LXMD_DIR/config" ]; then
+  sed -i 's/^autopeer_maxdepth = 2$/autopeer_maxdepth = 1/' "$LXMD_DIR/config" 2>/dev/null || true
+  sed -i 's/^message_storage_limit = 500$/message_storage_limit = 50/' "$LXMD_DIR/config" 2>/dev/null || true
+  sed -i 's/^max_peers = 5$/max_peers = 2/' "$LXMD_DIR/config" 2>/dev/null || true
 fi
 if [ -x "$ROOT/.venv/bin/lxmd" ] && [ -f "$ROOT/systemd/lxmd.service" ]; then
   sed -e "s|/root/NOEMA-RNSGate-FULL|$ROOT|g" \
