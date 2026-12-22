@@ -894,9 +894,54 @@ def _svc_ctl(name, action):
     return "", 0
 
 
+_svc_batch_cache = {"ts": 0.0, "data": {}}
+_svc_batch_lock = threading.Lock()
+
+
+def _svc_status_batch(force=False):
+    """Fetch (status, enabled) for all SERVICES in one systemctl call (2s cache)."""
+    import time as _t
+    now = _t.time()
+    with _svc_batch_lock:
+        if not force and _svc_batch_cache["data"] and (now - _svc_batch_cache["ts"]) < 2.0:
+            return dict(_svc_batch_cache["data"])
+    units = " ".join(f"{s}.service" for s in SERVICES)
+    out, _ = sh(f"systemctl show {units} --property=Id,ActiveState,UnitFileState 2>/dev/null")
+    parsed = {}
+    cur = {}
+    for line in out.splitlines() + [""]:
+        line = line.strip()
+        if not line:
+            uid = cur.get("Id", "")
+            if uid.endswith(".service"):
+                uid = uid[:-8]
+            if uid:
+                st = cur.get("ActiveState", "inactive")
+                if st not in ("active", "inactive", "failed", "activating", "deactivating"):
+                    st = "inactive"
+                en = cur.get("UnitFileState") or "n/a"
+                parsed[uid] = (st, en)
+            cur = {}
+        elif "=" in line:
+            k, v = line.split("=", 1)
+            cur[k] = v.strip()
+    if parsed:
+        with _svc_batch_lock:
+            _svc_batch_cache["ts"] = _t.time()
+            _svc_batch_cache["data"] = dict(parsed)
+    return parsed
+
+
 @app.route("/api/services")
 def svc_list():
-    ps_out = None if _HAS_SYSTEMCTL else sh("ps")[0]
+    if _HAS_SYSTEMCTL:
+        batch = _svc_status_batch()
+        rows = []
+        for s in SERVICES:
+            st, en = batch.get(s) or _svc_status_pair(s)
+            rows.append({"name": s, "status": st, "enabled": en})
+        return jsonify(rows)
+    ps_out = sh("ps")[0]
     rows = []
     for s in SERVICES:
         st, en = _svc_status_pair(s, ps_out)
@@ -975,6 +1020,8 @@ def svc_action(name, action):
             extra["nomadnet_node_disabled"] = True
     _svc_ctl(name, action)
     import time; time.sleep(1)
+    with _svc_batch_lock:
+        _svc_batch_cache["ts"] = 0.0
     st, en = _svc_status_pair(name)
     res = {"status": st, "enabled": en}
     res.update(extra)
@@ -2576,13 +2623,63 @@ def rnode_rf_stats():
     except Exception as e:
         return jsonify({"error": str(e), "interfaces": []})
 
+_SYS_VERSIONS = None
+
+
+def _get_sys_versions():
+    global _SYS_VERSIONS
+    if _SYS_VERSIONS is not None:
+        return _SYS_VERSIONS
+    import platform as _plat
+    rns_v = getattr(_RNS_global, "__version__", None)
+    if not rns_v:
+        rns_v, _ = sh(f"{_RNS_BIN}/python3 -c 'import RNS; print(RNS.__version__)' 2>/dev/null")
+    _SYS_VERSIONS = (rns_v or "—", _plat.python_version() or "—")
+    return _SYS_VERSIONS
+
+
 @app.route("/api/system")
 def system():
     cpu = str(_cpu_percent)
-    mem,_  = sh("LC_ALL=C free -m | awk '/^Mem:/{print $2,$3}'")
-    disk,_ = sh("df -m / | awk 'NR==2{print $2,$3}'")
-    temp,_ = sh("cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo 0")
-    up,_   = sh("cat /proc/uptime")
+    rt, ru = 1, 0
+    try:
+        meminfo = {}
+        with open("/proc/meminfo") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) >= 2:
+                    meminfo[parts[0].rstrip(":")] = int(parts[1])
+        mt = meminfo.get("MemTotal", 0)
+        ma = meminfo.get("MemAvailable", meminfo.get("MemFree", 0))
+        if mt > 0:
+            rt = max(1, mt // 1024)
+            ru = max(0, (mt - ma) // 1024)
+    except Exception:
+        mem, _ = sh("LC_ALL=C free -m | awk '/^Mem:/{print $2,$3}'")
+        try: rt, ru = map(int, mem.split())
+        except Exception: rt, ru = 1, 0
+    dt, du = 1, 0
+    try:
+        st_vfs = os.statvfs("/")
+        dt = max(1, (st_vfs.f_blocks * st_vfs.f_frsize) // 1048576)
+        du = max(0, ((st_vfs.f_blocks - st_vfs.f_bfree) * st_vfs.f_frsize) // 1048576)
+    except Exception:
+        disk, _ = sh("df -m / | awk 'NR==2{print $2,$3}'")
+        try: dt, du = map(int, disk.split())
+        except Exception: dt, du = 1, 0
+    temp_val = 0
+    try:
+        with open("/sys/class/thermal/thermal_zone0/temp") as f:
+            temp_val = round(int(f.read().strip()) / 1000)
+    except Exception:
+        pass
+    uptime = "—"
+    try:
+        with open("/proc/uptime") as f:
+            s = int(float(f.read().split()[0]))
+        uptime = f"{s//86400}д {(s%86400)//3600}ч {(s%3600)//60}м"
+    except Exception:
+        pass
     ip = ""
     try:
         import socket as _sk
@@ -2593,21 +2690,12 @@ def system():
     except Exception:
         if _HAS_SYSTEMCTL:
             ip, _ = sh("hostname -I | awk '{print $1}'")
-    try: rt,ru = map(int, mem.split())
-    except: rt,ru = 1,0
-    try: dt,du = map(int, disk.split())
-    except: dt,du = 1,0
-    try:
-        s = int(float(up.split()[0]))
-        uptime = f"{s//86400}д {(s%86400)//3600}ч {(s%3600)//60}м"
-    except: uptime = "—"
-    ver,_ = sh(f"{_RNS_BIN}/python3 -c 'import RNS; print(RNS.__version__)' 2>/dev/null")
-    pyver,_ = sh(f"{_RNS_BIN}/python3 --version 2>&1")
+    ver, pyver = _get_sys_versions()
     return jsonify({
-        "rns_version": ver or "—",
-        "py_version": pyver.replace("Python ","") or "—",
+        "rns_version": ver,
+        "py_version": pyver,
         "cpu": int(cpu) if cpu else 0,
-        "temp": round(int(temp)/1000) if temp else 0,
+        "temp": temp_val,
         "ram_used": ru, "ram_total": rt,
         "disk_used": du, "disk_total": dt,
         "uptime": uptime, "ip": ip
