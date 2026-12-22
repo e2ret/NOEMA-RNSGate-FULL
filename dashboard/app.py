@@ -2764,8 +2764,12 @@ def rnprobe():
     except Exception as e:
         return jsonify({"output": str(e), "rc": 1})
 
-def _lxmd_stats():
-    """Return message count, storage bytes, and synced peers count from ~/.lxmd/storage."""
+_lxmd_stats_cache = {"ts": 0.0, "data": {"messages": 0, "bytes": 0, "peers": 0}, "refreshing": False}
+_lxmd_stats_lock = threading.Lock()
+
+
+def _lxmd_stats_compute():
+    """Compute message count, storage bytes, and synced peers count from ~/.lxmd/storage."""
     msgs = 0
     total_bytes = 0
     peers = 0
@@ -2775,13 +2779,18 @@ def _lxmd_stats():
             os.path.join(_HOME, ".lxmd", "storage", "messagestore"),
         ):
             if os.path.isdir(msg_dir):
-                for entry in os.scandir(msg_dir):
-                    if entry.is_file():
-                        msgs += 1
+                names = os.listdir(msg_dir)
+                msgs = len(names)
+                if msgs <= 2000:
+                    for name in names:
                         try:
-                            total_bytes += entry.stat().st_size
+                            total_bytes += os.path.getsize(os.path.join(msg_dir, name))
                         except Exception:
                             pass
+                else:
+                    du_out, du_rc = sh(f"du -sk '{msg_dir}' 2>/dev/null | awk '{{print $1}}'")
+                    if du_rc == 0 and du_out.strip().isdigit():
+                        total_bytes = int(du_out.strip()) * 1024
                 break
         for peers_file in (
             os.path.join(_HOME, ".lxmd", "storage", "lxmf", "peers"),
@@ -2799,6 +2808,29 @@ def _lxmd_stats():
     except Exception:
         pass
     return {"messages": msgs, "bytes": total_bytes, "peers": peers}
+
+
+def _lxmd_stats():
+    """Return cached lxmd stats immediately and refresh in background at most every 60s."""
+    import time as _t
+    now = _t.time()
+    with _lxmd_stats_lock:
+        snap = dict(_lxmd_stats_cache["data"])
+        need_refresh = (now - _lxmd_stats_cache["ts"]) >= 60.0 and not _lxmd_stats_cache["refreshing"]
+        if need_refresh:
+            _lxmd_stats_cache["refreshing"] = True
+    if need_refresh:
+        def _bg():
+            try:
+                res = _lxmd_stats_compute()
+                with _lxmd_stats_lock:
+                    _lxmd_stats_cache["data"] = res
+                    _lxmd_stats_cache["ts"] = _t.time()
+            finally:
+                with _lxmd_stats_lock:
+                    _lxmd_stats_cache["refreshing"] = False
+        threading.Thread(target=_bg, daemon=True).start()
+    return snap
 
 
 @app.route("/api/lxmd/stats")

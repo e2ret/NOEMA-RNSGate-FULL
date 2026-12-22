@@ -51,7 +51,7 @@ function nav(id,el){
   if(id==="system") nmSettingsOpen();
   if(id==="i2p") loadI2pStatus();
   if(id==="voice"){ loadVoicePanel(); loadRadioPanel(); }
-  if(id==="system"){ loadSystem(); loadSystemFiles(); loadTgSettings(); loadCronRnsd(); loadCronWatchdog(); loadAccessSettings(); loadChatAccessSettings(); loadRoomSettings(); _loadChatDisplayName(); _loadChatPropagationNode(); _initSysPanel(); const pm=document.getElementById("polling-mode"); if(pm) pm.value = localStorage.getItem("noema_polling_mode") || "fast"; }
+  if(id==="system"){ loadSystem(); loadSystemFiles(); loadTgSettings(); loadCronRnsd(); loadCronWatchdog(); loadAccessSettings(); loadChatAccessSettings(); loadRoomSettings(); _loadChatDisplayName(); _loadChatPropagationNode(); _initSysPanel(); const pm=document.getElementById("polling-mode"); if(pm){ pm.value = localStorage.getItem("noema_polling_mode") || "fast"; if(typeof _noemaEnhanceSelect==="function") _noemaEnhanceSelect(pm); } }
 }
 
 function toast(msg,ok=true){
@@ -5370,34 +5370,31 @@ function _fmtBytes(b){
 }
 
 async function loadAddressesPanel(){
-  try{
-    const d = await fetch(API+"/api/addresses").then(r=>r.json());
-    if(d.lxmf_bridge) apSet("ap-lxmf-bridge", d.lxmf_bridge);
-    if(d.lxmd_propagation) apSet("ap-lxmd-prop", d.lxmd_propagation);
-    if(d.lxmd_stats) apSet("ap-lxmd-stats", `msgs: ${d.lxmd_stats.messages||0} (${_fmtBytes(d.lxmd_stats.bytes||0)}) · peers: ${d.lxmd_stats.peers||0}`);
-    if(d.voice_room) apSet("ap-voice-room", d.voice_room);
-    if(d.voice_dialin) apSet("ap-voice-dialin", d.voice_dialin);
-  }catch(e){}
-  try{
-    const d = await fetch(API+"/api/nomadnet/status").then(r=>r.json());
-    if(d.page_addr){
-      apSet("ap-nn-node", d.page_addr+":/page/index.mu");
-      apSet("ap-nn-chat", d.page_addr+":/page/nomadnet.mu");
-    }
-  }catch(e){}
-  try{
-    const d = await fetch(API+"/api/i2p/status").then(r=>r.json());
-    if(d.b32||d.b32_address) apSet("ap-i2p", d.b32||d.b32_address);
-  }catch(e){}
-  try{
-    const d = await fetch(API+"/api/chat/address").then(r=>r.json());
-    if(d.address) apSet("ap-chat-addr", d.address);
-  }catch(e){}
-  try{
-    const d = await fetch(API+"/api/voice/status").then(r=>r.json());
-    if(d.room_destination||d.address) apSet("ap-voice-room", d.room_destination||d.address);
-    if(d.dialin) apSet("ap-voice-dialin", d.dialin);
-  }catch(e){}
+  await Promise.allSettled([
+    fetch(API+"/api/addresses").then(r=>r.json()).then(d=>{
+      if(d.lxmf_bridge) apSet("ap-lxmf-bridge", d.lxmf_bridge);
+      if(d.lxmd_propagation) apSet("ap-lxmd-prop", d.lxmd_propagation);
+      if(d.lxmd_stats) apSet("ap-lxmd-stats", `msgs: ${d.lxmd_stats.messages||0} (${_fmtBytes(d.lxmd_stats.bytes||0)}) · peers: ${d.lxmd_stats.peers||0}`);
+      if(d.voice_room) apSet("ap-voice-room", d.voice_room);
+      if(d.voice_dialin) apSet("ap-voice-dialin", d.voice_dialin);
+    }),
+    fetch(API+"/api/nomadnet/status").then(r=>r.json()).then(d=>{
+      if(d.page_addr){
+        apSet("ap-nn-node", d.page_addr+":/page/index.mu");
+        apSet("ap-nn-chat", d.page_addr+":/page/nomadnet.mu");
+      }
+    }),
+    fetch(API+"/api/i2p/status").then(r=>r.json()).then(d=>{
+      if(d.b32||d.b32_address) apSet("ap-i2p", d.b32||d.b32_address);
+    }),
+    fetch(API+"/api/chat/address").then(r=>r.json()).then(d=>{
+      if(d.address) apSet("ap-chat-addr", d.address);
+    }),
+    fetch(API+"/api/voice/status").then(r=>r.json()).then(d=>{
+      if(d.room_destination||d.address) apSet("ap-voice-room", d.room_destination||d.address);
+      if(d.dialin) apSet("ap-voice-dialin", d.dialin);
+    })
+  ]);
   // Re-render service cards so voice hashes appear even if rows were built before AP was filled
   try{ if(typeof loadServices==="function") loadServices(); }catch(e){}
 }
