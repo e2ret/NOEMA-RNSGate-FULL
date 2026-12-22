@@ -86,7 +86,7 @@ function _updateTopTicker(){
   box.className = "pg-ticker" + (cls ? " " + cls : "");
   const segs = trk.querySelectorAll(".pg-ticker-seg");
   if(segs.length >= 2){
-    if(segs[0].textContent !== msg){ segs[0].textContent = msg; segs[1].textContent = msg; }
+    segs.forEach(s => { if(s.textContent !== msg) s.textContent = msg; });
   } else if(trk.textContent !== msg){
     trk.textContent = msg;
   }
