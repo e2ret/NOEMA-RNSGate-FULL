@@ -311,49 +311,68 @@ function _noemaEnhanceSelect(sel){
   btn.innerHTML = `<span class="dd-lbl" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><svg class="dd-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   sel.parentNode.insertBefore(btn, sel.nextSibling);
   sel._noemaBtn = btn;
+  btn._noemaSel = sel;
   sel.addEventListener("change", syncLabel);
   if(typeof MutationObserver !== "undefined"){
     new MutationObserver(syncLabel).observe(sel, {childList:true, subtree:true, attributes:true, attributeFilter:["value"]});
   }
   syncLabel();
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if(_noemaDdActive && _noemaDdActive.btn === btn){ _noemaCloseDd(); return; }
-    _noemaCloseDd();
-    const rect = btn.getBoundingClientRect();
-    const menu = document.createElement("div");
-    menu.className = "noema-dd-menu";
-    menu.style.minWidth = Math.max(rect.width, 140) + "px";
-    menu.style.maxWidth = "calc(100vw - 16px)";
-    menu.style.left = Math.min(rect.left, window.innerWidth - Math.max(rect.width, 140) - 8) + "px";
-    Array.from(sel.options).forEach((opt) => {
-      const item = document.createElement("button");
-      item.type = "button";
-      const isSel = opt.value === sel.value;
-      if(isSel) item.className = "sel";
-      item.innerHTML = `<span>${esc(opt.textContent)}</span>${isSel?'<span>✓</span>':''}`;
-      item.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        sel.value = opt.value;
-        syncLabel();
-        _noemaCloseDd();
-        sel.dispatchEvent(new Event("change", {bubbles:true}));
-      });
-      menu.appendChild(item);
-    });
-    document.body.appendChild(menu);
-    const mh = menu.offsetHeight;
-    const spaceBelow = window.innerHeight - rect.bottom - 8;
-    if(spaceBelow < mh && rect.top > mh + 8){
-      menu.style.top = (rect.top - mh - 4) + "px";
-    } else {
-      menu.style.top = (rect.bottom + 4) + "px";
-    }
-    btn.classList.add("open");
-    _noemaDdActive = { btn, menu };
-  });
 }
-document.addEventListener("click", _noemaCloseDd);
+function _noemaToggleDd(btn){
+  const sel = btn._noemaSel || (btn.previousElementSibling && btn.previousElementSibling.tagName === "SELECT" ? btn.previousElementSibling : null);
+  if(!sel) return;
+  if(_noemaDdActive && _noemaDdActive.btn === btn){ _noemaCloseDd(); return; }
+  _noemaCloseDd();
+  const rect = btn.getBoundingClientRect();
+  const menu = document.createElement("div");
+  menu.className = "noema-dd-menu";
+  menu.style.minWidth = Math.max(rect.width, 140) + "px";
+  menu.style.maxWidth = "calc(100vw - 16px)";
+  menu.style.left = Math.min(rect.left, window.innerWidth - Math.max(rect.width, 140) - 8) + "px";
+  Array.from(sel.options).forEach((opt) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    const isSel = opt.value === sel.value;
+    if(isSel) item.className = "sel";
+    const sp = document.createElement("span");
+    sp.textContent = opt.textContent;
+    item.appendChild(sp);
+    if(isSel){
+      const ck = document.createElement("span");
+      ck.textContent = "✓";
+      item.appendChild(ck);
+    }
+    item.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      sel.value = opt.value;
+      const lbl = btn.querySelector(".dd-lbl");
+      if(lbl) lbl.textContent = opt.textContent;
+      _noemaCloseDd();
+      sel.dispatchEvent(new Event("change", {bubbles:true}));
+    });
+    menu.appendChild(item);
+  });
+  document.body.appendChild(menu);
+  const mh = menu.offsetHeight;
+  const spaceBelow = window.innerHeight - rect.bottom - 8;
+  if(spaceBelow < mh && rect.top > mh + 8){
+    menu.style.top = (rect.top - mh - 4) + "px";
+  } else {
+    menu.style.top = (rect.bottom + 4) + "px";
+  }
+  btn.classList.add("open");
+  _noemaDdActive = { btn, menu };
+}
+document.addEventListener("click", (e) => {
+  const ddBtn = e.target && e.target.closest ? e.target.closest(".noema-dd-btn") : null;
+  if(ddBtn){
+    e.stopPropagation();
+    _noemaToggleDd(ddBtn);
+    return;
+  }
+  if(_noemaDdActive && e.target && e.target.closest && e.target.closest(".noema-dd-menu")) return;
+  _noemaCloseDd();
+});
 document.addEventListener("keydown", (e) => { if(e.key === "Escape") _noemaCloseDd(); });
 function _noemaEnhanceAllSelects(root){
   const skip = new Set(["rns-main-transport","rns-main-share","rns-main-panic"]);
