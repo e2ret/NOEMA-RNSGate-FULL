@@ -18,6 +18,7 @@
 - **`lxmd` default limits (`config/lxmd.conf`, `scripts/post-update.sh`).** Lowered default `message_storage_limit` (`500` → `10` MB), `max_peers` (`5` → `1`), and `autopeer_maxdepth` (`2` → `1`) to prevent 300k-message propagation queue bloat and 100% CPU spikes on SBC gateways.
 - **`rBrowser` shared-instance startup guard (`rBrowser/rbrowser/web_browser.py`, `scripts/post-update.sh`).** Made `rBrowser` wait for `http://127.0.0.1:8081/api/version` before calling `RNS.Reticulum()` when NOEMA `dashboard` is present and refuse to run as a rogue standalone RNS instance (`is_connected_to_shared_instance == False`), and ensured legacy `rbrowser.service` units get `ExecStartPre` wait + `PartOf=dashboard.service` during `post-update.sh`.
 - **Gateway Health Check & automatic diag alerts (`dashboard/app.py`, `dashboard/index.html`, `dashboard/js/app.js`).** Added a **Health Check** button (`health_check`) in System → Quick Commands (checking services, top CPU, rogue `rBrowser` TCP sockets, `PartOf=dashboard.service`, `lxmd` queue count, and disk/load) plus automatic `#diag-btn` sidebar alerts for RNS ownership conflicts, sustained CPU ≥90%, and `lxmd` queue bloat (>20k msgs).
+- **Topbar status & alert ticker (`dashboard/index.html`, `dashboard/css/base.css`, `dashboard/js/app.js`).** Added a GPU-composited scrolling ticker in `.pagebar` visible across all tabs showing live telemetry when healthy and amber/red diagnostic alerts when issues are detected (pauses on hover, hidden on mobile).
 
 ## 1.2.5
 

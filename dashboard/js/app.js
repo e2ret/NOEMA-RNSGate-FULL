@@ -54,6 +54,41 @@ function nav(id,el){
   if(id==="system"){ loadSystem(); loadSystemFiles(); loadTgSettings(); loadCronRnsd(); loadCronWatchdog(); loadAccessSettings(); loadChatAccessSettings(); loadRoomSettings(); _loadChatDisplayName(); _loadChatPropagationNode(); _initSysPanel(); const pm=document.getElementById("polling-mode"); if(pm){ pm.value = localStorage.getItem("noema_polling_mode") || "fast"; if(typeof _noemaEnhanceSelect==="function") _noemaEnhanceSelect(pm); } }
 }
 
+function _updateTopTicker(){
+  const box = document.getElementById("pg-ticker");
+  const trk = document.getElementById("pg-ticker-track");
+  if(!box || !trk) return;
+  const issues = (typeof _diag !== "undefined" && Array.isArray(_diag)) ? _diag : [];
+  let cls = "";
+  let msg = "";
+  if(issues.length){
+    cls = issues.some(i => i.level === "error") ? "err" : "warn";
+    msg = issues.map(i => {
+      const k = (i.kind === "down" && /^(TCP|Backbone|I2P)/i.test(i.iface || "")) ? "down_net" : i.kind;
+      const tpl = t("diag_" + k) || (i.kind + " (" + (i.iface || "") + ")");
+      return "⚠ " + tpl.replace("{name}", i.iface || "").replace("{n}", i.count ?? "").replace("{why}", "");
+    }).join("   ·   ");
+  } else {
+    const cpu = document.getElementById("m-cpu")?.textContent || "—";
+    const ram = document.getElementById("m-ram")?.textContent || "—";
+    const temp = document.getElementById("m-temp")?.textContent || "—";
+    const nodes = document.getElementById("ns-nodes")?.textContent || "—";
+    const ifaces = document.getElementById("ns-ifaces")?.textContent || "—";
+    const sent = document.getElementById("m-lxmf-sent")?.textContent || "0";
+    const recv = document.getElementById("m-lxmf-recv")?.textContent || "0";
+    const ru = (localStorage.getItem("noema-lang") || "en") === "ru";
+    msg = (ru ? "СИСТЕМА В НОРМЕ" : "SYSTEM OK") +
+      ` · CPU ${cpu} · RAM ${ram} · ${temp}` +
+      ` · ${ru ? "Узлы" : "Nodes"} ${nodes}` +
+      ` · ${ru ? "Интерфейсы" : "Ifaces"} ${ifaces}` +
+      ` · LXMF ${sent}/${recv}`;
+  }
+  box.className = "pg-ticker" + (cls ? " " + cls : "");
+  if(trk.textContent !== msg) trk.textContent = msg;
+}
+setInterval(_updateTopTicker, 4000);
+setTimeout(_updateTopTicker, 1500);
+
 function toast(msg,ok=true){
   const t=document.getElementById("toast");
   t.textContent=msg;
