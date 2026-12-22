@@ -72,16 +72,21 @@ function _updateTopTicker(){
     const cpu = document.getElementById("m-cpu")?.textContent || "—";
     const ram = document.getElementById("m-ram")?.textContent || "—";
     const temp = document.getElementById("m-temp")?.textContent || "—";
-    const nodes = document.getElementById("ns-nodes")?.textContent || "—";
-    const ifaces = document.getElementById("ns-ifaces")?.textContent || "—";
+    const nodes = document.getElementById("hn-nodes")?.textContent || "—";
+    const ifaces = document.getElementById("hn-ifaces")?.textContent || "—";
     const sent = document.getElementById("m-lxmf-sent")?.textContent || "0";
     const recv = document.getElementById("m-lxmf-recv")?.textContent || "0";
     const ru = (localStorage.getItem("noema-lang") || "en") === "ru";
-    msg = (ru ? "СИСТЕМА В НОРМЕ" : "SYSTEM OK") +
-      ` · CPU ${cpu} · RAM ${ram} · ${temp}` +
-      ` · ${ru ? "Узлы" : "Nodes"} ${nodes}` +
-      ` · ${ru ? "Интерфейсы" : "Ifaces"} ${ifaces}` +
-      ` · LXMF ${sent}/${recv}`;
+    const parts = [
+      (ru ? "СИСТЕМА В НОРМЕ" : "SYSTEM OK"),
+      `CPU ${cpu}`,
+      `RAM ${ram}`,
+      temp
+    ];
+    if(nodes !== "—") parts.push(`${ru ? "Узлы" : "Nodes"} ${nodes}`);
+    if(ifaces !== "—") parts.push(`${ru ? "Интерфейсы" : "Ifaces"} ${ifaces}`);
+    parts.push(`LXMF ${sent}/${recv}`);
+    msg = parts.join(" · ");
   }
   box.className = "pg-ticker" + (cls ? " " + cls : "");
   const segs = trk.querySelectorAll(".pg-ticker-seg");
