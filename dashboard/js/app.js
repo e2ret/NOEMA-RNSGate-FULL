@@ -6000,6 +6000,13 @@ function setPollingMode(mode){
   localStorage.setItem("noema_polling_mode", mode);
   location.reload();
 }
+(function(){
+  const pm = document.getElementById("polling-mode");
+  if(pm){
+    pm.value = _pollingMode;
+    pm.addEventListener("change", () => setPollingMode(pm.value));
+  }
+})();
 
 setInterval(loadSystem, 10000 * _pollMul);
 setInterval(loadServices, 15000 * _pollMul);

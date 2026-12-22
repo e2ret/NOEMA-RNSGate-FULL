@@ -1300,7 +1300,7 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
       <div style="margin-bottom:20px">
         <div style="font-size:13px;color:var(--tx);margin-bottom:6px" data-i18n="txt_polling_freq">Dashboard polling frequency</div>
         <div style="font-size:11px;color:var(--mu);margin-bottom:8px" data-i18n="txt_polling_desc">Lower frequency reduces CPU load on weak hardware (e.g. Orange Pi Zero)</div>
-        <select id="polling-mode" onchange="setPollingMode(this.value)" style="background:var(--bg);border:1px solid var(--bd);border-radius:12px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:6px 10px">
+        <select id="polling-mode" style="background:var(--bg);border:1px solid var(--bd);border-radius:12px;color:var(--tx);font-family:var(--fn);font-size:12px;padding:6px 10px">
           <option value="fast" data-i18n="opt_fast">Fast (default)</option>
           <option value="normal" data-i18n="opt_normal">Normal (2x slower)</option>
           <option value="slow" data-i18n="opt_slow">Slow / Low-power (4x slower)</option>
@@ -1725,7 +1725,7 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
   <div id="qr-box" style="background:#ffffff;padding:20px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)"></div>
   <div style="color:#ffffff;font-size:12px;font-family:var(--fn)" id="qr-addr"></div>
 </div>
-<script src="js/app.js?v=1.2.6a"></script>
+<script src="js/app.js?v=1.2.6b"></script>
 <script src="/vendor/chart.umd.min.js"></script>
 <script src="js/charts.js?v=1.2.6a"></script>
 <script src="/vendor/xterm.js" defer></script>
