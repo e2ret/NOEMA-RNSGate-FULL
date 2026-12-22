@@ -192,6 +192,10 @@ else
   echo "post-update: wardrive/ sources missing — skip map services" >&2
 fi
 
+# Sync rBrowser fixes if standalone /root/rBrowser copy is used
+if [ -d "$HOME_DIR/rBrowser/rbrowser" ] && [ -f "$ROOT/rBrowser/rbrowser/web_browser.py" ]; then
+  cp -f "$ROOT/rBrowser/rbrowser/web_browser.py" "$HOME_DIR/rBrowser/rbrowser/web_browser.py" 2>/dev/null || true
+fi
 # Ensure RNS shared-instance clients (nomadnet, rbrowser, bridge) restart with dashboard
 for _svc in nomadnet rbrowser noema_lxmf_bridge; do
   _unit="/etc/systemd/system/${_svc}.service"
