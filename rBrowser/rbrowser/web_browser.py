@@ -109,14 +109,37 @@ class NomadNetWebBrowser:
             sys.exit(1)
 
     def _ensure_reticulum_instance(self) -> RNS.Reticulum:
-        """Obtain or create a Reticulum instance."""
+        """Obtain or create a Reticulum instance, waiting for NOEMA dashboard if present."""
+        has_dashboard = os.path.exists("/etc/systemd/system/dashboard.service") or os.path.exists(
+            "/root/NOEMA-RNSGate-FULL/dashboard/app.py"
+        )
+        if has_dashboard:
+            import urllib.request
+
+            ready = False
+            for _ in range(45):
+                try:
+                    with urllib.request.urlopen("http://127.0.0.1:8081/api/version", timeout=2) as resp:
+                        if resp.status == 200:
+                            ready = True
+                            break
+                except Exception:
+                    pass
+                time.sleep(1)
+            if not ready:
+                print("❌ NOEMA dashboard is not ready after 45s; refusing to start standalone RNS.")
+                sys.exit(1)
         try:
             if hasattr(RNS.Reticulum, "get_instance"):
                 instance = RNS.Reticulum.get_instance()
                 if instance:
                     print("🔄 Using existing Reticulum instance")
                     return instance
-            return RNS.Reticulum()
+            instance = RNS.Reticulum()
+            if has_dashboard and not getattr(instance, "is_connected_to_shared_instance", False):
+                print("❌ rBrowser started as standalone RNS instead of shared-instance client; exiting for retry.")
+                sys.exit(1)
+            return instance
         except Exception as exc:
             if "reinitialise" in str(exc).lower() or "already running" in str(exc).lower():
                 print("⚠️ Reticulum already running - attempting to use existing instance...")

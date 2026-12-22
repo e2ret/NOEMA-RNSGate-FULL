@@ -200,6 +200,9 @@ for _svc in nomadnet rbrowser noema_lxmf_bridge; do
   if ! grep -q '^PartOf=dashboard\.service' "$_unit" 2>/dev/null; then
     sed -i '/^After=/a PartOf=dashboard.service' "$_unit" 2>/dev/null || true
   fi
+  if [ "$_svc" = "rbrowser" ] && ! grep -q '8081/api/version' "$_unit" 2>/dev/null; then
+    sed -i "/^ExecStart=/i ExecStartPre=/bin/bash -c 'for i in \$(seq 1 30); do curl -sf http://localhost:8081/api/version >/dev/null 2>&1 && exit 0; sleep 1; done; echo \"dashboard not ready after 30s\"; exit 1'" "$_unit" 2>/dev/null || true
+  fi
 done
 if [ -f "$HOME_DIR/.nomadnetwork/config" ]; then
   sed -i 's/^announce_interval = 360/announce_interval = 15/' "$HOME_DIR/.nomadnetwork/config" 2>/dev/null || true
