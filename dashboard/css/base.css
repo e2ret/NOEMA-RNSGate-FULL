@@ -769,7 +769,10 @@ textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 1px var(--
 .pg-right{display:flex;align-items:center;gap:8px}
 .pg-ticker{position:relative;flex:1;min-width:0;height:24px;display:flex;align-items:center;overflow:hidden;margin:0 12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
 .pg-ticker-track{display:inline-flex;width:max-content;white-space:nowrap;font-family:var(--mono);font-size:11.5px;color:var(--mu);letter-spacing:.03em;animation:noema-ticker 36s linear infinite;will-change:transform}
-.pg-ticker-seg{display:inline-block;padding-right:56px}
+.pg-ticker-seg{display:inline-flex;align-items:center}
+.pg-ticker-seg::after{content:"◈";color:var(--teal);opacity:.55;margin:0 24px;font-size:10px}
+.pg-ticker.warn .pg-ticker-seg::after{color:var(--am);opacity:.75}
+.pg-ticker.err .pg-ticker-seg::after{color:var(--rd);opacity:.8}
 .pg-ticker:hover .pg-ticker-track{animation-play-state:paused}
 .pg-ticker.warn .pg-ticker-track{color:var(--am);font-weight:600}
 .pg-ticker.err .pg-ticker-track{color:var(--rd);font-weight:600}
