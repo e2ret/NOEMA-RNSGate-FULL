@@ -201,7 +201,7 @@ function diagShort(n){        // "TCPInterface[norilsk/host:4242]" -> "norilsk (
   const m = /^[A-Za-z]+\[([^\]]*)\]$/.exec(n || ""); if(!m) return n || "";
   const p = m[1].split("/"); return p.length > 1 ? p[0] + " (" + p.slice(1).join("/") + ")" : p[0];
 }
-function _diagItemKey(i){ return (i.kind||"") + ":" + (i.iface||"") + ":" + (i.count??""); }
+function _diagItemKey(i){ return (i.kind||"") + ":" + (i.iface||""); }
 function _diagDismissedSet(){
   try{ return new Set(JSON.parse(localStorage.getItem("noema_diag_dismissed") || "[]")); }catch(e){ return new Set(); }
 }

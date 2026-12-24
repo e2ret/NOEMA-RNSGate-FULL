@@ -1525,7 +1525,7 @@ def api_diag_interfaces():
         issues.append({"kind": "high_cpu", "iface": "CPU", "level": "error", "count": int(_cpu_percent), "detail": "other"})
     try:
         lxmd_msgs = int(_lxmd_stats_cache.get("data", {}).get("messages", 0) or 0)
-        if lxmd_msgs > 20000:
+        if lxmd_msgs > 100000:
             issues.append({"kind": "lxmd_bloat", "iface": "lxmd", "level": "warn", "count": lxmd_msgs, "detail": "other"})
     except Exception:
         pass
