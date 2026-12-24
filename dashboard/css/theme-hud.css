@@ -237,6 +237,18 @@ button.home-net-cell:hover{
   border: 1px solid rgba(61, 173, 220, 0.26);
   border-radius: var(--radius);
 }
+.nm-globe-box::before,
+.nm-card::before,
+.voice-card::before,
+.chat-set-card::before,
+.log-box::before,
+.svc-arch-grid::before,
+.dg-i::before,
+.ui-modal-card::before,
+#sys-frame::before,
+.panel div[style*="background:var(--s1)"][style*="border:1px solid var(--bd)"]::before,
+.panel div[style*="background:var(--s2)"][style*="border:1px solid var(--bd)"]::before,
+.panel div[style*="background:#070911"][style*="border:1px solid var(--bd)"]::before,
 .nm-globe-box::after,
 .nm-card::after,
 .voice-card::after,
