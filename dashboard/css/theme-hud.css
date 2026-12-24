@@ -222,8 +222,7 @@ button.home-net-cell:hover{
   color:var(--teal);
 }
 
-/* Unified 45-deg chamfered HUD window look across all tabs */
-.home-box,
+/* Unified window look across all tabs (same as Home panels) + remove corner + crosses (::after) */
 .nm-globe-box,
 .nm-card,
 .voice-card,
@@ -234,18 +233,9 @@ button.home-net-cell:hover{
 #nodes-main,
 #nodes-air,
 .log-box{
-  background-color: rgba(11, 17, 30, 0.78);
-  background-image:
-    linear-gradient(-45deg, transparent 0 6.5px, rgba(61, 173, 220, 0.34) 6.5px 7.8px, transparent 7.8px),
-    linear-gradient(45deg,  transparent 0 6.5px, rgba(61, 173, 220, 0.34) 6.5px 7.8px, transparent 7.8px),
-    linear-gradient(225deg, transparent 0 6.5px, rgba(61, 173, 220, 0.34) 6.5px 7.8px, transparent 7.8px),
-    linear-gradient(135deg, transparent 0 6.5px, rgba(61, 173, 220, 0.34) 6.5px 7.8px, transparent 7.8px);
-  background-position: top left, top right, bottom left, bottom right;
-  background-size: 11px 11px;
-  background-repeat: no-repeat;
+  background: rgba(11, 17, 30, 0.78);
   border: 1px solid rgba(61, 173, 220, 0.26);
-  border-radius: 0 !important;
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  border-radius: var(--radius);
 }
 .nm-globe-box::before,
 .nm-card::before,
