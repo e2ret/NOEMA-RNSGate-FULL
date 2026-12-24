@@ -222,7 +222,8 @@ button.home-net-cell:hover{
   color:var(--teal);
 }
 
-/* Unified window look across all tabs (same as Home panels) + remove corner + crosses (::after) */
+/* Unified HUD window look matching #screen-frame (gapped 1px borders + 45-deg corner ticks) */
+.home-box,
 .nm-globe-box,
 .nm-card,
 .voice-card,
@@ -233,31 +234,80 @@ button.home-net-cell:hover{
 #nodes-main,
 #nodes-air,
 .log-box{
+  position: relative;
   background: rgba(11, 17, 30, 0.78);
-  border: 1px solid rgba(61, 173, 220, 0.26);
-  border-radius: var(--radius);
+  border: 1px solid transparent;
+  border-radius: 0 !important;
 }
+.home-box::before,
 .nm-globe-box::before,
 .nm-card::before,
 .voice-card::before,
 .chat-set-card::before,
 .log-box::before,
 .svc-arch-grid::before,
-.dg-i::before,
 .ui-modal-card::before,
 #sys-frame::before,
-.panel div[style*="background:var(--s1)"][style*="border:1px solid var(--bd)"]::before,
-.panel div[style*="background:var(--s2)"][style*="border:1px solid var(--bd)"]::before,
-.panel div[style*="background:#070911"][style*="border:1px solid var(--bd)"]::before,
+#nodes-main::before,
+#nodes-air::before{
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 2;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(rgba(96, 130, 152, 0.55), rgba(96, 130, 152, 0.55)),
+    linear-gradient(rgba(96, 130, 152, 0.55), rgba(96, 130, 152, 0.55)),
+    linear-gradient(rgba(96, 130, 152, 0.55), rgba(96, 130, 152, 0.55)),
+    linear-gradient(rgba(96, 130, 152, 0.55), rgba(96, 130, 152, 0.55));
+  background-size:
+    calc(100% - 34px) 1px,
+    calc(100% - 34px) 1px,
+    1px calc(100% - 34px),
+    1px calc(100% - 34px);
+  background-position:
+    50% 0,
+    50% 100%,
+    0 50%,
+    100% 50%;
+}
+.home-box::after,
 .nm-globe-box::after,
 .nm-card::after,
 .voice-card::after,
 .chat-set-card::after,
 .log-box::after,
 .svc-arch-grid::after,
-.dg-i::after,
 .ui-modal-card::after,
 #sys-frame::after,
+#nodes-main::after,
+#nodes-air::after{
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 2;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(135deg, transparent calc(50% - 1px), #8fa5b5 calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 1px)),
+    linear-gradient(45deg,  transparent calc(50% - 1px), #8fa5b5 calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 1px)),
+    linear-gradient(45deg,  transparent calc(50% - 1px), #8fa5b5 calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 1px)),
+    linear-gradient(135deg, transparent calc(50% - 1px), #8fa5b5 calc(50% - 0.6px) calc(50% + 0.6px), transparent calc(50% + 1px));
+  background-size: 9px 9px;
+  background-position:
+    left 3px top 3px,
+    right 3px top 3px,
+    left 3px bottom 3px,
+    right 3px bottom 3px;
+}
+.dg-i::before,
+.dg-i::after,
+.panel div[style*="background:var(--s1)"][style*="border:1px solid var(--bd)"]::before,
+.panel div[style*="background:var(--s2)"][style*="border:1px solid var(--bd)"]::before,
+.panel div[style*="background:#070911"][style*="border:1px solid var(--bd)"]::before,
 .panel div[style*="background:var(--s1)"][style*="border:1px solid var(--bd)"]::after,
 .panel div[style*="background:var(--s2)"][style*="border:1px solid var(--bd)"]::after,
 .panel div[style*="background:#070911"][style*="border:1px solid var(--bd)"]::after{
