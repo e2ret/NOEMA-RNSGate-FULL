@@ -2514,6 +2514,7 @@ function chatStatusIcon(status, attempts){
 }
 
 let _accessWhitelist = [];
+let _accessBlacklist = [];
 
 function renderAccessWhitelist(){
   const box = document.getElementById("access-whitelist");
@@ -2549,10 +2550,41 @@ async function loadAccessSettings(){
     const d = await fetch(API+"/api/access/settings").then(r=>r.json());
     document.getElementById("access-enabled-toggle").checked = !!d.enabled;
     _accessWhitelist = d.whitelist || [];
+    _accessBlacklist = d.blacklist || [];
     renderAccessWhitelist();
+    renderAccessBlacklist();
     if(d.rate_limit) document.getElementById("access-rate-limit").value = d.rate_limit;
     if(d.cooldown)   document.getElementById("access-cooldown").value   = d.cooldown;
   }catch(e){}
+}
+
+function renderAccessBlacklist(){
+  const box = document.getElementById("access-blacklist");
+  if(!box) return;
+  if(_accessBlacklist.length === 0){
+    box.innerHTML = '<div style="font-size:11px;color:var(--mu)">'+esc(t("txt_blacklist_empty"))+'</div>';
+    return;
+  }
+  box.innerHTML = _accessBlacklist.map((addr,i) =>
+    `<div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:5px 8px">
+      <span style="font-family:var(--fn);font-size:11px;color:var(--tx);flex:1;word-break:break-all">${esc(addr)}</span>
+      <button class="sys-btn rd" style="padding:2px 8px;font-size:10px" onclick="accessBlacklistRemoveAddr(${i})">✕</button>
+    </div>`
+  ).join("");
+}
+
+function accessBlacklistAddAddr(){
+  const inp = document.getElementById("access-blacklist-new-addr");
+  const val = _normLxmfAddr(inp.value);
+  if(val.length !== 32){ toast(t("txt_blacklist_bad"), false); return; }
+  if(!_accessBlacklist.includes(val)) _accessBlacklist.push(val);
+  inp.value = "";
+  renderAccessBlacklist();
+}
+
+function accessBlacklistRemoveAddr(i){
+  _accessBlacklist.splice(i,1);
+  renderAccessBlacklist();
 }
 
 async function saveAccessSettings(){
@@ -2561,7 +2593,7 @@ async function saveAccessSettings(){
     const enabled    = document.getElementById("access-enabled-toggle").checked;
     const rate_limit = document.getElementById("access-rate-limit").value;
     const cooldown   = document.getElementById("access-cooldown").value;
-    const r = await fetch(API+"/api/access/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled,whitelist:_accessWhitelist,rate_limit,cooldown})});
+    const r = await fetch(API+"/api/access/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled,whitelist:_accessWhitelist,blacklist:_accessBlacklist,rate_limit,cooldown})});
     const d = await r.json();
     st.textContent = d.ok ? "✓ Saved · Bridge restarting" : "✕ Error";
     st.style.color = d.ok ? "var(--teal)" : "var(--rd)";

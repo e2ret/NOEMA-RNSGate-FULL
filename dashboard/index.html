@@ -1477,6 +1477,13 @@ sudo cp ../out-*/lorarx /usr/local/bin/lorarx</pre>
             </div>
           </div>
 
+          <div class="chat-set-lbl" style="margin-top:14px" data-i18n="txt_blocked_lxmf">Blocked LXMF addresses</div>
+          <div id="access-blacklist" class="chat-set-list"></div>
+          <div class="chat-set-row" style="margin-bottom:14px">
+            <input id="access-blacklist-new-addr" type="text" placeholder="hex LXMF address" data-i18n-placeholder="ph_hex_lxmf">
+            <button class="sys-btn" onclick="accessBlacklistAddAddr()" data-i18n="btn_add_lc">Add</button>
+          </div>
+
           <div class="chat-set-foot">
             <div class="chat-set-actions">
               <button class="sys-btn teal" onclick="saveAccessSettings()" data-i18n="btn_save">Save</button>

@@ -6462,9 +6462,11 @@ def access_settings():
         enabled = parser.get("access", "enabled", fallback="0") == "1"
         whitelist_raw = parser.get("access", "whitelist", fallback="")
         whitelist = [x.strip() for x in whitelist_raw.split(",") if x.strip()]
+        blacklist_raw = parser.get("access", "blacklist", fallback="")
+        blacklist = sorted({n for n in (_chat_norm_addr(x) for x in blacklist_raw.split(",")) if len(n) == 32})
         rate_limit = parser.get("access", "rate_limit", fallback="5")
         cooldown = parser.get("access", "cooldown", fallback="60")
-        return jsonify({"enabled": enabled, "whitelist": whitelist, "rate_limit": rate_limit, "cooldown": cooldown})
+        return jsonify({"enabled": enabled, "whitelist": whitelist, "blacklist": blacklist, "rate_limit": rate_limit, "cooldown": cooldown})
 
     data = request.get_json(silent=True) or {}
     if not parser.has_section("access"):
@@ -6474,6 +6476,13 @@ def access_settings():
     if "whitelist" in data:
         wl = data.get("whitelist") or []
         parser.set("access", "whitelist", ",".join(x.strip() for x in wl if x.strip()))
+    if "blacklist" in data:
+        bl = []
+        for x in data.get("blacklist") or []:
+            n = _chat_norm_addr(x)
+            if len(n) == 32 and n not in bl:
+                bl.append(n)
+        parser.set("access", "blacklist", ",".join(bl))
     if "rate_limit" in data:
         parser.set("access", "rate_limit", str(int(data.get("rate_limit", 5))))
     if "cooldown" in data:

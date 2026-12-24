@@ -43,15 +43,23 @@ DISPLAY_NAME   = cfg("lxmf", "display_name", "LXMF Bridge")
 
 # ─── Access Control ──────────────────────────────────────────────────────────
 
+def _norm_addr(v):
+    return re.sub(r"[^0-9a-f]", "", str(v or "").lower())
+
+
 ACCESS_ENABLED   = cfg("access", "enabled", "0") == "1"
 ACCESS_WHITELIST = set(x.strip() for x in cfg("access", "whitelist", "").split(",") if x.strip())
+ACCESS_BLACKLIST = set(_norm_addr(x) for x in cfg("access", "blacklist", "").split(",") if len(_norm_addr(x)) == 32)
 ACCESS_RATE_LIMIT = int(cfg("access", "rate_limit", "5") or "5")
 ACCESS_COOLDOWN   = int(cfg("access", "cooldown", "60") or "60")
 
 def _is_allowed(sender_hash):
+    norm = _norm_addr(sender_hash)
+    if norm in ACCESS_BLACKLIST:
+        return False
     if not ACCESS_ENABLED:
         return True
-    return sender_hash in ACCESS_WHITELIST
+    return sender_hash in ACCESS_WHITELIST or norm in ACCESS_WHITELIST
 
 # ─── Deduplication ───────────────────────────────────────────────────────────
 # LXMF can deliver the same message more than once (multiple TCP paths,

@@ -19,6 +19,7 @@
 - **`rBrowser` shared-instance startup guard (`rBrowser/rbrowser/web_browser.py`, `scripts/post-update.sh`).** Made `rBrowser` wait for `http://127.0.0.1:8081/api/version` before calling `RNS.Reticulum()` when NOEMA `dashboard` is present and refuse to run as a rogue standalone RNS instance (`is_connected_to_shared_instance == False`), and ensured legacy `rbrowser.service` units get `ExecStartPre` wait + `PartOf=dashboard.service` during `post-update.sh`.
 - **Gateway Health Check & automatic diag alerts (`dashboard/app.py`, `dashboard/index.html`, `dashboard/js/app.js`).** Added a **Health Check** button (`health_check`) in System → Quick Commands (checking services, top CPU, rogue `rBrowser` TCP sockets, `PartOf=dashboard.service`, `lxmd` queue count, and disk/load) plus automatic `#diag-btn` sidebar alerts for RNS ownership conflicts, sustained CPU ≥90%, and `lxmd` queue bloat (>20k msgs).
 - **Topbar status & alert ticker (`dashboard/index.html`, `dashboard/css/base.css`, `dashboard/js/app.js`).** Added a GPU-composited scrolling ticker in `.pagebar` visible across all tabs showing live telemetry when healthy and amber/red diagnostic alerts when issues are detected (pauses on hover, hidden on mobile).
+- **LXMF Bridge blacklist (`lxmf-tools/noema_lxmf_bridge.py`, `dashboard/`).** Added a **Blocked LXMF addresses** blacklist to **Bridge Access Control** (`/api/access/settings`, `[access] blacklist` in `/etc/noema/bridge.cfg`), matching Chat Access Control so specific 32-hex LXMF senders are dropped even when whitelist mode is off.
 
 ## 1.2.5
 
