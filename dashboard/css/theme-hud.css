@@ -105,7 +105,7 @@
 }
 
 /* Architecture diagram + addresses stacked cleanly in right column */
-#home-panel-arch{
+#home-panel-arch:not(.home-off){
   display:flex !important;
   flex-direction:column !important;
   min-height:0;
